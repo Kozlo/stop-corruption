@@ -23,5 +23,13 @@ export const WINNER_KINDS = ['company', 'foreign', 'person'] as const;
 
 export const AWARDS_PAGE_SIZE = 25;
 
-/** A longer name search is cut to this. */
+/** A longer name search is cut to this many characters (code points). */
 export const AWARDS_SEARCH_MAX_LENGTH = 100;
+
+/** A higher page in the address is read as this one (the data fills about 3,300). */
+export const AWARDS_PAGE_MAX = 10_000;
+
+/** A date filter outside these years is ignored: the data starts in 2023, and Postgres has no year 0. */
+export const AWARDS_YEAR_MIN = 2000;
+
+export const AWARDS_YEAR_MAX = 2100;

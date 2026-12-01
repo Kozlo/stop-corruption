@@ -2,7 +2,10 @@ import { z } from 'zod';
 import {
   AGE_LIMITS,
   AWARD_SORTS,
+  AWARDS_PAGE_MAX,
   AWARDS_SEARCH_MAX_LENGTH,
+  AWARDS_YEAR_MAX,
+  AWARDS_YEAR_MIN,
   BUYER_KINDS,
   DEFAULT_AWARD_SORT,
   DEFAULT_SORT_DIRECTION,
@@ -12,18 +15,38 @@ import type { AwardsQuery } from '@/types/award';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-/** A real calendar day written yyyy-mm-dd: not 2025-02-30, not 2025-13-01. */
+/**
+ * A real calendar day written yyyy-mm-dd, in a year from 2000 to 2100: not
+ * 2025-02-30, not 2025-13-01, and not 0000-01-01 (JavaScript has a year 0,
+ * Postgres does not and would refuse the query).
+ */
 const isCalendarDay = (text: string): boolean => {
+  const year = Number(text.slice(0, 4));
+  if (year < AWARDS_YEAR_MIN || year > AWARDS_YEAR_MAX) return false;
   const time = Date.parse(`${text}T00:00:00Z`);
   return !Number.isNaN(time) && new Date(time).toISOString().startsWith(text);
 };
 
+/** U+0000 to U+001F and U+007F: Postgres refuses a NUL in a pattern, and none belongs in a name. */
+const isControlCharacter = (character: string): boolean => {
+  const code = character.codePointAt(0) ?? 0;
+  return code <= 0x1f || code === 0x7f;
+};
+
+/**
+ * A name as typed, without control characters, trimmed, and cut by code
+ * points so that no half of a surrogate pair is left at the end.
+ */
+const cleanName = (text: string): string => {
+  const kept = Array.from(text)
+    .filter((character) => !isControlCharacter(character))
+    .join('')
+    .trim();
+  return Array.from(kept).slice(0, AWARDS_SEARCH_MAX_LENGTH).join('');
+};
+
 // Every field falls back to its default on a bad value, so parsing never throws.
-const name = z
-  .string()
-  .trim()
-  .transform((text) => text.slice(0, AWARDS_SEARCH_MAX_LENGTH))
-  .catch('');
+const name = z.string().transform(cleanName).catch('');
 
 const wholeNumber = ({ digits }: { digits: number }) =>
   z
@@ -54,10 +77,11 @@ const schema = z.object({
   age: z.enum(AGE_LIMITS).optional().catch(undefined),
   sort: z.enum(AWARD_SORTS).catch(DEFAULT_AWARD_SORT),
   direction: z.enum(SORT_DIRECTIONS).catch(DEFAULT_SORT_DIRECTION),
+  // Capped, so an address cannot ask for an offset of millions.
   page: z
     .string()
-    .regex(/^[1-9]\d{0,5}$/)
-    .transform(Number)
+    .regex(/^[1-9]\d*$/)
+    .transform((text) => Math.min(Number(text), AWARDS_PAGE_MAX))
     .catch(1),
 });
 

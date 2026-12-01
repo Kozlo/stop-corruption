@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 const DEVELOPMENT_SITE_URL = 'http://localhost:3000';
 
+/** Checked when the module loads: a wrong value stops the server at start. */
 const schema = z.object({
   /** The address the site is served from: `metadataBase`, the sitemap, canonical links. */
   SITE_URL: z.url({
@@ -12,17 +13,25 @@ const schema = z.object({
         ? 'is required in production (on Vercel, VERCEL_PROJECT_PRODUCTION_URL is used when it is not set)'
         : 'must be an http or https address',
   }),
-  /**
-   * The Postgres address. Optional at start, so a build needs none; a page or
-   * route that reads the database asks for it with `requireEnv` and fails
-   * there with its name. A value that is set must be a Postgres address.
-   */
-  DATABASE_URL: z
-    .url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// or postgresql:// address' })
-    .optional(),
-  /** What the import's caller sends as `Authorization: Bearer …`. Unset: the import refuses everyone. */
-  CRON_SECRET: z.string().min(16, { error: 'must be at least 16 characters' }).optional(),
 });
+
+/**
+ * Checked only when a request asks for one (`requireEnv`, `readCronSecret`),
+ * never when the module loads: the layout, robots, the sitemap and the
+ * start-up check import this file, so a wrong value here would otherwise stop
+ * the build and every page, not only the part that needs it.
+ */
+const RUN_TIME = {
+  /** The Postgres address (Neon). */
+  DATABASE_URL: z.url({
+    protocol: /^postgres(ql)?$/,
+    error: 'must be a postgres:// or postgresql:// address',
+  }),
+  /** What the import's caller sends as `Authorization: Bearer …`. */
+  CRON_SECRET: z.string().min(16, { error: 'must be at least 16 characters' }),
+};
+
+type RunTimeVariable = keyof typeof RUN_TIME;
 
 type Source = Record<string, string | undefined>;
 
@@ -39,19 +48,12 @@ const resolveSiteUrl = (source: Source): string | undefined => {
   return source.NODE_ENV === 'production' ? undefined : DEVELOPMENT_SITE_URL;
 };
 
-/** An empty value counts as unset, as it does for SITE_URL. */
-const optional = (value: string | undefined): string | undefined => value || undefined;
-
 const describeProblems = (error: z.ZodError): string =>
   error.issues.map((issue) => `${issue.path.join('.')} ${issue.message}`).join('; ');
 
 /** Checks `process.env` once; a wrong variable stops the app with its name in the message. */
 const readEnv = (): z.infer<typeof schema> => {
-  const result = schema.safeParse({
-    SITE_URL: resolveSiteUrl(process.env),
-    DATABASE_URL: optional(process.env.DATABASE_URL),
-    CRON_SECRET: optional(process.env.CRON_SECRET),
-  });
+  const result = schema.safeParse({ SITE_URL: resolveSiteUrl(process.env) });
   if (!result.success) {
     throw new Error(`Invalid environment variable. ${describeProblems(result.error)}`);
   }
@@ -60,11 +62,33 @@ const readEnv = (): z.infer<typeof schema> => {
 
 export const env = readEnv();
 
-type RunTimeVariable = 'DATABASE_URL' | 'CRON_SECRET';
+type RunTimeResult = { value: string } | { problem: string } | { unset: true };
 
-/** A variable only some requests need, checked when one of them asks for it. */
+/** Reads one run-time variable now; an empty value counts as unset. Messages never hold the value. */
+const readRunTime = (name: RunTimeVariable): RunTimeResult => {
+  const raw = process.env[name];
+  if (!raw) return { unset: true };
+  const result = RUN_TIME[name].safeParse(raw);
+  if (result.success) return { value: result.data };
+  const reasons = result.error.issues.map((issue) => issue.message).join('; ');
+  return { problem: `Invalid environment variable. ${name} ${reasons}` };
+};
+
+/** A variable only some requests need, checked when one of them asks for it; throws with its name. */
 export const requireEnv = ({ name }: { name: RunTimeVariable }): string => {
-  const value = env[name];
-  if (value === undefined) throw new Error(`Missing environment variable. ${name} is not set`);
-  return value;
+  const read = readRunTime(name);
+  if ('value' in read) return read.value;
+  if ('problem' in read) throw new Error(read.problem);
+  throw new Error(`Missing environment variable. ${name} is not set`);
+};
+
+/**
+ * `CRON_SECRET`, or `undefined` when it is unset or invalid (too short: a
+ * warning names it), so the import answers 401 and nothing else breaks.
+ */
+export const readCronSecret = (): string | undefined => {
+  const read = readRunTime('CRON_SECRET');
+  if ('value' in read) return read.value;
+  if ('problem' in read) console.warn(`${read.problem}; the import refuses every request.`);
+  return undefined;
 };

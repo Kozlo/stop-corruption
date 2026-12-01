@@ -76,6 +76,16 @@ describe('parseAwardsQuery', () => {
     expect(parseAwardsQuery(raw)).toEqual(DEFAULTS);
   });
 
+  it('refuses a year before 2000 or after 2100, which Postgres may not even hold', () => {
+    expect(parseAwardsQuery({ from: '0000-01-01' }).from).toBeUndefined();
+    expect(parseAwardsQuery({ from: '1999-12-31' }).from).toBeUndefined();
+    expect(parseAwardsQuery({ to: '2101-01-01' }).to).toBeUndefined();
+    expect(parseAwardsQuery({ from: '2000-01-01', to: '2100-12-31' })).toMatchObject({
+      from: '2000-01-01',
+      to: '2100-12-31',
+    });
+  });
+
   it('refuses a day that is not on the calendar', () => {
     expect(parseAwardsQuery({ from: '2025-02-30' }).from).toBeUndefined();
     expect(parseAwardsQuery({ from: '2025-13-01' }).from).toBeUndefined();
@@ -88,7 +98,13 @@ describe('parseAwardsQuery', () => {
     expect(parseAwardsQuery({ page: '2.5' }).page).toBe(1);
     expect(parseAwardsQuery({ page: '1e3' }).page).toBe(1);
     expect(parseAwardsQuery({ page: '-2' }).page).toBe(1);
-    expect(parseAwardsQuery({ page: '9999999' }).page).toBe(1);
+  });
+
+  it('caps the page, so an address cannot ask for an offset of millions', () => {
+    expect(parseAwardsQuery({ page: '10000' }).page).toBe(10000);
+    expect(parseAwardsQuery({ page: '10001' }).page).toBe(10000);
+    expect(parseAwardsQuery({ page: '9999999' }).page).toBe(10000);
+    expect(parseAwardsQuery({ page: '9'.repeat(400) }).page).toBe(10000);
   });
 
   it('allows a price of zero and refuses one longer than twelve digits or with cents', () => {
@@ -114,6 +130,23 @@ describe('parseAwardsQuery', () => {
   it('treats empty fields, as a plain form sends them, as unset', () => {
     const empty = Object.fromEntries(Object.keys(FULL).map((key) => [key, '']));
     expect(parseAwardsQuery(empty)).toEqual(DEFAULTS);
+  });
+
+  it('drops control characters, which Postgres refuses in a pattern (NUL), before trimming', () => {
+    expect(parseAwardsQuery({ winner: '\u0000' }).winner).toBe('');
+    expect(parseAwardsQuery({ winner: 'SIA\u0000 Būve\u001f\u007f' }).winner).toBe('SIA Būve');
+    expect(parseAwardsQuery({ authority: '\t\n dome \r\u0000' }).authority).toBe('dome');
+  });
+
+  it('cuts a long name by characters, never leaving half of one', () => {
+    const emoji = '\u{1F3D7}';
+    const long = 'a'.repeat(AWARDS_SEARCH_MAX_LENGTH - 1) + emoji + 'b';
+    expect(parseAwardsQuery({ winner: long }).winner).toBe(
+      'a'.repeat(AWARDS_SEARCH_MAX_LENGTH - 1) + emoji
+    );
+    expect(parseAwardsQuery({ winner: emoji.repeat(150) }).winner).toBe(
+      emoji.repeat(AWARDS_SEARCH_MAX_LENGTH)
+    );
   });
 
   it('trims the names and cuts one over the limit', () => {
