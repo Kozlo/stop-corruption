@@ -54,11 +54,16 @@ export const awards = pgTable(
     /** The day file the row came from. */
     day: date('day', { mode: 'string' }).notNull(),
     decided: date('decided', { mode: 'string' }),
+    /** As published, for display. */
     authorityName: text('authority_name').notNull(),
+    /** `toSearchText` of the name: what a search matches. */
+    authoritySearch: text('authority_search').notNull(),
     authorityId: text('authority_id'),
     buyerKind: text('buyer_kind', { enum: BUYER_KINDS }).notNull(),
-    /** Null for a person (N4). */
+    /** As published, for display. Null for a person (N4). */
     winnerName: text('winner_name'),
+    /** `toSearchText` of the name: what a search matches. Null for a person. */
+    winnerSearch: text('winner_search'),
     winnerCompanyId: text('winner_company_id'),
     winnerKind: text('winner_kind', { enum: WINNER_KINDS }).notNull(),
     /** Euros without VAT. */
@@ -77,13 +82,14 @@ export const awards = pgTable(
     // A private person is never stored by name or code, whatever the import does.
     check(
       'awards_person_has_no_name',
-      sql`${table.winnerKind} <> 'person' or (${table.winnerName} is null and ${table.winnerCompanyId} is null)`
+      sql`${table.winnerKind} <> 'person' or (${table.winnerName} is null and ${table.winnerSearch} is null and ${table.winnerCompanyId} is null)`
     ),
-    index('awards_winner_name_trgm_idx')
-      .using('gin', table.winnerName.op('gin_trgm_ops'))
+    // Search matches the normalized columns, without case or diacritics.
+    index('awards_winner_search_trgm_idx')
+      .using('gin', table.winnerSearch.op('gin_trgm_ops'))
       .where(LISTED),
-    index('awards_authority_name_trgm_idx')
-      .using('gin', table.authorityName.op('gin_trgm_ops'))
+    index('awards_authority_search_trgm_idx')
+      .using('gin', table.authoritySearch.op('gin_trgm_ops'))
       .where(LISTED),
     // In the order the list asks for when it sorts newest or largest first.
     index('awards_decided_idx').on(table.decided.desc().nullsLast(), table.id.desc()).where(LISTED),
