@@ -50,4 +50,11 @@ describe('the proxy matcher', () => {
     expect(matches('/favicon.ico')).toBe(false);
     expect(matches('/robots.txt')).toBe(false);
   });
+
+  it('leaves route handlers under /api alone, and still covers a page whose name starts with api', () => {
+    expect(matches('/api')).toBe(false);
+    expect(matches('/api/')).toBe(false);
+    expect(matches('/api/health')).toBe(false);
+    expect(matches('/apiary')).toBe(true);
+  });
 });
