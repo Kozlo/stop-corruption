@@ -43,7 +43,7 @@ src/
   utils/          pure functions, one object parameter
   constants/      plain values
   types/          types only
-  proxy.ts        the language redirect
+  proxy.ts        the language redirect; its matcher leaves /api, /_next and files alone
   instrumentation*.ts  the environment check at start
 e2e/              Playwright tests against the production build
 ```
