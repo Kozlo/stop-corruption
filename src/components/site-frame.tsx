@@ -2,46 +2,55 @@ import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { Footer, PageLayout } from '@nativefirst/ui';
 import { SiteHeader } from '@/components/site-header';
-import { APP_NAME } from '@/constants/app';
+import { REPO_URL, SOURCE_URLS } from '@/constants/app';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 
-/** The frame of every page: skip link, sticky header, the page, footer. */
+/** The frame of every page: skip link, sticky header, the page, footer with the sources. */
 export const SiteFrame = ({
   locale,
+  siteName,
   text,
   children,
 }: {
   locale: Locale;
+  siteName: string;
   text: Dictionary['frame'];
   children: ReactNode;
-}) => {
-  const links = [
-    { label: text.home, href: `/${locale}` },
-    { label: text.items, href: `/${locale}/items` },
-  ];
-  return (
-    <PageLayout
-      skipLinkLabel={text.skipToContent}
-      header={
-        <SiteHeader
-          appName={APP_NAME}
-          locale={locale}
-          items={links}
-          labels={{ mainNav: text.mainNav, menu: text.menu, language: text.language }}
-        />
-      }
-      footer={
-        <Footer
-          navLabel={text.footerNav}
-          brand={APP_NAME}
-          bottom={text.footerNote}
-          columns={[{ title: text.footerTitle, links }]}
-          linkAs={NextLink}
-        />
-      }
-    >
-      {children}
-    </PageLayout>
-  );
-};
+}) => (
+  <PageLayout
+    skipLinkLabel={text.skipToContent}
+    header={
+      <SiteHeader
+        appName={siteName}
+        locale={locale}
+        items={[{ label: text.home, href: `/${locale}` }]}
+        labels={{ mainNav: text.mainNav, menu: text.menu, language: text.language }}
+      />
+    }
+    footer={
+      <Footer
+        navLabel={text.footerNav}
+        brand={siteName}
+        bottom={text.footerNote}
+        externalLabel={text.externalLabel}
+        columns={[
+          {
+            title: text.footerSources,
+            links: [
+              { label: text.sourceIub, href: SOURCE_URLS.iub, external: true },
+              { label: text.sourceRegister, href: SOURCE_URLS.register, external: true },
+            ],
+          },
+          {
+            title: text.footerProject,
+            links: [{ label: text.sourceRepo, href: REPO_URL, external: true }],
+          },
+        ]}
+        linkAs={NextLink}
+      />
+    }
+  >
+    {children}
+  </PageLayout>
+);

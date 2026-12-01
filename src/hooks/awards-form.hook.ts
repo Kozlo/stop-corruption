@@ -1,8 +1,9 @@
 import { useRouter } from 'next/navigation';
 import { useContext, useTransition, type FormEvent } from 'react';
-import { ItemsFormContext } from '@/lib/items-form-context';
-import { itemsQueryToParams, parseItemsQuery } from '@/lib/items-query';
+import { AwardsFormContext } from '@/lib/awards-form-context';
+import { awardsQueryToParams, parseAwardsQuery } from '@/lib/awards-query';
 import { buildQueryString } from '@/utils/build-query-string';
+import { splitOrder } from '@/utils/split-order';
 
 const textFields = (data: FormData): Record<string, string> => {
   const fields: Record<string, string> = {};
@@ -16,16 +17,18 @@ const textFields = (data: FormData): Record<string, string> => {
  * Sends the list's form without a page load: the address is built from the
  * fields through the same parse the page uses (so an empty or default field is
  * left out), and `router.push` runs in a transition, so the page the visitor
- * is on stays until the new one is ready. The form keeps its `action`, so
- * before the page has hydrated a submit is an ordinary GET.
+ * is on stays until the new one is ready. The sort select is one field
+ * (`decided-desc`) that the address spells as `sort` and `direction`. The form
+ * keeps its `action`, so before the page has hydrated a submit is an ordinary GET.
  */
-export const useItemsForm = ({ basePath }: { basePath: string }) => {
+export const useAwardsForm = ({ basePath }: { basePath: string }) => {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const params = itemsQueryToParams(
-      parseItemsQuery(textFields(new FormData(event.currentTarget)))
+    const { order, ...fields } = textFields(new FormData(event.currentTarget));
+    const params = awardsQueryToParams(
+      parseAwardsQuery({ ...fields, ...splitOrder({ order: order ?? '' }) })
     );
     startTransition(() => router.push(`${basePath}${buildQueryString({ params })}`));
   };
@@ -33,4 +36,4 @@ export const useItemsForm = ({ basePath }: { basePath: string }) => {
 };
 
 /** True while the form's new query is being answered. */
-export const useItemsFormPending = (): boolean => useContext(ItemsFormContext);
+export const useAwardsFormPending = (): boolean => useContext(AwardsFormContext);

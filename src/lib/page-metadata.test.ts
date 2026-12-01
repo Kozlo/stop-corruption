@@ -6,6 +6,7 @@ describe('languageAlternates', () => {
     expect(languageAlternates({ path: '/items' })).toEqual({
       en: '/en/items',
       lv: '/lv/items',
+      ru: '/ru/items',
       'x-default': '/en/items',
     });
   });
@@ -14,6 +15,7 @@ describe('languageAlternates', () => {
     expect(languageAlternates({ path: '' })).toEqual({
       en: '/en',
       lv: '/lv',
+      ru: '/ru',
       'x-default': '/en',
     });
   });
@@ -33,7 +35,7 @@ describe('buildPageMetadata', () => {
       description: 'Saraksts',
       alternates: {
         canonical: '/lv/items',
-        languages: { en: '/en/items', lv: '/lv/items', 'x-default': '/en/items' },
+        languages: { en: '/en/items', lv: '/lv/items', ru: '/ru/items', 'x-default': '/en/items' },
       },
     });
   });
