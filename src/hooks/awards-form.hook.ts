@@ -1,6 +1,5 @@
 import { useRouter } from 'next/navigation';
-import { useContext, useTransition, type FormEvent } from 'react';
-import { AwardsFormContext } from '@/lib/awards-form-context';
+import { useCallback, useState, useTransition, type FormEvent } from 'react';
 import { awardsQueryToParams, parseAwardsQuery } from '@/lib/awards-query';
 import { buildQueryString } from '@/utils/build-query-string';
 
@@ -23,15 +22,15 @@ const textFields = (data: FormData): Record<string, string> => {
 export const useAwardsForm = ({ basePath }: { basePath: string }) => {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [submitted, setSubmitted] = useState(false);
+  const announced = useCallback(() => setSubmitted(false), []);
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const params = awardsQueryToParams(
       parseAwardsQuery(textFields(new FormData(event.currentTarget)))
     );
+    setSubmitted(true);
     startTransition(() => router.push(`${basePath}${buildQueryString({ params })}`));
   };
-  return { pending, onSubmit };
+  return { pending, submitted, announced, onSubmit };
 };
-
-/** True while the form's new query is being answered. */
-export const useAwardsFormPending = (): boolean => useContext(AwardsFormContext);

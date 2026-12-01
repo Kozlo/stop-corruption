@@ -19,7 +19,7 @@ interface Fields {
   winnerCompanyId: string | null;
   winnerKind?: AwardRow['winnerKind'];
   registered: string | null;
-  authorityName: string;
+  authorityName: string | null;
   buyerKind?: BuyerKind;
   price: number | null;
   framework?: boolean;
@@ -39,7 +39,8 @@ const row = (fields: Fields): AwardRow => ({
       ? null
       : daysBetween({ from: fields.registered, to: fields.decided }),
   authorityName: fields.authorityName,
-  authorityId: `4000${String(1000000 + fields.n * 37).slice(-7)}`,
+  authorityId:
+    fields.authorityName === null ? null : `4000${String(1000000 + fields.n * 37).slice(-7)}`,
   buyerKind: fields.buyerKind ?? 'public',
   price: fields.price,
   framework: fields.framework ?? false,
@@ -139,6 +140,17 @@ const SPECIAL: AwardRow[] = [
   }),
 ];
 
+const PERSON_BUYER = row({
+  n: 9,
+  winnerName: 'Sabiedrība ar ierobežotu atbildību "PRIVĀTPERSONAS PIEGĀDE"',
+  winnerCompanyId: '40103888999',
+  registered: '2015-05-05',
+  authorityName: null,
+  price: 3100,
+  offers: 1,
+  decided: '2026-11-17',
+});
+
 const WINNERS = ['Lielie ceļi', 'Zaļā mala', 'Tīrā pilsēta', 'Dzintara serviss', 'Vēja enerģija'];
 const BUYERS = [
   'Jelgavas pilsētas pašvaldība',
@@ -149,7 +161,7 @@ const BUYERS = [
 ];
 
 const generated = (index: number): AwardRow => {
-  const n = 9 + index;
+  const n = 10 + index;
   const month = 1 + (index % 11);
   const registered = `20${10 + (index % 14)}-${String(month).padStart(2, '0')}-1${index % 9}`;
   return row({
@@ -166,5 +178,6 @@ const generated = (index: number): AwardRow => {
 
 export const FIXTURE_ROWS: AwardRow[] = [
   ...SPECIAL,
-  ...Array.from({ length: 54 }, (_, index) => generated(index)),
+  PERSON_BUYER,
+  ...Array.from({ length: 53 }, (_, index) => generated(index)),
 ];

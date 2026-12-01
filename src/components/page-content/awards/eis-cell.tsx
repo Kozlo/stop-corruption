@@ -19,7 +19,10 @@ export const EisCell = ({
         {text.eis}
       </Text>
       <VisuallyHidden>
-        {formatMessage({ template: text.eisFor, values: { authority: row.authorityName } })}
+        {formatMessage({
+          template: text.eisFor,
+          values: { authority: row.authorityName ?? text.person },
+        })}
       </VisuallyHidden>
     </Link>
   ) : (

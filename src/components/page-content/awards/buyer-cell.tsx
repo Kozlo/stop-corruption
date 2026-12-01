@@ -7,12 +7,17 @@ import { shortenLegalForm } from '@/utils/shorten-legal-form';
 export const BuyerCell = ({
   row,
   kinds,
+  person,
 }: {
   row: AwardRow;
   kinds: Dictionary['awards']['buyerKinds'];
+  /** What a buyer who is a private person is called: the name is never stored. */
+  person: string;
 }) => (
   <Stack gap="xs">
-    <Text as="span">{shortenLegalForm({ name: row.authorityName })}</Text>
+    <Text as="span">
+      {row.authorityName === null ? person : shortenLegalForm({ name: row.authorityName })}
+    </Text>
     {row.authorityId && (
       <Text as="span" size="sm" tone="secondary">
         {row.authorityId}

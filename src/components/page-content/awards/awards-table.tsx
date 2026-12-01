@@ -73,7 +73,7 @@ export const AwardsTable = ({
         key: 'authority',
         header: text.authority,
         sortable: true,
-        render: (row) => <BuyerCell row={row} kinds={buyerKinds} />,
+        render: (row) => <BuyerCell row={row} kinds={buyerKinds} person={text.person} />,
       },
       {
         key: 'price',
