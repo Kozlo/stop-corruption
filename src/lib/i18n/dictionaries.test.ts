@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@/lib/i18n/en';
 import { lv } from '@/lib/i18n/lv';
+import { ru } from '@/lib/i18n/ru';
 
 /** Every sentence in a dictionary with the path to it: `items.summary.one`. */
 const flatten = ({ value, path }: { value: unknown; path: string }): Array<[string, string]> => {
@@ -16,20 +17,23 @@ const placeholders = (text: string): string[] =>
 
 describe('the dictionaries', () => {
   const english = new Map(flatten({ value: en, path: '' }));
-  const latvian = new Map(flatten({ value: lv, path: '' }));
+  const others = [
+    ['Latvian', new Map(flatten({ value: lv, path: '' }))],
+    ['Russian', new Map(flatten({ value: ru, path: '' }))],
+  ] as const;
 
-  it('have a sentence for every key that English has', () => {
-    const missing = [...english.keys()].filter((key) => !latvian.has(key));
+  it.each(others)('have a sentence in %s for every key that English has', (_name, other) => {
+    const missing = [...english.keys()].filter((key) => !other.has(key));
     expect(missing).toEqual([]);
   });
 
-  it('have no empty sentence', () => {
-    [...english, ...latvian].forEach(([key, text]) => expect(text.trim(), key).not.toBe(''));
+  it.each(others)('have no empty sentence in %s', (_name, other) => {
+    [...english, ...other].forEach(([key, text]) => expect(text.trim(), key).not.toBe(''));
   });
 
-  it('put the same values in a sentence in every language', () => {
+  it.each(others)('put the same values in a sentence in %s', (_name, other) => {
     english.forEach((text, key) => {
-      const translated = latvian.get(key);
+      const translated = other.get(key);
       if (translated === undefined) return;
       expect(placeholders(translated), key).toEqual(placeholders(text));
     });

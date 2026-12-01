@@ -22,7 +22,7 @@ describe('proxy', () => {
 
   it('sends a path with no language to the default language when the browser has no preference', () => {
     const response = proxy(request({ path: '/items' }));
-    expect(response.headers.get('location')).toBe('http://localhost:3000/en/items');
+    expect(response.headers.get('location')).toBe('http://localhost:3000/lv/items');
   });
 
   it('keeps the query string', () => {
