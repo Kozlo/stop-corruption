@@ -3,7 +3,7 @@ import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardRow } from '@/types/award';
 import { formatDate } from '@/utils/format-date';
 import { formatMessage } from '@/utils/format-message';
-import { youngWinnerAge } from '@/utils/winner-age';
+import { registeredAfterDecision, youngWinnerAge } from '@/utils/winner-age';
 
 const ageText = ({
   age,
@@ -29,10 +29,12 @@ export const RegisteredCell = ({
   text: Dictionary['awards']['table'];
 }) => {
   const age = youngWinnerAge({ registered: row.registered, decided: row.decided });
+  const after = registeredAfterDecision({ registered: row.registered, decided: row.decided });
   return (
     <Stack gap="xs" align="start">
       <Text as="span">{formatDate({ day: row.registered, locale })}</Text>
       {age && <Badge tone="warning">{ageText({ age, text })}</Badge>}
+      {after && <Badge tone="warning">{text.registeredAfter}</Badge>}
     </Stack>
   );
 };
