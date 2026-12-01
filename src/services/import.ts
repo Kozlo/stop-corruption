@@ -1,12 +1,19 @@
 import 'server-only';
-import { IMPORT_BUDGET_MS, REGISTER_BATCH_SIZE } from '@/constants/import';
+import {
+  HEAL_LIMIT,
+  HEAL_MIN_LEFT_MS,
+  HEAL_STALE_DAYS,
+  IMPORT_BUDGET_MS,
+  IMPORT_ROUTE_LIMIT_MS,
+  REGISTER_BATCH_SIZE,
+} from '@/constants/import';
 import type {
-  AwardRecord,
   CompanyRecord,
   DayRecord,
   DayReport,
   ExtractedDay,
   ImportDeps,
+  ImportReport,
   RegisterEntry,
 } from '@/types/import';
 import { extractDay } from '@/utils/extract-awards';
@@ -52,35 +59,47 @@ const lookupBatch = async ({ ids, deps }: { ids: string[]; deps: ImportDeps }) =
   return companies.length;
 };
 
-/**
- * Registration dates for the winners the database has not looked up yet. A
- * failed lookup is logged and left for the next import: it never fails the
- * day. Returns how many ids were stored.
- */
-const lookUpCompanies = async ({ ids, deps }: { ids: string[]; deps: ImportDeps }) => {
+/** Looks the ids up in batches; returns how many were stored. Throws when the register does. */
+const lookUpIds = async ({ ids, deps }: { ids: string[]; deps: ImportDeps }) => {
   let stored = 0;
-  try {
-    const known = new Set(await deps.store.knownCompanies({ ids }));
-    const unknown = ids.filter((id) => !known.has(id));
-    for (const batch of chunks({ items: unknown, size: REGISTER_BATCH_SIZE })) {
-      stored += await lookupBatch({ ids: batch, deps });
-    }
-  } catch (error) {
-    console.warn(`Register lookup failed, left for the next import: ${describe(error)}`);
+  for (const batch of chunks({ items: ids, size: REGISTER_BATCH_SIZE })) {
+    stored += await lookupBatch({ ids: batch, deps });
   }
   return stored;
 };
 
-/** A row is not current when a notice already replaces its notice, or one in this day does. */
-const withCurrent = ({
-  extracted,
-  replaced,
-}: {
-  extracted: ExtractedDay;
-  replaced: string[];
-}): AwardRecord[] => {
-  const superseded = new Set([...replaced, ...extracted.replacements.map((r) => r.oldNoticeId)]);
-  return extracted.awards.map((row) => ({ ...row, current: !superseded.has(row.noticeId) }));
+/**
+ * The fast path: registration dates for this day's winners the database has
+ * not looked up yet. A failed lookup is logged, never fails the day, and is
+ * made good by `healCompanies` at the end of a run. Returns how many ids were stored.
+ */
+const lookUpCompanies = async ({ ids, deps }: { ids: string[]; deps: ImportDeps }) => {
+  try {
+    const known = new Set(await deps.store.knownCompanies({ ids }));
+    return await lookUpIds({ ids: ids.filter((id) => !known.has(id)), deps });
+  } catch (error) {
+    console.warn(`Register lookup failed, left for the end of the run: ${describe(error)}`);
+    return 0;
+  }
+};
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The end of a run: winner ids in `awards` with no `companies` row (a lookup
+ * that failed, or a day that was never read this time), then `none` rows
+ * older than a week (a company that wins days after it registers may not be
+ * in the datastore yet). At most `HEAL_LIMIT` ids; never fails the run.
+ */
+const healCompanies = async ({ deps }: { deps: ImportDeps }) => {
+  try {
+    const staleBefore = new Date(deps.now() - HEAL_STALE_DAYS * DAY_MS);
+    const ids = await deps.store.companiesToLookUp({ limit: HEAL_LIMIT, staleBefore });
+    return await lookUpIds({ ids, deps });
+  } catch (error) {
+    console.warn(`Register lookup at the end of the run failed: ${describe(error)}`);
+    return 0;
+  }
 };
 
 const recordOf = ({
@@ -104,6 +123,9 @@ const recordOf = ({
   error,
 });
 
+const skippedMessage = (extracted: ExtractedDay): string =>
+  `${extracted.skipped} notice(s) skipped, unreadable; the first: ${extracted.skipReason ?? ''}`;
+
 const importNotices = async ({
   day,
   notices,
@@ -116,11 +138,10 @@ const importNotices = async ({
   deps: ImportDeps;
 }): Promise<DayReport> => {
   const extracted = extractDay({ notices, day });
-  const noticeIds = [...new Set(extracted.awards.map((row) => row.noticeId))];
-  const replaced = await deps.store.replacedAmong({ ids: noticeIds });
+  const error = extracted.skipped === 0 ? null : skippedMessage(extracted);
   await deps.store.saveDay({
-    record: recordOf({ day, status: 'imported', extracted, etag, error: null }),
-    awards: withCurrent({ extracted, replaced }),
+    record: recordOf({ day, status: 'imported', extracted, etag, error }),
+    awards: extracted.awards,
     replacements: extracted.replacements,
   });
   const companies = await lookUpCompanies({ ids: extracted.companyIds, deps });
@@ -130,6 +151,7 @@ const importNotices = async ({
     notices: extracted.notices,
     rows: extracted.awards.length,
     companies,
+    ...(error === null ? {} : { error }),
   };
 };
 
@@ -198,8 +220,10 @@ const liveDeps = (): ImportDeps => ({
 });
 
 /**
- * The days in the order given (oldest first), one at a time. A day that
- * would start after the time budget is reported `skipped`, for the next run.
+ * The days in the order given (oldest first), one at a time, then the
+ * register lookups that are owed. A day that would start after the time
+ * budget is reported `skipped`, for the next run; the lookups are left out
+ * when too little of the route's time remains (the next run does them).
  */
 export const runImport = async ({
   days,
@@ -207,12 +231,14 @@ export const runImport = async ({
 }: {
   days: string[];
   deps?: ImportDeps;
-}): Promise<DayReport[]> => {
+}): Promise<ImportReport> => {
   const started = deps.now();
   const reports: DayReport[] = [];
   for (const day of days) {
     const late = deps.now() - started > IMPORT_BUDGET_MS;
     reports.push(late ? reportOf({ day, status: 'skipped' }) : await importDay({ day, deps }));
   }
-  return reports;
+  const left = IMPORT_ROUTE_LIMIT_MS - (deps.now() - started);
+  const healed = left < HEAL_MIN_LEFT_MS ? 0 : await healCompanies({ deps });
+  return { days: reports, healed };
 };

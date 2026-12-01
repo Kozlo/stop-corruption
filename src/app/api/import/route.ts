@@ -27,6 +27,6 @@ export const GET = async (request: Request): Promise<Response> => {
   if ('error' in plan) {
     return Response.json({ error: plan.error }, { status: 400, headers: NO_STORE });
   }
-  const days = await runImport({ days: plan.days });
-  return Response.json({ days }, { headers: NO_STORE });
+  const report = await runImport({ days: plan.days });
+  return Response.json(report, { headers: NO_STORE });
 };

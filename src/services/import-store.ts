@@ -1,5 +1,5 @@
 import 'server-only';
-import { eq, getTableColumns, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { AWARD_INSERT_CHUNK } from '@/constants/import';
 import { getDb, type Database } from '@/lib/db';
 import { awards, companies, importDays, replacements } from '@/lib/schema';
@@ -21,12 +21,24 @@ const awardUpdate = Object.fromEntries(
     .map(([key, column]) => [key, excluded(column.name)])
 );
 
+/**
+ * A new row is current unless a replacement already names its notice. The
+ * database decides, in the statement, so an import running at the same time
+ * cannot leave a stale answer. The day's replacements are inserted before.
+ */
+const currentFor = (noticeId: string) =>
+  sql`not exists (select 1 from ${replacements} where ${replacements.oldNoticeId} = ${noticeId}::uuid)`;
+
 /** One statement per chunk of rows; all of them run in the day's transaction. */
 export const awardStatements = ({ db, rows }: { db: Database; rows: AwardRecord[] }) =>
   Array.from({ length: Math.ceil(rows.length / AWARD_INSERT_CHUNK) }, (_, chunk) =>
     db
       .insert(awards)
-      .values(rows.slice(chunk * AWARD_INSERT_CHUNK, (chunk + 1) * AWARD_INSERT_CHUNK))
+      .values(
+        rows
+          .slice(chunk * AWARD_INSERT_CHUNK, (chunk + 1) * AWARD_INSERT_CHUNK)
+          .map((row) => ({ ...row, current: currentFor(row.noticeId) }))
+      )
       .onConflictDoUpdate({ target: awards.id, set: awardUpdate })
   );
 
@@ -77,6 +89,52 @@ const saveDay = async ({
   ]);
 };
 
+/** Latvian company winners that have no `companies` row yet. */
+export const missingCompaniesQuery = ({ db, limit }: { db: Database; limit: number }) =>
+  db
+    .selectDistinct({ id: awards.winnerCompanyId })
+    .from(awards)
+    .leftJoin(companies, eq(companies.companyId, awards.winnerCompanyId))
+    .where(
+      and(
+        eq(awards.winnerKind, 'company'),
+        sql`${awards.winnerCompanyId} ~ '^[0-9]{11}$'`,
+        isNull(companies.companyId)
+      )
+    )
+    .limit(limit);
+
+/** Ids the register did not hold when last asked, oldest first. */
+export const staleCompaniesQuery = ({
+  db,
+  limit,
+  staleBefore,
+}: {
+  db: Database;
+  limit: number;
+  staleBefore: Date;
+}) =>
+  db
+    .select({ id: companies.companyId })
+    .from(companies)
+    .where(and(eq(companies.source, 'none'), lt(companies.lookedUpAt, staleBefore)))
+    .orderBy(asc(companies.lookedUpAt))
+    .limit(limit);
+
+const missingCompanyIds = async ({ db, limit }: { db: Database; limit: number }) =>
+  (await missingCompaniesQuery({ db, limit })).flatMap((row) => (row.id === null ? [] : [row.id]));
+
+const staleCompanyIds = async ({
+  db,
+  limit,
+  staleBefore,
+}: {
+  db: Database;
+  limit: number;
+  staleBefore: Date;
+}) =>
+  limit <= 0 ? [] : (await staleCompaniesQuery({ db, limit, staleBefore })).map((row) => row.id);
+
 const idsOnly = <T>({ ids, read }: { ids: string[]; read: (ids: string[]) => Promise<T[]> }) =>
   ids.length === 0 ? Promise.resolve([]) : read(ids);
 
@@ -91,15 +149,6 @@ export const databaseStore = (): ImportStore => {
         .where(eq(importDays.day, day));
       return stored ?? null;
     },
-    replacedAmong: async ({ ids }) =>
-      idsOnly({
-        ids,
-        read: (some) =>
-          db
-            .select({ id: replacements.oldNoticeId })
-            .from(replacements)
-            .where(inArray(replacements.oldNoticeId, some)),
-      }).then((found) => found.map((row) => row.id)),
     saveDay: ({ record, awards: rows, replacements: links }) =>
       saveDay({ db, record, rows, links }),
     recordDay: async ({ record }) => {
@@ -114,6 +163,11 @@ export const databaseStore = (): ImportStore => {
             .from(companies)
             .where(inArray(companies.companyId, some)),
       }).then((found) => found.map((row) => row.id)),
+    companiesToLookUp: async ({ limit, staleBefore }) => {
+      const missing = await missingCompanyIds({ db, limit });
+      const stale = await staleCompanyIds({ db, limit: limit - missing.length, staleBefore });
+      return [...missing, ...stale];
+    },
     saveCompanies: async ({ companies: rows }) => {
       if (rows.length === 0) return;
       await db

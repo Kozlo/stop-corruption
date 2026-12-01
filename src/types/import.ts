@@ -8,8 +8,9 @@ export interface AwardRecord {
   noticeType: string;
   day: string;
   decided: string | null;
-  authorityName: string;
-  authoritySearch: string;
+  /** Null for a buyer who is a private person (N4). */
+  authorityName: string | null;
+  authoritySearch: string | null;
   authorityId: string | null;
   buyerKind: BuyerKind;
   winnerName: string | null;
@@ -21,7 +22,6 @@ export interface AwardRecord {
   offers: number | null;
   euFunded: boolean | null;
   cancelled: boolean;
-  current: boolean;
   eisUrl: string | null;
   lowestOffer: number | null;
   highestOffer: number | null;
@@ -33,7 +33,7 @@ export interface Replacement {
   newNoticeId: string;
 }
 
-/** What one day file holds. Every row is `current`: the service decides otherwise. */
+/** What one day file holds. `current` is not here: the database sets it. */
 export interface ExtractedDay {
   /** Award notices in the file (also those with no winner row). */
   notices: number;
@@ -41,6 +41,10 @@ export interface ExtractedDay {
   replacements: Replacement[];
   /** Latvian 11-digit company ids that won, once each. Never a person's. */
   companyIds: string[];
+  /** Award notices that could not be read and were left out. */
+  skipped: number;
+  /** What the first of them got wrong. */
+  skipReason: string | null;
 }
 
 export type StoredDayStatus = 'imported' | 'missing' | 'failed';
@@ -93,9 +97,7 @@ export interface Register {
 /** The database, as the import needs it. */
 export interface ImportStore {
   readDay: (args: { day: string }) => Promise<StoredDay | null>;
-  /** The ids, out of `ids`, that a later notice already replaces. */
-  replacedAmong: (args: { ids: string[] }) => Promise<string[]>;
-  /** One transaction: the replacements, the rows, the old notices' rows set to not current, the day. */
+  /** One transaction: the replacements, the rows (current unless a replacement names their notice), the old notices' rows set to not current, the day. */
   saveDay: (args: {
     record: DayRecord;
     awards: AwardRecord[];
@@ -103,6 +105,11 @@ export interface ImportStore {
   }) => Promise<void>;
   recordDay: (args: { record: DayRecord }) => Promise<void>;
   knownCompanies: (args: { ids: string[] }) => Promise<string[]>;
+  /**
+   * Winner ids with no `companies` row, then `none` rows looked up before
+   * `staleBefore`, at most `limit` in all.
+   */
+  companiesToLookUp: (args: { limit: number; staleBefore: Date }) => Promise<string[]>;
   saveCompanies: (args: { companies: CompanyRecord[] }) => Promise<void>;
 }
 
@@ -114,6 +121,12 @@ export interface ImportDeps {
 }
 
 export type DayOutcome = 'imported' | 'unchanged' | 'missing' | 'failed' | 'skipped';
+
+export interface ImportReport {
+  days: DayReport[];
+  /** Companies looked up at the end of the run, for winners of any day. */
+  healed: number;
+}
 
 export interface DayReport {
   day: string;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readDayFile } from '@/test-support/iub-fixtures';
+import { noticeWith, partyRow, rowOf } from '@/test-support/notice-builder';
 import { extractDay, replacedIds } from '@/utils/extract-awards';
 
 // 05-05-2025 holds v1 and its correction v2; 10-01-2026 holds v3, which corrects v2.
@@ -9,53 +10,6 @@ const V3 = '8a58bcb1-5a43-448c-9743-c1dc4809d128';
 
 const day = ({ name, iso }: { name: string; iso: string }) =>
   extractDay({ notices: readDayFile({ name }), day: iso });
-
-/** A one-notice day file with one contract and one winner party, shaped as the feed writes it. */
-const noticeWith = ({
-  party,
-  noticeType = 'pil-award',
-  winner = {},
-  contract = {},
-}: {
-  party: Record<string, unknown>;
-  noticeType?: string;
-  winner?: Record<string, unknown>;
-  contract?: Record<string, unknown>;
-}) => ({
-  identifier: '11111111-1111-4111-8111-111111111111',
-  procurementProcedureIdentifier: '22222222-2222-4222-8222-222222222222',
-  noticeType,
-  formType: 'result',
-  clonedFrom: null,
-  organizationData: { name: 'Rīgas dome', identifier: '90011524360' },
-  lots: [
-    {
-      id: 1,
-      result: { decisionDate: '03/02/2025' },
-      contracts: [
-        {
-          id: 2,
-          status: 'active',
-          url: 'https://www.eis.gov.lv/EKEIS/Supplier/Procurement/1',
-          winners: [
-            {
-              id: 3,
-              tenderValue: 1000,
-              winnerBusinessParties: [{ countryCode: 'LVA', ...party }],
-              ...winner,
-            },
-          ],
-          ...contract,
-        },
-      ],
-    },
-  ],
-});
-
-const rowOf = (options: Parameters<typeof noticeWith>[0]) =>
-  extractDay({ notices: [noticeWith(options)], day: '2025-02-04' }).awards[0];
-
-const partyRow = (party: Record<string, unknown>) => rowOf({ party });
 
 describe('the correction pair', () => {
   const first = day({ name: '05-05-2025', iso: '2025-05-05' });
@@ -75,8 +29,7 @@ describe('the correction pair', () => {
     ]);
   });
 
-  it('keeps every row current: it is the import that marks the old ones', () => {
-    expect(first.awards.every((row) => row.current)).toBe(true);
+  it('reads the corrected notice of the second day', () => {
     expect(second.awards.some((row) => row.noticeId === V3)).toBe(true);
   });
 });
@@ -182,7 +135,7 @@ describe('a foreign winner and a project notice (05-04-2026)', () => {
   it('keeps an accent-blind search text beside the names as published', () => {
     const row = result.awards[0];
     expect(row?.authoritySearch).toBe(
-      row?.authorityName.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+      row?.authorityName?.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
     );
   });
 });
@@ -210,71 +163,11 @@ describe('a private person (31-03-2024)', () => {
   });
 });
 
-describe('N4: who counts as a person', () => {
-  it('a party the feed marks as a natural person is a person, with a name given', () => {
-    expect(partyRow({ isNaturalPerson: true, name: 'Jānis Bērziņš', companyId: '' })).toMatchObject(
-      {
-        winnerKind: 'person',
-        winnerName: null,
-        winnerCompanyId: null,
-        winnerSearch: null,
-      }
-    );
-  });
-
-  it('a natural person abroad is a person too', () => {
-    expect(
-      partyRow({ isNaturalPerson: true, countryCode: 'DEU', name: 'Hans Meier', companyId: 'X1' })
-    ).toMatchObject({ winnerKind: 'person', winnerName: null, winnerCompanyId: null });
-  });
-
-  it('an 11-digit id starting 32 (a new personal code) is a person, whatever the flag says', () => {
-    expect(
-      partyRow({ isNaturalPerson: false, name: 'Anna Ozola', companyId: '32123456789' })
-    ).toMatchObject({
-      winnerKind: 'person',
-      winnerName: null,
-      winnerSearch: null,
-      winnerCompanyId: null,
-    });
-  });
-
-  it('an 11-digit id starting 01 (an old personal code) is a person', () => {
-    expect(partyRow({ name: 'Pēteris Kalniņš', companyId: '01019012345' })).toMatchObject({
-      winnerKind: 'person',
-      winnerName: null,
-      winnerCompanyId: null,
-    });
-  });
-
-  it('an id starting 40 is a company, stored with its name and id', () => {
-    expect(partyRow({ name: 'SIA "Būve"', companyId: '40003009497' })).toMatchObject({
-      winnerKind: 'company',
-      winnerName: 'SIA "Būve"',
-      winnerSearch: 'sia "buve"',
-      winnerCompanyId: '40003009497',
-    });
-  });
-
-  it('an id starting 39 is still a person and one starting 40 is the first company', () => {
-    expect(partyRow({ name: 'X', companyId: '39999999999' })?.winnerKind).toBe('person');
-    expect(partyRow({ name: 'X', companyId: '40000000000' })?.winnerKind).toBe('company');
-  });
-
-  it('keeps a person out of the register ids', () => {
-    const notices = [
-      noticeWith({ party: { name: 'A', companyId: '32123456789' } }),
-      noticeWith({ party: { name: 'B', isNaturalPerson: true, companyId: '40003009497' } }),
-    ];
-    expect(extractDay({ notices, day: '2025-02-04' }).companyIds).toEqual([]);
-  });
-});
-
 describe('the other fields', () => {
   it('reads a cancelled contract as cancelled and keeps the row', () => {
     expect(
       rowOf({ party: { name: 'X', companyId: '40003009497' }, contract: { status: 'canceled' } })
-    ).toMatchObject({ cancelled: true, current: true });
+    ).toMatchObject({ cancelled: true });
   });
 
   it('reads a zero price as unknown and a framework only when a framework value is there', () => {
@@ -316,8 +209,24 @@ describe('the other fields', () => {
     expect(extractDay({ notices, day: '2025-02-04' })).toMatchObject({ notices: 0, awards: [] });
   });
 
-  it('refuses an award notice that is not shaped as documented, naming its place', () => {
-    const notices = [{ noticeType: 'pil-award', identifier: 5 }];
-    expect(() => extractDay({ notices, day: '2025-02-04' })).toThrow(/Notice 0 of 2025-02-04/);
+  it('skips an award notice that is not shaped as documented, counts it and keeps the others', () => {
+    const notices = [
+      { noticeType: 'pil-award', identifier: 5 },
+      noticeWith({ party: { name: 'X', companyId: '40003009497' } }),
+    ];
+    const day = extractDay({ notices, day: '2025-02-04' });
+    expect(day).toMatchObject({ notices: 1, skipped: 1 });
+    expect(day.awards.length).toBe(1);
+    expect(day.skipReason).toMatch(/^notice 0 of 2025-02-04: /);
+  });
+
+  it('reads a notice whose id is not a uuid as unreadable, since the database column is one', () => {
+    const notice = { ...noticeWith({ party: { name: 'X' } }), identifier: 'abc' };
+    expect(extractDay({ notices: [notice], day: '2025-02-04' }).skipped).toBe(1);
+  });
+
+  it('leaves a procedure id that is not a uuid out, and keeps the row', () => {
+    const notice = { ...noticeWith({ party: { name: 'X' } }), procurementProcedureIdentifier: 'x' };
+    expect(extractDay({ notices: [notice], day: '2025-02-04' }).awards[0]?.procedureId).toBeNull();
   });
 });

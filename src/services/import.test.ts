@@ -1,38 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
-import { feedOf, memoryStore, registerOf } from '@/test-support/import-fakes';
+import { describe, expect, it } from 'vitest';
+import { depsOf, feedOf, memoryStore, notices } from '@/test-support/import-fakes';
 import { readDayFile } from '@/test-support/iub-fixtures';
 import { importDay, runImport } from '@/services/import';
-import type {
-  DayFeed,
-  FeedResponse,
-  ImportDeps,
-  ImportStore,
-  Register,
-  RegisterEntry,
-} from '@/types/import';
 
 // v1 and its correction v2 are in 05-05-2025; v3, which corrects v2, in 10-01-2026.
 const V1 = 'a15a2e39-f3be-4a57-9872-f30875493f9e';
 const V2 = '0cc48dbd-4b1a-45d3-9596-f5cc915e9e1a';
 const V3 = '8a58bcb1-5a43-448c-9743-c1dc4809d128';
-
-const notices = ({ name, etag = '"e1"' }: { name: string; etag?: string }): FeedResponse => ({
-  kind: 'notices',
-  notices: readDayFile({ name }),
-  etag,
-});
-
-const depsOf = ({
-  store,
-  feed,
-  register = registerOf([]),
-  now = () => 0,
-}: {
-  store: ImportStore;
-  feed: DayFeed;
-  register?: Register;
-  now?: () => number;
-}): ImportDeps => ({ store, feed, register, now });
 
 describe('a correction and what it corrects', () => {
   it('marks the old notice not current when the correction arrives later', async () => {
@@ -176,94 +150,34 @@ describe('what a day reports', () => {
       days: ['2025-12-27', '2025-12-28'],
       deps: depsOf({ store: db.store, feed }),
     });
-    expect(reports.map((r) => r.status)).toEqual(['failed', 'imported']);
-    expect(reports[0]?.error).toBe('feed offline');
+    expect(reports.days.map((r) => r.status)).toEqual(['failed', 'imported']);
+    expect(reports.days[0]?.error).toBe('feed offline');
     expect(db.days.get('2025-12-27')).toMatchObject({ status: 'failed', error: 'feed offline' });
   });
 
-  it('records a day whose notices are not shaped as documented as failed, and writes none of it', async () => {
+  it('skips a notice that cannot be read, counts it in the day, and imports the rest', async () => {
     const db = memoryStore();
+    const bad = { noticeType: 'pil-award', identifier: 'not-a-uuid' };
+    const good = readDayFile({ name: '28-12-2025' });
     const feed = feedOf({
-      '2025-12-28': { kind: 'notices', notices: [{ noticeType: 'pil-award' }], etag: null },
+      '2025-12-28': { kind: 'notices', notices: [bad, ...good], etag: null },
     });
     const report = await importDay({ day: '2025-12-28', deps: depsOf({ store: db.store, feed }) });
-    expect(report.status).toBe('failed');
-    expect(db.rows.size).toBe(0);
+    expect(report).toMatchObject({ status: 'imported', notices: 3, rows: 6 });
+    expect(report.error).toMatch(/^1 notice\(s\) skipped.*notice 0 of 2025-12-28/);
+    expect(db.days.get('2025-12-28')?.error).toBe(report.error);
   });
 
   it('skips the days after the time budget, for the next run', async () => {
     const db = memoryStore();
     const feed = feedOf({ '2025-12-27': { kind: 'missing' }, '2025-12-28': { kind: 'missing' } });
-    const times = [0, 0, 10_000_000];
-    const now = () => times.shift() ?? 10_000_000;
+    const times = [0, 0, 210_000];
+    const now = () => times.shift() ?? 210_000;
     const reports = await runImport({
       days: ['2025-12-27', '2025-12-28'],
       deps: depsOf({ store: db.store, feed, now }),
     });
-    expect(reports.map((r) => r.status)).toEqual(['missing', 'skipped']);
+    expect(reports.days.map((r) => r.status)).toEqual(['missing', 'skipped']);
     expect(feed.asked).toEqual(['2025-12-27']);
-  });
-});
-
-describe('the register lookup', () => {
-  const entry: RegisterEntry = {
-    companyId: '40003236001',
-    registered: '1991-01-01',
-    terminated: null,
-    closed: null,
-  };
-
-  it('looks up the new winners once, stores the found and the unmatched as none', async () => {
-    const db = memoryStore();
-    const register = registerOf([entry]);
-    const feed = feedOf({ '2023-12-25': notices({ name: '25-12-2023' }) });
-    const report = await importDay({
-      day: '2023-12-25',
-      deps: depsOf({ store: db.store, feed, register }),
-    });
-    expect(register.asked.length).toBe(1);
-    expect(register.asked[0]).toContain('40003236001');
-    expect(register.asked[0]?.every((id) => /^\d{11}$/.test(id))).toBe(true);
-    expect(db.companies.get('40003236001')).toMatchObject({
-      source: 'datastore',
-      registered: '1991-01-01',
-    });
-    expect(db.companies.get('40003277955')).toMatchObject({ source: 'none', registered: null });
-    expect(report.companies).toBe(register.asked[0]?.length);
-  });
-
-  it('does not ask again for ids it already holds', async () => {
-    const db = memoryStore();
-    const register = registerOf([entry]);
-    const feed = feedOf({ '2023-12-25': notices({ name: '25-12-2023' }) });
-    const deps = depsOf({ store: db.store, feed, register });
-    await importDay({ day: '2023-12-25', deps });
-    await importDay({ day: '2023-12-25', deps });
-    expect(register.asked.length).toBe(1);
-  });
-
-  it('never fails the import when the register is down, and tries again the next time', async () => {
-    const db = memoryStore();
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const down: Register = { lookup: () => Promise.reject(new Error('register offline')) };
-    const feed = feedOf({ '2023-12-25': notices({ name: '25-12-2023' }) });
-    const report = await importDay({
-      day: '2023-12-25',
-      deps: depsOf({ store: db.store, feed, register: down }),
-    });
-    expect(report).toMatchObject({ status: 'imported', companies: 0 });
-    expect(db.rows.size).toBeGreaterThan(0);
-    expect(db.companies.size).toBe(0);
-    expect(warn).toHaveBeenCalledOnce();
-    warn.mockRestore();
-  });
-
-  it('does not ask for a person', async () => {
-    const db = memoryStore();
-    const register = registerOf([]);
-    const feed = feedOf({ '2024-03-31': notices({ name: '31-03-2024' }) });
-    await importDay({ day: '2024-03-31', deps: depsOf({ store: db.store, feed, register }) });
-    const asked = register.asked.flat();
-    expect(asked.every((id) => Number(id.slice(0, 2)) >= 40)).toBe(true);
   });
 });
