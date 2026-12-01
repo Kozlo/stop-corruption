@@ -1,5 +1,5 @@
 {
-  "id": "4e2547cb-8fbf-4afc-a3b9-8121066d54d7",
+  "id": "eca516dc-3a37-4351-8988-62d680462c4a",
   "prevId": "6ffe0964-f8fa-4cbb-8fea-5178f75f3c72",
   "version": "7",
   "dialect": "postgresql",
@@ -48,13 +48,13 @@
           "name": "authority_name",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "authority_search": {
           "name": "authority_search",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "authority_id": {
           "name": "authority_id",
@@ -272,6 +272,10 @@
         "awards_person_has_no_name": {
           "name": "awards_person_has_no_name",
           "value": "\"awards\".\"winner_kind\" <> 'person' or (\"awards\".\"winner_name\" is null and \"awards\".\"winner_search\" is null and \"awards\".\"winner_company_id\" is null)"
+        },
+        "awards_authority_has_no_person": {
+          "name": "awards_authority_has_no_person",
+          "value": "(\"awards\".\"authority_name\" is null) = (\"awards\".\"authority_search\" is null) and (\"awards\".\"authority_name\" is not null or \"awards\".\"authority_id\" is null)"
         }
       },
       "isRLSEnabled": false
