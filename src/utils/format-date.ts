@@ -12,11 +12,15 @@ export const formatDate = ({ day, locale }: { day: string | null; locale: string
         timeZone: 'UTC',
       }).format(new Date(`${day}T00:00:00Z`));
 
-/** A whole number of euros as the language writes it, with the sign: `2 370 052 €`. */
+// `useGrouping: 'always'` (ES2023) is not in this project's TypeScript library
+// yet. Without it Latvian and Russian leave four digits ungrouped (8200).
+const EURO_OPTIONS = {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+  useGrouping: 'always',
+} as unknown as Intl.NumberFormatOptions;
+
+/** A whole number of euros as the language writes it, grouped from four digits: `8 200 €`. */
 export const formatEuros = ({ amount, locale }: { amount: number; locale: string }): string =>
-  new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-    useGrouping: true,
-  }).format(amount);
+  new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, EURO_OPTIONS).format(amount);

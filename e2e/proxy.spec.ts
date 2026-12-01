@@ -20,8 +20,8 @@ test('/ goes to the visitor’s language from Accept-Language', async ({ request
   expect(new URL(latvian.location, 'http://localhost').pathname).toBe('/lv');
 });
 
-test('/ goes to English when no language of the visitor is supported', async ({ request }) => {
+test('/ goes to Latvian when no language of the visitor is supported', async ({ request }) => {
   const german = await redirectTarget({ request, language: 'de' });
   expect(german.status).toBe(307);
-  expect(new URL(german.location, 'http://localhost').pathname).toBe('/en');
+  expect(new URL(german.location, 'http://localhost').pathname).toBe('/lv');
 });

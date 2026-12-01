@@ -12,6 +12,7 @@ const ageText = ({
   age: { years: number; months: number };
   text: Dictionary['awards']['table'];
 }): string => {
+  if (age.years === 0 && age.months === 0) return text.ageUnderMonth;
   if (age.years === 0) return formatMessage({ template: text.ageMonths, values: age });
   const template = age.months === 0 ? text.ageYears : text.ageYearsMonths;
   return formatMessage({ template, values: age });
@@ -27,9 +28,9 @@ export const RegisteredCell = ({
   locale: string;
   text: Dictionary['awards']['table'];
 }) => {
-  const age = youngWinnerAge({ days: row.ageDays });
+  const age = youngWinnerAge({ registered: row.registered, decided: row.decided });
   return (
-    <Stack gap="xs">
+    <Stack gap="xs" align="start">
       <Text as="span">{formatDate({ day: row.registered, locale })}</Text>
       {age && <Badge tone="warning">{ageText({ age, text })}</Badge>}
     </Stack>

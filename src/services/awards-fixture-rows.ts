@@ -73,7 +73,8 @@ const SPECIAL: AwardRow[] = [
   }),
   row({
     n: 3,
-    winnerName: null,
+    // A real person row has no name; this one has, to prove the page never shows it.
+    winnerName: 'Jānis Neparādāmais',
     winnerCompanyId: null,
     winnerKind: 'person',
     registered: null,

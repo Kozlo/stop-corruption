@@ -12,7 +12,7 @@ test('the list names its description, canonical address and its address in each 
   );
   await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     'href',
-    `${baseURL}/en`
+    `${baseURL}/lv`
   );
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',

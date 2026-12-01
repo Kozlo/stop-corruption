@@ -7,7 +7,7 @@ describe('languageAlternates', () => {
       en: '/en/items',
       lv: '/lv/items',
       ru: '/ru/items',
-      'x-default': '/en/items',
+      'x-default': '/lv/items',
     });
   });
 
@@ -16,7 +16,7 @@ describe('languageAlternates', () => {
       en: '/en',
       lv: '/lv',
       ru: '/ru',
-      'x-default': '/en',
+      'x-default': '/lv',
     });
   });
 });
@@ -35,7 +35,7 @@ describe('buildPageMetadata', () => {
       description: 'Saraksts',
       alternates: {
         canonical: '/lv/items',
-        languages: { en: '/en/items', lv: '/lv/items', ru: '/ru/items', 'x-default': '/en/items' },
+        languages: { en: '/en/items', lv: '/lv/items', ru: '/ru/items', 'x-default': '/lv/items' },
       },
     });
   });

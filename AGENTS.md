@@ -14,7 +14,7 @@ the code does not say. Short on purpose.
   the reason for each rule.
 - **Next.js:** `node_modules/next/dist/docs/`. This is Next 16: `src/proxy.ts`
   replaced `middleware.ts`, `params` and `searchParams` are promises, and
-  `PageProps<'/[locale]/items'>` and `LayoutProps` are generated types (they
+  `PageProps<'/[locale]'>` and `LayoutProps` are generated types (they
   exist after `yarn typecheck`, which runs `next typegen` first). Read the docs
   that ship with the installed version rather than trusting memory.
 
@@ -88,11 +88,13 @@ is in the rules package's `AGENTS.md`. Tests sit beside their file as
   `get-dictionary.ts`. `negotiate-locale.ts`, the proxy, the sitemap and the
   language menu follow from `LOCALES`.
 - **A filter on the list.** One place parses the search parameters:
-  `src/lib/items-query.ts`. Add the field to the type (`src/types/item.ts`), to
+  `src/lib/awards-query.ts`. Add the field to the type (`src/types/award.ts`), to
   the zod schema with a `.catch(default)` (a bad value must never throw), to
-  `itemsQueryToParams`, to the filter that applies it (`src/services/items.ts`),
-  to the form (`page-content/items/items-filters.tsx`) and to the dictionary.
-  Add the parse and the filter to their unit tests.
+  `awardsQueryToParams`, to the filter that applies it (`awardsFilter` in
+  `src/services/awards.ts`, and the in-memory copy in
+  `src/services/awards-fixture.ts` that the browser checks use), to the form
+  (`page-content/awards/awards-filters.tsx`) and to the dictionary. Add the
+  parse and the filter to their unit tests.
 - **An environment variable.** Add it to the zod schema in `src/lib/env.ts` and
   to `.env.example`, and read it through `env`, never `process.env` elsewhere.
   `src/instrumentation.ts` loads the schema at start, so a wrong value stops the

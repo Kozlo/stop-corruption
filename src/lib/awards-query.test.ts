@@ -76,6 +76,21 @@ describe('parseAwardsQuery', () => {
     expect(parseAwardsQuery(raw)).toEqual(DEFAULTS);
   });
 
+  it('reads the sort select as `order` when sort and direction are absent (no JavaScript)', () => {
+    expect(parseAwardsQuery({ order: 'price-asc' })).toMatchObject({
+      sort: 'price',
+      direction: 'asc',
+    });
+    expect(parseAwardsQuery({ order: 'price-asc', sort: 'offers' })).toMatchObject({
+      sort: 'offers',
+      direction: 'desc',
+    });
+    expect(parseAwardsQuery({ order: 'nonsense' })).toMatchObject({
+      sort: 'decided',
+      direction: 'desc',
+    });
+  });
+
   it('refuses a year before 2000 or after 2100, which Postgres may not even hold', () => {
     expect(parseAwardsQuery({ from: '0000-01-01' }).from).toBeUndefined();
     expect(parseAwardsQuery({ from: '1999-12-31' }).from).toBeUndefined();

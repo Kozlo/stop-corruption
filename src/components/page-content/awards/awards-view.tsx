@@ -37,6 +37,8 @@ export const AwardsView = ({
 }) => {
   const basePath = `/${locale}`;
   const params = awardsQueryToParams(query);
+  // The fields are uncontrolled: a new key per query makes them show it again after Clear or Back.
+  const formKey = JSON.stringify(params);
   return (
     <AwardsForm basePath={basePath}>
       <ListPage
@@ -47,6 +49,7 @@ export const AwardsView = ({
         filtersPlacement="top"
         filters={
           <AwardsFilters
+            key={formKey}
             text={text.filters}
             buyerKinds={text.buyerKinds}
             query={query}
@@ -63,6 +66,7 @@ export const AwardsView = ({
             }
           >
             <Select
+              key={formKey}
               label={text.sort.label}
               name="order"
               size="sm"

@@ -90,6 +90,8 @@ test('a person is shown as a private person, with no name and no number', async 
   await expect(person.getByRole('rowheader')).toHaveText('Private person');
   // No registration date either: the winner's company number is not stored for a person.
   await expect(person.getByRole('cell').first()).toHaveText('—');
+  // The fixture row carries a name, to prove that the page never shows it.
+  await expect(page.getByText('Neparādāmais')).toHaveCount(0);
 });
 
 test('a company under two years old gets an age badge; one registered after the decision gets none', async ({
@@ -97,7 +99,7 @@ test('a company under two years old gets an age badge; one registered after the 
 }) => {
   await page.goto('/en');
   const young = page.getByRole('row').filter({ hasText: 'JAUNAIS SPĒLMANIS' });
-  await expect(young).toContainText('8 mo. old');
+  await expect(young).toContainText('7 mo. old');
   const later = page.getByRole('row').filter({ hasText: 'PĒC LĒMUMA' });
   await expect(later).toContainText('15/12/2026');
   await expect(later).not.toContainText(' old');
@@ -114,16 +116,42 @@ test('legal forms are shortened, a framework agreement says so, and an empty sea
   await expect(page.getByRole('heading', { name: 'No contracts match' })).toBeVisible();
 });
 
-test('the old /data address redirects for good to the list, in each language', async ({
+test('the old /data address redirects for good to the list, in each language, keeping the query', async ({
   request,
 }) => {
   for (const locale of ['lv', 'en', 'ru']) {
-    const response = await request.get(`/${locale}/data`, { maxRedirects: 0 });
+    const response = await request.get(`/${locale}/data?x=1`, { maxRedirects: 0 });
     expect(response.status()).toBe(308);
-    expect(new URL(response.headers()['location'] ?? '', 'http://localhost').pathname).toBe(
-      `/${locale}`
-    );
+    const location = new URL(response.headers()['location'] ?? '', 'http://localhost');
+    expect(location.pathname).toBe(`/${locale}`);
+    expect(location.search).toBe('?x=1');
   }
+});
+
+test('the sort select works with no script: ?order= sorts, and the header shows it', async ({
+  page,
+}) => {
+  await page.goto('/lv?order=price-asc');
+  await expect(page.getByRole('columnheader', { name: /Līgumcena/ })).toHaveAttribute(
+    'aria-sort',
+    'ascending'
+  );
+  await expect(rowHeaders(page).first()).toHaveText('SIA "Lielie ceļi 9"40101000819');
+});
+
+test('Clear empties the fields that were typed in', async ({ page }) => {
+  await page.goto('/en');
+  await waitForHydration(page);
+  await page.getByRole('searchbox', { name: 'Buyer' }).click();
+  await page.keyboard.type('rigas');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/authority=rigas$/);
+  await expect(page.getByText('2 contracts')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Clear' }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Buyer' })).toHaveValue('');
 });
 
 test('a phone gets cards, each value labelled, with no sideways scroll', async ({ browser }) => {

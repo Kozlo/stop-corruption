@@ -17,4 +17,11 @@ describe('formatEuros', () => {
   it('rounds to whole euros', () => {
     expect(formatEuros({ amount: 42000.4, locale: 'en' })).toBe('€42,000');
   });
+
+  it('groups four digits in every language', () => {
+    const spaced = (text: string) => text.replace(/\s/g, ' ');
+    expect(spaced(formatEuros({ amount: 8200, locale: 'lv' }))).toBe('8 200 €');
+    expect(spaced(formatEuros({ amount: 8200, locale: 'ru' }))).toBe('8 200 €');
+    expect(formatEuros({ amount: 8200, locale: 'en' })).toBe('€8,200');
+  });
 });
