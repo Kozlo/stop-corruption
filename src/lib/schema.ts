@@ -54,10 +54,10 @@ export const awards = pgTable(
     /** The day file the row came from. */
     day: date('day', { mode: 'string' }).notNull(),
     decided: date('decided', { mode: 'string' }),
-    /** As published, for display. */
-    authorityName: text('authority_name').notNull(),
-    /** `toSearchText` of the name: what a search matches. */
-    authoritySearch: text('authority_search').notNull(),
+    /** As published, for display. Null for a buyer who is a private person (N4). */
+    authorityName: text('authority_name'),
+    /** `toSearchText` of the name: what a search matches. Null for a private person. */
+    authoritySearch: text('authority_search'),
     authorityId: text('authority_id'),
     buyerKind: text('buyer_kind', { enum: BUYER_KINDS }).notNull(),
     /** As published, for display. Null for a person (N4). */
@@ -83,6 +83,12 @@ export const awards = pgTable(
     check(
       'awards_person_has_no_name',
       sql`${table.winnerKind} <> 'person' or (${table.winnerName} is null and ${table.winnerSearch} is null and ${table.winnerCompanyId} is null)`
+    ),
+    // A buyer who is a private person is stored with no name and no code either:
+    // the three columns are all set or all null.
+    check(
+      'awards_authority_has_no_person',
+      sql`(${table.authorityName} is null) = (${table.authoritySearch} is null) and (${table.authorityName} is not null or ${table.authorityId} is null)`
     ),
     // Search matches the normalized columns, without case or diacritics.
     index('awards_winner_search_trgm_idx')

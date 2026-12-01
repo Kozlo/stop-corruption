@@ -54,7 +54,7 @@ export interface AwardRow {
   registered: string | null;
   /** Days from registration to the decision, when both are known. */
   ageDays: number | null;
-  authorityName: string;
+  authorityName: string | null; // null for a buyer who is a private person (N4)
   authorityId: string | null;
   buyerKind: BuyerKind;
   /** In euros, without VAT. */
