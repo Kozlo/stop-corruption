@@ -28,5 +28,8 @@ export const GET = async (request: Request): Promise<Response> => {
     return Response.json({ error: plan.error }, { status: 400, headers: NO_STORE });
   }
   const report = await runImport({ days: plan.days });
-  return Response.json(report, { headers: NO_STORE });
+  const failed = report.days.filter((day) => day.status === 'failed');
+  for (const day of failed) console.error(`Import of ${day.day} failed: ${day.error ?? 'unknown'}`);
+  // A failed day is a failed run: the cron log must not show it as a success.
+  return Response.json(report, { status: failed.length > 0 ? 500 : 200, headers: NO_STORE });
 };
