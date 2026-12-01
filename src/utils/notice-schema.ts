@@ -69,11 +69,22 @@ const lotSchema = z.object({
   contracts: listOf(contractSchema),
 });
 
+/** What Postgres reads as a `uuid`. */
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const uuid = z.string().regex(UUID);
+
 export const noticeSchema = z.object({
-  identifier: z.string(),
-  procurementProcedureIdentifier: text,
+  identifier: uuid,
+  procurementProcedureIdentifier: orNull(z.string().regex(UUID).catch('')).transform((value) =>
+    value === '' ? null : value
+  ),
   noticeType: z.string(),
-  organizationData: z.object({ name: z.string(), identifier: text }),
+  organizationData: z.object({
+    name: z.string(),
+    identifier: text,
+    personType: text,
+  }),
   lots: listOf(lotSchema),
   clonedFrom: z.unknown().optional(),
 });

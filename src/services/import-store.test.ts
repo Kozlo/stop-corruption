@@ -2,6 +2,8 @@ import { drizzle } from 'drizzle-orm/neon-http';
 import { describe, expect, it } from 'vitest';
 import {
   awardStatements,
+  missingCompaniesQuery,
+  staleCompaniesQuery,
   dayStatement,
   replacementStatement,
   supersedeStatement,
@@ -31,7 +33,6 @@ const row = (n: number): AwardRecord => ({
   offers: null,
   euFunded: null,
   cancelled: false,
-  current: true,
   eisUrl: null,
   lowestOffer: null,
   highestOffer: null,
@@ -55,6 +56,13 @@ describe('the awards upsert', () => {
     expect(set).not.toMatch(/"id" =/);
   });
 
+  it('sets `current` in the statement: unless a replacement names the notice', () => {
+    expect(sql).toContain(
+      'not exists (select 1 from "replacements" where "replacements"."old_notice_id" = $'
+    );
+    expect(sql).toMatch(/::uuid\)/);
+  });
+
   it('cuts a large day into chunks, none past the parameter limit', () => {
     const statements = awardStatements({
       db,
@@ -66,6 +74,26 @@ describe('the awards upsert', () => {
 
   it('makes no statement for no rows', () => {
     expect(awardStatements({ db, rows: [] })).toEqual([]);
+  });
+});
+
+describe('what the end of a run looks up', () => {
+  it('is the winners with no companies row, as eleven digits, one each', () => {
+    const { sql } = missingCompaniesQuery({ db, limit: 400 }).toSQL();
+    expect(sql).toContain('select distinct "awards"."winner_company_id"');
+    expect(sql).toContain('left join "companies"');
+    expect(sql).toContain("~ '^[0-9]{11}$'");
+    expect(sql).toContain('"companies"."company_id" is null');
+    expect(sql).toMatch(/limit \$\d+$/);
+  });
+
+  it('is also the none rows not looked at for a week, oldest first', () => {
+    const staleBefore = new Date('2026-11-24T00:00:00Z');
+    const { sql, params } = staleCompaniesQuery({ db, limit: 10, staleBefore }).toSQL();
+    expect(sql).toContain('"companies"."source" = $1');
+    expect(sql).toContain('"companies"."looked_up_at" < $2');
+    expect(sql).toContain('order by "companies"."looked_up_at" asc');
+    expect(params.slice(0, 2)).toEqual(['none', staleBefore.toISOString()]);
   });
 });
 

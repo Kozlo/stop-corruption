@@ -1,7 +1,8 @@
 import { AWARD_NOTICE_TYPES, LATVIAN_ID_PATTERN } from '@/constants/import';
+import { z } from 'zod';
 import type { BuyerKind } from '@/types/award';
 import type { AwardRecord, ExtractedDay, Replacement } from '@/types/import';
-import { classifyWinner } from '@/utils/classify-winner';
+import { classifyWinner, isPersonalCode } from '@/utils/classify-winner';
 import { feedDateToIso } from '@/utils/feed-date';
 import {
   clonedSchema,
@@ -66,6 +67,19 @@ const winnerIdentity = ({ party, kind }: { party: Party; kind: AwardRecord['winn
         winnerCompanyId: party.companyId === '' ? null : party.companyId,
       };
 
+/** The buyer; a private person (a `mk` notice's funding recipient) is never stored (N4). */
+const authorityOf = (notice: Notice) => {
+  const { name, identifier, personType } = notice.organizationData;
+  if (personType === 'natural' || isPersonalCode({ id: identifier })) {
+    return { authorityName: null, authoritySearch: null, authorityId: null };
+  }
+  return {
+    authorityName: name,
+    authoritySearch: toSearchText({ text: name }),
+    authorityId: identifier,
+  };
+};
+
 const buildRow = ({ context, party, index }: { context: Context; party: Party; index: number }) => {
   const { notice, lot, contract, winner, day } = context;
   const kind = classifyWinner({ party });
@@ -76,9 +90,7 @@ const buildRow = ({ context, party, index }: { context: Context; party: Party; i
     noticeType: notice.noticeType,
     day,
     decided: feedDateToIso({ text: lot.result.decisionDate }),
-    authorityName: notice.organizationData.name,
-    authoritySearch: toSearchText({ text: notice.organizationData.name }),
-    authorityId: notice.organizationData.identifier,
+    ...authorityOf(notice),
     buyerKind: buyerKindOf(notice.noticeType),
     ...winnerIdentity({ party, kind }),
     winnerKind: kind,
@@ -87,7 +99,6 @@ const buildRow = ({ context, party, index }: { context: Context; party: Party; i
     offers: lot.tenderingProcess.receivedSubmissionsStatistics.receivedNumberOfOffers,
     euFunded: lot.tenderingTerms.isEuFunded,
     cancelled: isCancelled(contract),
-    current: true,
     eisUrl: contract.url,
     lowestOffer: lot.tenderingProcess.tenderValueLowest,
     highestOffer: lot.tenderingProcess.tenderValueHighest,
@@ -121,26 +132,46 @@ const readAward = (raw: unknown): Notice | null => {
 /** Each id once, in first-seen order. */
 const unique = <T>(items: T[]): T[] => [...new Set(items)];
 
+interface Read {
+  notices: Notice[];
+  skipped: number;
+  skipReason: string | null;
+}
+
+const describe = (error: unknown): string =>
+  error instanceof z.ZodError
+    ? error.issues
+        .slice(0, 2)
+        .map((issue) => `${issue.path.join('.')} ${issue.message}`)
+        .join('; ')
+    : 'unreadable';
+
+/** The award notices of a file; one that cannot be read is counted and left out, not allowed to fail the day. */
+const readAwards = ({ notices, day }: { notices: unknown[]; day: string }): Read => {
+  const read: Read = { notices: [], skipped: 0, skipReason: null };
+  notices.forEach((raw, position) => {
+    try {
+      const notice = readAward(raw);
+      if (notice !== null) read.notices.push(notice);
+    } catch (error) {
+      read.skipped += 1;
+      read.skipReason ??= `notice ${position} of ${day}: ${describe(error)}`;
+    }
+  });
+  return read;
+};
+
 /**
  * One day file's award notices as rows, the replacements they state and the
- * company ids that won. Pure: no clock, no network, no database. A notice of
- * an award type that does not have the shape the feed documents throws, with
- * the notice's place in the file, so the day is reported failed, not thinned.
+ * company ids that won. Pure: no clock, no network, no database. An award
+ * notice that does not have the shape the feed documents is skipped and
+ * counted (`skipped`, `skipReason`): the other notices of the day still count.
  *
  * Where two rows share an id (the same party twice in one contract), the last
  * one stays.
  */
 export const extractDay = ({ notices, day }: { notices: unknown[]; day: string }): ExtractedDay => {
-  const awardNotices = notices.flatMap((raw, position) => {
-    try {
-      const notice = readAward(raw);
-      return notice === null ? [] : [notice];
-    } catch (error) {
-      throw new Error(`Notice ${position} of ${day} does not have the documented shape`, {
-        cause: error,
-      });
-    }
-  });
+  const { notices: awardNotices, skipped, skipReason } = readAwards({ notices, day });
   const byId = new Map(
     awardNotices.flatMap((notice) => rowsOfNotice({ notice, day })).map((row) => [row.id, row])
   );
@@ -156,5 +187,7 @@ export const extractDay = ({ notices, day }: { notices: unknown[]; day: string }
     awards,
     replacements: awardNotices.flatMap(replacementsOf),
     companyIds,
+    skipped,
+    skipReason,
   };
 };

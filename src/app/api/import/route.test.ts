@@ -3,9 +3,16 @@ import { GET, maxDuration } from '@/app/api/import/route';
 
 const runImport = vi.hoisted(() =>
   vi.fn((args: { days: string[] }) =>
-    Promise.resolve(
-      args.days.map((day) => ({ day, status: 'imported', notices: 1, rows: 2, companies: 0 }))
-    )
+    Promise.resolve({
+      days: args.days.map((day) => ({
+        day,
+        status: 'imported',
+        notices: 1,
+        rows: 2,
+        companies: 0,
+      })),
+      healed: 3,
+    })
   )
 );
 
@@ -86,6 +93,7 @@ describe('the days', () => {
     const response = await call({ token: `Bearer ${SECRET}`, query: '?date=2026-11-30' });
     expect(await response.json()).toEqual({
       days: [{ day: '2026-11-30', status: 'imported', notices: 1, rows: 2, companies: 0 }],
+      healed: 3,
     });
   });
 
