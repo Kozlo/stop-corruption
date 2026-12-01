@@ -1,0 +1,154 @@
+import 'server-only';
+import { and, count, eq, gte, ilike, lte, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { AWARDS_PAGE_SIZE } from '@/constants/awards';
+import { getDb, type Database } from '@/lib/db';
+import { awards, companies } from '@/lib/schema';
+import type { AgeLimit, AwardSort, AwardsPage, AwardsQuery } from '@/types/award';
+import { escapeLike } from '@/utils/escape-like';
+import { toSearchText } from '@/utils/search-text';
+
+/** The same condition as the indexes' `WHERE`, so the planner can use them. */
+const LISTED = sql`${awards.current} and not ${awards.cancelled}`;
+
+const AGE_INTERVALS: Record<AgeLimit, string> = {
+  '6m': '6 months',
+  '1y': '1 year',
+  '2y': '2 years',
+};
+
+const SORT_COLUMNS: Record<AwardSort, AnyColumn> = {
+  decided: awards.decided,
+  price: awards.price,
+  offers: awards.offers,
+  winner: awards.winnerName,
+  authority: awards.authorityName,
+  registered: companies.registered,
+};
+
+/** The typed text, normalized as the `_search` column was, found anywhere in it. */
+const contains = ({ column, text }: { column: AnyColumn; text: string }): SQL | undefined => {
+  const searched = toSearchText({ text });
+  return searched === '' ? undefined : ilike(column, `%${escapeLike({ text: searched })}%`);
+};
+
+// A comparison with NULL is never true, so a range leaves out the rows with no value.
+const atLeast = ({ column, value }: { column: AnyColumn; value: number | string | undefined }) =>
+  value === undefined ? undefined : gte(column, value);
+
+const atMost = ({ column, value }: { column: AnyColumn; value: number | string | undefined }) =>
+  value === undefined ? undefined : lte(column, value);
+
+const isBuyerKind = (buyerKind: AwardsQuery['buyerKind']): SQL | undefined =>
+  buyerKind === undefined ? undefined : eq(awards.buyerKind, buyerKind);
+
+/** Registered less than the limit before the decision day; unknown dates leave the row out. */
+const youngerThan = (age: AgeLimit | undefined): SQL | undefined =>
+  age === undefined
+    ? undefined
+    : sql`${companies.registered} > ${awards.decided} - ${AGE_INTERVALS[age]}::interval`;
+
+/** The rows a query asks for: only current, not cancelled awards, then each filter set. */
+export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
+  and(
+    LISTED,
+    contains({ column: awards.authoritySearch, text: query.authority }),
+    contains({ column: awards.winnerSearch, text: query.winner }),
+    atLeast({ column: awards.price, value: query.priceMin }),
+    atMost({ column: awards.price, value: query.priceMax }),
+    atLeast({ column: awards.offers, value: query.offersMin }),
+    atMost({ column: awards.offers, value: query.offersMax }),
+    atLeast({ column: awards.decided, value: query.from }),
+    atMost({ column: awards.decided, value: query.to }),
+    isBuyerKind(query.buyerKind),
+    youngerThan(query.age)
+  );
+
+/** The sort column, then `id` to break ties; a row with no value comes last either way. */
+export const awardsOrder = ({
+  sort,
+  direction,
+}: Pick<AwardsQuery, 'sort' | 'direction'>): SQL[] => {
+  const way = direction === 'asc' ? sql`asc` : sql`desc`;
+  return [sql`${SORT_COLUMNS[sort]} ${way} nulls last`, sql`${awards.id} ${way} nulls last`];
+};
+
+const ROW = {
+  id: awards.id,
+  winnerName: awards.winnerName,
+  winnerCompanyId: awards.winnerCompanyId,
+  winnerKind: awards.winnerKind,
+  registered: companies.registered,
+  // date - date is a whole number of days in Postgres; null when either is
+  // unknown (drizzle passes a null by without calling the mapper).
+  ageDays: sql`${awards.decided} - ${companies.registered}`.mapWith(
+    (days: number | string): number | null => Number(days)
+  ),
+  authorityName: awards.authorityName,
+  authorityId: awards.authorityId,
+  buyerKind: awards.buyerKind,
+  price: awards.price,
+  framework: awards.framework,
+  offers: awards.offers,
+  decided: awards.decided,
+  eisUrl: awards.eisUrl,
+};
+
+const joinCompanies = eq(companies.companyId, awards.winnerCompanyId);
+
+/** One page of rows, `page` counted from 1. */
+export const selectAwardsPage = ({
+  db,
+  query,
+  page,
+}: {
+  db: Database;
+  query: AwardsQuery;
+  page: number;
+}) =>
+  db
+    .select(ROW)
+    .from(awards)
+    .leftJoin(companies, joinCompanies)
+    .where(awardsFilter(query))
+    .orderBy(...awardsOrder(query))
+    .limit(AWARDS_PAGE_SIZE)
+    .offset((page - 1) * AWARDS_PAGE_SIZE);
+
+/** How many rows the query finds in all. */
+export const countAwards = ({ db, query }: { db: Database; query: AwardsQuery }) =>
+  db
+    .select({ total: count() })
+    .from(awards)
+    .leftJoin(companies, joinCompanies)
+    .where(awardsFilter(query));
+
+const pageCountOf = (total: number): number => Math.max(1, Math.ceil(total / AWARDS_PAGE_SIZE));
+
+/**
+ * The page of awards a query asks for; a page past the end gives the last one.
+ * The count and the page go in one request (one `batch`, one transaction), and
+ * only a page past the end costs a second.
+ */
+export const listAwards = async ({ query }: { query: AwardsQuery }): Promise<AwardsPage> => {
+  // (A literal, not a constant from another file, so the bundler can fold it.)
+  // The seam for the browser checks, which run with no database. `next.config.ts`
+  // writes the variable's value into the build (an empty string unless the build
+  // was started for the checks), so in any other build this condition is the
+  // constant `false`, the branch is dropped, and the made-up rows are not in the
+  // bundle. A request cannot reach it: nothing here reads the request.
+  if (process.env.AWARDS_SOURCE === 'e2e-fixtures') {
+    const { listFixtureAwards } = await import('@/services/awards-fixture');
+    return listFixtureAwards({ query });
+  }
+  const db = getDb();
+  const [counted, rows] = await db.batch([
+    countAwards({ db, query }),
+    selectAwardsPage({ db, query, page: query.page }),
+  ]);
+  const total = counted[0]?.total ?? 0;
+  const pageCount = pageCountOf(total);
+  const shown = { total, pageCount, pageSize: AWARDS_PAGE_SIZE };
+  if (query.page <= pageCount) return { ...shown, rows, page: query.page };
+  const [lastRows] = await db.batch([selectAwardsPage({ db, query, page: pageCount })]);
+  return { ...shown, rows: lastRows, page: pageCount };
+};

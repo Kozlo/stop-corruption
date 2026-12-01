@@ -18,6 +18,8 @@ export default defineConfig({
     timeout: 180_000,
     reuseExistingServer: false,
     // A production build needs SITE_URL (src/lib/env.ts): here it is the server under test.
-    env: { NEXT_TELEMETRY_DISABLED: '1', SITE_URL: ORIGIN },
+    // AWARDS_SOURCE makes this build list made-up rows, so no database is needed
+    // (next.config.ts, src/services/awards.ts). No other build includes them.
+    env: { NEXT_TELEMETRY_DISABLED: '1', SITE_URL: ORIGIN, AWARDS_SOURCE: 'e2e-fixtures' },
   },
 });

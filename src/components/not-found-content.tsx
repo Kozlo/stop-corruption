@@ -10,14 +10,7 @@ export const NotFoundContent = () => {
     <StatusPage
       title={status.notFoundTitle}
       description={status.notFoundDescription}
-      actions={
-        <>
-          <Button href={`/${locale}`}>{status.goHome}</Button>
-          <Button variant="secondary" href={`/${locale}/items`}>
-            {status.browseItems}
-          </Button>
-        </>
-      }
+      actions={<Button href={`/${locale}`}>{status.goHome}</Button>}
     />
   );
 };
