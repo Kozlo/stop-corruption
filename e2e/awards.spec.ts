@@ -125,7 +125,7 @@ test('a company under two years old gets an age badge; one registered after the 
   await expect(young).toContainText('7 mo. old');
   const later = page.getByRole('row').filter({ hasText: 'PĒC LĒMUMA' });
   await expect(later).toContainText('15/12/2026');
-  await expect(later).not.toContainText(' old');
+  await expect(later).toContainText('registered after the decision');
 });
 
 test('legal forms are shortened, a framework agreement says so, and an empty search says so', async ({
@@ -192,4 +192,13 @@ test('a phone gets cards, each value labelled, with no sideways scroll', async (
   );
   expect(overflows).toBe(false);
   await context.close();
+});
+
+test('the page says how fresh its data is, in the language of the page', async ({ page }) => {
+  await page.goto('/en');
+  await expect(page.getByText(/^Data up to \d{2}\/\d{2}\/\d{4}$/)).toBeVisible();
+  await page.goto('/lv');
+  await expect(page.getByText(/^Dati līdz \d{2}\.\d{2}\.\d{4}$/)).toBeVisible();
+  await page.goto('/ru');
+  await expect(page.getByText(/^Данные по \d{2}\.\d{2}\.\d{4}$/)).toBeVisible();
 });

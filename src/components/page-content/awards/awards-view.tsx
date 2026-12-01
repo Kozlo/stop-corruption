@@ -1,20 +1,17 @@
-import { Alert, Button, EmptyState, ListPage, ListToolbar, Select, Stack } from '@nativefirst/ui';
+import { Alert, Button, EmptyState, ListPage, ListToolbar, Stack } from '@nativefirst/ui';
 import { AwardsForm } from '@/components/awards-form';
 import { AwardsPagination } from '@/components/awards-pagination';
 import { AwardsSummary } from '@/components/awards-summary';
 import { AwardsFilters } from '@/components/page-content/awards/awards-filters';
+import { FreshnessNote } from '@/components/page-content/awards/freshness-note';
+import { AwardsSort } from '@/components/page-content/awards/awards-sort';
 import { AwardsTable } from '@/components/page-content/awards/awards-table';
-import { AWARD_SORTS, SORT_DIRECTIONS } from '@/constants/awards';
 import { awardsQueryToParams } from '@/lib/awards-query';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 import type { AwardsPage, AwardsQuery } from '@/types/award';
 import { buildQueryString } from '@/utils/build-query-string';
 import { pluralise } from '@/utils/pluralise';
-
-const SORT_OPTIONS = AWARD_SORTS.flatMap((sort) =>
-  SORT_DIRECTIONS.map((direction) => `${sort}-${direction}` as const)
-);
 
 /**
  * The list page's body. The form is a plain GET form to the page itself, so
@@ -28,12 +25,16 @@ export const AwardsView = ({
   externalLabel,
   query,
   result,
+  importedDay,
+  today,
 }: {
   locale: Locale;
   text: Dictionary['awards'];
   externalLabel: string;
   query: AwardsQuery;
   result: AwardsPage;
+  importedDay: string | null;
+  today: string;
 }) => {
   const basePath = `/${locale}`;
   const params = awardsQueryToParams(query);
@@ -65,17 +66,7 @@ export const AwardsView = ({
               />
             }
           >
-            <Select
-              key={formKey}
-              label={text.sort.label}
-              name="order"
-              size="sm"
-              defaultValue={`${query.sort}-${query.direction}`}
-              options={SORT_OPTIONS.map((value) => ({ value, label: text.sort.options[value] }))}
-            />
-            <Button type="submit" size="sm" variant="secondary">
-              {text.sort.apply}
-            </Button>
+            <AwardsSort key={formKey} text={text.sort} query={query} />
           </ListToolbar>
         }
         empty={
@@ -102,6 +93,7 @@ export const AwardsView = ({
         }
       >
         <Stack gap="md">
+          <FreshnessNote day={importedDay} today={today} locale={locale} text={text.freshness} />
           <Alert tone="info" role="note">
             {text.note}
           </Alert>

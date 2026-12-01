@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { youngWinnerAge } from '@/utils/winner-age';
+import { registeredAfterDecision, youngWinnerAge } from '@/utils/winner-age';
 
 const age = ({ registered, decided }: { registered: string | null; decided: string | null }) =>
   youngWinnerAge({ registered, decided });
@@ -53,5 +53,18 @@ describe('youngWinnerAge', () => {
   it('gives nothing for an unknown date or a registration after the decision', () => {
     expect(age({ registered: null, decided: '2026-11-30' })).toBeNull();
     expect(age({ registered: '2026-12-15', decided: '2026-11-20' })).toBeNull();
+  });
+});
+
+describe('registeredAfterDecision', () => {
+  it('is true from one day after the decision, false on the day, before it, or unknown', () => {
+    expect(registeredAfterDecision({ registered: '2026-12-01', decided: '2026-11-30' })).toBe(true);
+    expect(registeredAfterDecision({ registered: '2026-11-30', decided: '2026-11-30' })).toBe(
+      false
+    );
+    expect(registeredAfterDecision({ registered: '2026-11-29', decided: '2026-11-30' })).toBe(
+      false
+    );
+    expect(registeredAfterDecision({ registered: null, decided: '2026-11-30' })).toBe(false);
   });
 });
