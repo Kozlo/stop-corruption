@@ -9,14 +9,14 @@ test('an unknown path under a locale shows the not-found page in that locale, wi
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lapa nav atrasta');
 
   // The home link in the header is not marked as the current page: every path is below it.
-  await expect(page.getByRole('banner').getByRole('link', { name: 'Sākums' })).not.toHaveAttribute(
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Līgumi' })).not.toHaveAttribute(
     'aria-current'
   );
 
-  await page.getByRole('link', { name: 'Uz sākumlapu' }).click();
+  await page.getByRole('link', { name: 'Uz līgumu sarakstu' }).click();
   await expect(page).toHaveURL(/\/lv$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Laipni lūdzam startā');
-  await expect(page.getByRole('banner').getByRole('link', { name: 'Sākums' })).toHaveAttribute(
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Piešķirtie līgumi');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Līgumi' })).toHaveAttribute(
     'aria-current',
     'page'
   );

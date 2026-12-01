@@ -1,0 +1,144 @@
+import { expect, test, type Page } from '@playwright/test';
+import { waitForHydration } from './hydration';
+
+const rowHeaders = (page: Page) => page.getByRole('rowheader');
+
+test('a filter typed and sent with Enter narrows the list in place and lands in the address', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await expect(page.getByText('62 contracts')).toBeVisible();
+  await waitForHydration(page);
+  // A value on `window` is lost by a document navigation.
+  await page.evaluate(() => Object.assign(window, { stillTheSameDocument: true }));
+
+  await page.getByRole('searchbox', { name: 'Buyer' }).click();
+  // Accent-blind: "rigas" finds "Rīgas dome" and "Rīgas ūdens".
+  await page.keyboard.type('rigas');
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/\/en\?authority=rigas$/);
+  await expect(page.getByText('2 contracts')).toBeVisible();
+  await expect(rowHeaders(page)).toHaveCount(2);
+  expect(await page.evaluate(() => Reflect.get(window, 'stillTheSameDocument'))).toBe(true);
+});
+
+test('a header sorts the list with the keyboard, marks it with aria-sort and keeps the filters', async ({
+  page,
+}) => {
+  await page.goto('/en?winner=sabiedr%C4%ABba');
+  await expect(page.getByRole('columnheader', { name: 'Decision' })).toHaveAttribute(
+    'aria-sort',
+    'descending'
+  );
+
+  const price = page.getByRole('link', { name: /Contract price/ });
+  await price.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/en\?winner=sabiedr%C4%ABba&sort=price$/);
+  await expect(page.getByRole('columnheader', { name: /Contract price/ })).toHaveAttribute(
+    'aria-sort',
+    'descending'
+  );
+  await expect(rowHeaders(page).first()).toContainText('ROYAL BŪVE');
+
+  // The sorted header now links to the opposite direction.
+  await page.getByRole('link', { name: /Contract price/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/direction=asc/);
+  await expect(page.getByRole('searchbox', { name: 'Winner' })).toHaveValue('sabiedrība');
+  await expect(page.getByRole('columnheader', { name: /Contract price/ })).toHaveAttribute(
+    'aria-sort',
+    'ascending'
+  );
+});
+
+test('the sort select (for phones) is chosen and sent with the keyboard, in place', async ({
+  page,
+}) => {
+  await page.goto('/en?priceMin=10000');
+  await waitForHydration(page);
+  await page.evaluate(() => Object.assign(window, { stillTheSameDocument: true }));
+
+  await page.getByRole('combobox', { name: 'Sort by' }).focus();
+  // Typing the first letters of an option chooses it, on a closed select, on every platform.
+  await page.keyboard.type('Bidders: fewest');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/\/en\?priceMin=10000&sort=offers&direction=asc$/);
+  expect(await page.evaluate(() => Reflect.get(window, 'stillTheSameDocument'))).toBe(true);
+});
+
+test('a page link keeps the filters, and the next page shows them still set', async ({ page }) => {
+  await page.goto('/en?priceMin=10000&sort=price');
+  const pages = page.getByRole('navigation', { name: 'Pages of contracts' });
+  const pageTwo = pages.getByRole('link', { name: 'Go to page 2' });
+  await expect(pageTwo).toHaveAttribute('href', '/en?priceMin=10000&sort=price&page=2');
+
+  await pageTwo.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/page=2$/);
+  await expect(pages.getByRole('link', { name: 'Page 2, current page' })).toBeVisible();
+  await expect(page.getByRole('spinbutton', { name: /Contract price from/ })).toHaveValue('10000');
+});
+
+test('a person is shown as a private person, with no name and no number', async ({ page }) => {
+  await page.goto('/en?sort=price&direction=asc');
+  const person = page.getByRole('row').filter({ hasText: 'Private person' });
+  await expect(person).toHaveCount(1);
+  await expect(person.getByRole('rowheader')).toHaveText('Private person');
+  // No registration date either: the winner's company number is not stored for a person.
+  await expect(person.getByRole('cell').first()).toHaveText('—');
+});
+
+test('a company under two years old gets an age badge; one registered after the decision gets none', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const young = page.getByRole('row').filter({ hasText: 'JAUNAIS SPĒLMANIS' });
+  await expect(young).toContainText('8 mo. old');
+  const later = page.getByRole('row').filter({ hasText: 'PĒC LĒMUMA' });
+  await expect(later).toContainText('15/12/2026');
+  await expect(later).not.toContainText(' old');
+});
+
+test('legal forms are shortened, a framework agreement says so, and an empty search says so', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await expect(rowHeaders(page).first()).toHaveText('SIA "ROYAL BŪVE"44103077246');
+  await expect(page.getByText('framework agreement')).toBeVisible();
+
+  await page.goto('/en?winner=zzzzzz');
+  await expect(page.getByRole('heading', { name: 'No contracts match' })).toBeVisible();
+});
+
+test('the old /data address redirects for good to the list, in each language', async ({
+  request,
+}) => {
+  for (const locale of ['lv', 'en', 'ru']) {
+    const response = await request.get(`/${locale}/data`, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(new URL(response.headers()['location'] ?? '', 'http://localhost').pathname).toBe(
+      `/${locale}`
+    );
+  }
+});
+
+test('a phone gets cards, each value labelled, with no sideways scroll', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('/lv');
+  const first = page.getByRole('row').filter({ hasText: 'ROYAL BŪVE' });
+  // The labels are drawn by CSS from `data-label`, so they are not in the text.
+  await expect(first.getByRole('cell').nth(2)).toHaveAttribute(
+    'data-label',
+    'Līgumcena, € bez PVN'
+  );
+  const overflows = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  );
+  expect(overflows).toBe(false);
+  await context.close();
+});
