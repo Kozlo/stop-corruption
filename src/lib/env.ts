@@ -12,6 +12,16 @@ const schema = z.object({
         ? 'is required in production (on Vercel, VERCEL_PROJECT_PRODUCTION_URL is used when it is not set)'
         : 'must be an http or https address',
   }),
+  /**
+   * The Postgres address. Optional at start, so a build needs none; a page or
+   * route that reads the database asks for it with `requireEnv` and fails
+   * there with its name. A value that is set must be a Postgres address.
+   */
+  DATABASE_URL: z
+    .url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// or postgresql:// address' })
+    .optional(),
+  /** What the import's caller sends as `Authorization: Bearer …`. Unset: the import refuses everyone. */
+  CRON_SECRET: z.string().min(16, { error: 'must be at least 16 characters' }).optional(),
 });
 
 type Source = Record<string, string | undefined>;
@@ -29,12 +39,19 @@ const resolveSiteUrl = (source: Source): string | undefined => {
   return source.NODE_ENV === 'production' ? undefined : DEVELOPMENT_SITE_URL;
 };
 
+/** An empty value counts as unset, as it does for SITE_URL. */
+const optional = (value: string | undefined): string | undefined => value || undefined;
+
 const describeProblems = (error: z.ZodError): string =>
   error.issues.map((issue) => `${issue.path.join('.')} ${issue.message}`).join('; ');
 
 /** Checks `process.env` once; a wrong variable stops the app with its name in the message. */
 const readEnv = (): z.infer<typeof schema> => {
-  const result = schema.safeParse({ SITE_URL: resolveSiteUrl(process.env) });
+  const result = schema.safeParse({
+    SITE_URL: resolveSiteUrl(process.env),
+    DATABASE_URL: optional(process.env.DATABASE_URL),
+    CRON_SECRET: optional(process.env.CRON_SECRET),
+  });
   if (!result.success) {
     throw new Error(`Invalid environment variable. ${describeProblems(result.error)}`);
   }
@@ -42,3 +59,12 @@ const readEnv = (): z.infer<typeof schema> => {
 };
 
 export const env = readEnv();
+
+type RunTimeVariable = 'DATABASE_URL' | 'CRON_SECRET';
+
+/** A variable only some requests need, checked when one of them asks for it. */
+export const requireEnv = ({ name }: { name: RunTimeVariable }): string => {
+  const value = env[name];
+  if (value === undefined) throw new Error(`Missing environment variable. ${name} is not set`);
+  return value;
+};
