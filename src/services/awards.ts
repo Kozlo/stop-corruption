@@ -5,6 +5,7 @@ import { getDb, type Database } from '@/lib/db';
 import { awards, companies } from '@/lib/schema';
 import type { AgeLimit, AwardSort, AwardsPage, AwardsQuery } from '@/types/award';
 import { escapeLike } from '@/utils/escape-like';
+import { toSearchText } from '@/utils/search-text';
 
 /** The same condition as the indexes' `WHERE`, so the planner can use them. */
 const LISTED = sql`${awards.current} and not ${awards.cancelled}`;
@@ -24,8 +25,11 @@ const SORT_COLUMNS: Record<AwardSort, AnyColumn> = {
   registered: companies.registered,
 };
 
-const contains = ({ column, text }: { column: AnyColumn; text: string }): SQL | undefined =>
-  text === '' ? undefined : ilike(column, `%${escapeLike({ text })}%`);
+/** The typed text, normalized as the `_search` column was, found anywhere in it. */
+const contains = ({ column, text }: { column: AnyColumn; text: string }): SQL | undefined => {
+  const searched = toSearchText({ text });
+  return searched === '' ? undefined : ilike(column, `%${escapeLike({ text: searched })}%`);
+};
 
 // A comparison with NULL is never true, so a range leaves out the rows with no value.
 const atLeast = ({ column, value }: { column: AnyColumn; value: number | string | undefined }) =>
@@ -47,8 +51,8 @@ const youngerThan = (age: AgeLimit | undefined): SQL | undefined =>
 export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
   and(
     LISTED,
-    contains({ column: awards.authorityName, text: query.authority }),
-    contains({ column: awards.winnerName, text: query.winner }),
+    contains({ column: awards.authoritySearch, text: query.authority }),
+    contains({ column: awards.winnerSearch, text: query.winner }),
     atLeast({ column: awards.price, value: query.priceMin }),
     atMost({ column: awards.price, value: query.priceMax }),
     atLeast({ column: awards.offers, value: query.offersMin }),

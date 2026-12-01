@@ -1,5 +1,5 @@
 {
-  "id": "0b80bd02-26fa-4f22-9682-ddc545fae8c2",
+  "id": "4e2547cb-8fbf-4afc-a3b9-8121066d54d7",
   "prevId": "6ffe0964-f8fa-4cbb-8fea-5178f75f3c72",
   "version": "7",
   "dialect": "postgresql",
@@ -50,6 +50,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "authority_search": {
+          "name": "authority_search",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "authority_id": {
           "name": "authority_id",
           "type": "text",
@@ -64,6 +70,12 @@
         },
         "winner_name": {
           "name": "winner_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "winner_search": {
+          "name": "winner_search",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -136,11 +148,11 @@
         }
       },
       "indexes": {
-        "awards_winner_name_trgm_idx": {
-          "name": "awards_winner_name_trgm_idx",
+        "awards_winner_search_trgm_idx": {
+          "name": "awards_winner_search_trgm_idx",
           "columns": [
             {
-              "expression": "winner_name",
+              "expression": "winner_search",
               "isExpression": false,
               "asc": true,
               "nulls": "last",
@@ -153,11 +165,11 @@
           "method": "gin",
           "with": {}
         },
-        "awards_authority_name_trgm_idx": {
-          "name": "awards_authority_name_trgm_idx",
+        "awards_authority_search_trgm_idx": {
+          "name": "awards_authority_search_trgm_idx",
           "columns": [
             {
-              "expression": "authority_name",
+              "expression": "authority_search",
               "isExpression": false,
               "asc": true,
               "nulls": "last",
@@ -259,7 +271,7 @@
       "checkConstraints": {
         "awards_person_has_no_name": {
           "name": "awards_person_has_no_name",
-          "value": "\"awards\".\"winner_kind\" <> 'person' or (\"awards\".\"winner_name\" is null and \"awards\".\"winner_company_id\" is null)"
+          "value": "\"awards\".\"winner_kind\" <> 'person' or (\"awards\".\"winner_name\" is null and \"awards\".\"winner_search\" is null and \"awards\".\"winner_company_id\" is null)"
         }
       },
       "isRLSEnabled": false
