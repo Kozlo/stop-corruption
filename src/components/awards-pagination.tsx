@@ -9,14 +9,14 @@ import { formatMessage } from '@/utils/format-message';
  * Page links that keep the filters. A client component because `getHref` and
  * `getItemLabel` are functions, which a server component cannot hand down.
  */
-export const ItemsPagination = ({
+export const AwardsPagination = ({
   text,
   basePath,
   params,
   page,
   pageCount,
 }: {
-  text: Dictionary['items']['pagination'];
+  text: Dictionary['awards']['pagination'];
   basePath: string;
   /** The filters, as URL parameters. */
   params: Record<string, string | undefined>;

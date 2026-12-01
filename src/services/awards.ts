@@ -130,6 +130,16 @@ const pageCountOf = (total: number): number => Math.max(1, Math.ceil(total / AWA
  * only a page past the end costs a second.
  */
 export const listAwards = async ({ query }: { query: AwardsQuery }): Promise<AwardsPage> => {
+  // (A literal, not a constant from another file, so the bundler can fold it.)
+  // The seam for the browser checks, which run with no database. `next.config.ts`
+  // writes the variable's value into the build (an empty string unless the build
+  // was started for the checks), so in any other build this condition is the
+  // constant `false`, the branch is dropped, and the made-up rows are not in the
+  // bundle. A request cannot reach it: nothing here reads the request.
+  if (process.env.AWARDS_SOURCE === 'e2e-fixtures') {
+    const { listFixtureAwards } = await import('@/services/awards-fixture');
+    return listFixtureAwards({ query });
+  }
   const db = getDb();
   const [counted, rows] = await db.batch([
     countAwards({ db, query }),
