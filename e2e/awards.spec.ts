@@ -21,6 +21,27 @@ test('a filter typed and sent with Enter narrows the list in place and lands in 
   await expect(page.getByText('2 contracts')).toBeVisible();
   await expect(rowHeaders(page)).toHaveCount(2);
   expect(await page.evaluate(() => Reflect.get(window, 'stillTheSameDocument'))).toBe(true);
+  // Focus lands on the count, not on the page's body.
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.textContent))
+    .toBe('2 contracts');
+});
+
+test('a buyer who is a private person says so, has no number, and is last in either order', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const buyer = page.getByRole('row').filter({ hasText: 'PRIVĀTPERSONAS PIEGĀDE' });
+  await expect(buyer.getByRole('cell').nth(1)).toHaveText('Private person');
+  await expect(buyer.getByRole('link')).toHaveAccessibleName(/^EIS: Private person/);
+
+  for (const direction of ['asc', 'desc']) {
+    await page.goto(`/en?sort=authority&direction=${direction}&page=3`);
+    await expect(page.getByRole('row').last()).toContainText('PRIVĀTPERSONAS PIEGĀDE');
+  }
+  // A search for a buyer never finds it.
+  await page.goto('/en?authority=private');
+  await expect(page.getByRole('heading', { name: 'No contracts match' })).toBeVisible();
 });
 
 test('a header sorts the list with the keyboard, marks it with aria-sort and keeps the filters', async ({
@@ -85,7 +106,9 @@ test('a page link keeps the filters, and the next page shows them still set', as
 
 test('a person is shown as a private person, with no name and no number', async ({ page }) => {
   await page.goto('/en?sort=price&direction=asc');
-  const person = page.getByRole('row').filter({ hasText: 'Private person' });
+  const person = page.getByRole('row').filter({
+    has: page.getByRole('rowheader', { name: 'Private person', exact: true }),
+  });
   await expect(person).toHaveCount(1);
   await expect(person.getByRole('rowheader')).toHaveText('Private person');
   // No registration date either: the winner's company number is not stored for a person.
@@ -136,7 +159,7 @@ test('the sort select works with no script: ?order= sorts, and the header shows 
     'aria-sort',
     'ascending'
   );
-  await expect(rowHeaders(page).first()).toHaveText('SIA "Lielie ceļi 9"40101000819');
+  await expect(rowHeaders(page).first()).toContainText('PRIVĀTPERSONAS PIEGĀDE');
 });
 
 test('Clear empties the fields that were typed in', async ({ page }) => {

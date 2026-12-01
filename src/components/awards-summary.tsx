@@ -1,7 +1,17 @@
 'use client';
 
-import { useAwardsFormPending } from '@/hooks/awards-form.hook';
+import { useAwardsSummary } from '@/hooks/awards-summary.hook';
 
-/** The count in the toolbar's live region; while a new query is pending it says so instead. */
-export const AwardsSummary = ({ count, loading }: { count: string; loading: string }) =>
-  useAwardsFormPending() ? loading : count;
+/**
+ * The count in the toolbar's live region; while a new query is pending it says
+ * so instead. After the form is sent it takes focus once the new rows are in,
+ * so a keyboard or screen-reader user lands on "N contracts".
+ */
+export const AwardsSummary = ({ count, loading }: { count: string; loading: string }) => {
+  const { ref, pending } = useAwardsSummary();
+  return (
+    <span ref={ref} tabIndex={-1}>
+      {pending ? loading : count}
+    </span>
+  );
+};
