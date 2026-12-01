@@ -28,3 +28,12 @@ export const youngWinnerAge = ({
   if (months >= 24) return null;
   return { years: Math.floor(months / 12), months: months % 12 };
 };
+
+/** The company was registered after the decision day: a negative age, which the age filters still include. */
+export const registeredAfterDecision = ({
+  registered,
+  decided,
+}: {
+  registered: string | null;
+  decided: string | null;
+}): boolean => registered !== null && decided !== null && registered > decided;

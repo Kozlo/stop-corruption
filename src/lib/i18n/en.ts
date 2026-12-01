@@ -55,6 +55,11 @@ export const en = {
       other: '{count} contracts',
     } as PluralForms,
     loading: 'Loading contracts…',
+    freshness: {
+      current: 'Data up to {date}',
+      stale: 'Data not updated since {date}: the latest notices may be missing.',
+      none: 'No data has been imported yet.',
+    },
     note: 'From 25 October 2023 to the end of 2025, two kinds of procurement are not yet included here: project procurements under Cabinet Regulation No. 104, and procurements by utilities under guidelines (roughly 6 to 12 of every 100 contracts). Since 2026 the data is complete.',
     filters: {
       label: 'Filters',
@@ -116,6 +121,7 @@ export const en = {
       person: 'Private person',
       foreign: 'Foreign company',
       framework: 'framework agreement',
+      registeredAfter: 'registered after the decision',
       ageUnderMonth: 'under a month old',
       ageMonths: '{months} mo. old',
       ageYears: '{years} y old',
