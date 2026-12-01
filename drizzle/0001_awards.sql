@@ -5,8 +5,8 @@ CREATE TABLE "awards" (
 	"notice_type" text NOT NULL,
 	"day" date NOT NULL,
 	"decided" date,
-	"authority_name" text NOT NULL,
-	"authority_search" text NOT NULL,
+	"authority_name" text,
+	"authority_search" text,
 	"authority_id" text,
 	"buyer_kind" text NOT NULL,
 	"winner_name" text,
@@ -22,7 +22,8 @@ CREATE TABLE "awards" (
 	"eis_url" text,
 	"lowest_offer" numeric(14, 2),
 	"highest_offer" numeric(14, 2),
-	CONSTRAINT "awards_person_has_no_name" CHECK ("awards"."winner_kind" <> 'person' or ("awards"."winner_name" is null and "awards"."winner_search" is null and "awards"."winner_company_id" is null))
+	CONSTRAINT "awards_person_has_no_name" CHECK ("awards"."winner_kind" <> 'person' or ("awards"."winner_name" is null and "awards"."winner_search" is null and "awards"."winner_company_id" is null)),
+	CONSTRAINT "awards_authority_has_no_person" CHECK (("awards"."authority_name" is null) = ("awards"."authority_search" is null) and ("awards"."authority_name" is not null or "awards"."authority_id" is null))
 );
 --> statement-breakpoint
 CREATE TABLE "companies" (
