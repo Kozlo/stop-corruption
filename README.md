@@ -201,12 +201,14 @@ No agent writes to the database. The order:
    `-pooler`): `DATABASE_URL='<direct address>' yarn drizzle-kit migrate`.
    `0000` enables `pg_trgm`, `0001` makes the tables.
 2. Set `CRON_SECRET` (at least 16 characters) in the Vercel project.
-3. Fill from the first day, a month per request, oldest first, against a
-   deployment that has the import:
+3. Merge, so production has the import (preview deployments are behind
+   Vercel's sign-in, which `curl` cannot pass without a bypass secret).
+4. Fill from the first day, a month per request, oldest first, against
+   production:
 
    ```bash
-   curl -H "Authorization: Bearer $CRON_SECRET" "https://<deployment>/api/import?from=2023-10-25&to=2023-10-31"
-   curl -H "Authorization: Bearer $CRON_SECRET" "https://<deployment>/api/import?from=2023-11-01&to=2023-11-30"
+   curl -H "Authorization: Bearer $CRON_SECRET" "https://stop-corruption.vercel.app/api/import?from=2023-10-25&to=2023-10-31"
+   curl -H "Authorization: Bearer $CRON_SECRET" "https://stop-corruption.vercel.app/api/import?from=2023-11-01&to=2023-11-30"
    # … one month at a time, to yesterday
    ```
 
