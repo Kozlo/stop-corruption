@@ -1,0 +1,5 @@
+/* The page's own margin and background are the app's to set; the colour comes from the theme. */
+body {
+  margin: 0;
+  background: var(--ds-color-bg-canvas);
+}

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(yarn lint)",
+      "Bash(yarn typecheck)",
+      "Bash(yarn arch)",
+      "Bash(yarn test)",
+      "Bash(yarn build)",
+      "Bash(yarn build:check)",
+      "Bash(yarn verify)",
+      "Bash(yarn format:check)",
+      "Bash(yarn e2e)"
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+import type { Dictionary } from '@/lib/i18n/dictionary';
+
+export const lv: Dictionary = {
+  ui: {
+    close: 'Aizvērt',
+    loading: 'Ielādē',
+    showPassword: 'Rādīt paroli',
+    clear: 'Notīrīt',
+    open: 'Atvērt',
+    noOptions: 'Nav izvēles',
+    done: 'Pabeigts',
+    notifications: 'Paziņojumi',
+  },
+  frame: {
+    skipToContent: 'Pāriet uz galveno saturu',
+    mainNav: 'Galvenā',
+    menu: 'Izvēlne',
+    footerNav: 'Kājene',
+    language: 'Valoda',
+    home: 'Sākums',
+    items: 'Vienības',
+    footerTitle: 'Izpētīt',
+    footerNote: 'Starta lietotne: nomainiet šo tekstu.',
+  },
+  status: {
+    notFoundTitle: 'Lapa nav atrasta',
+    notFoundDescription: 'Lapa var būt pārvietota, vai adresē ir drukas kļūda.',
+    goHome: 'Uz sākumlapu',
+    browseItems: 'Skatīt vienības',
+    errorTitle: 'Kaut kas nogāja greizi',
+    errorDescription: 'Lapu neizdevās parādīt. Pamēģiniet vēlreiz pēc brīža.',
+    retry: 'Mēģināt vēlreiz',
+  },
+  home: {
+    metaTitle: 'Laipni lūdzam',
+    title: 'Laipni lūdzam startā',
+    description: 'Next.js lietotne, kurā jau ir dizaina sistēma, noteikumi un pārbaudes.',
+    sections: [
+      {
+        key: 'design',
+        title: 'Dizaina sistēma',
+        text: 'Katra lapa ir dizaina sistēmas veidne ar saturu: bez pašas stiliem.',
+      },
+      {
+        key: 'rules',
+        title: 'Noteikumi',
+        text: 'Koda pārbaudes, importu slāņi un izmēru ierobežojumi ir kļūdas, tāpēc jauna lietotne sākas bez parāda.',
+      },
+      {
+        key: 'languages',
+        title: 'Divas valodas',
+        text: 'Angļu un latviešu valoda, katrai sava vārdnīca, kas tiek lasīta serverī.',
+      },
+    ],
+    form: {
+      title: 'Sasveicināties',
+      description: 'Veidlapa, kas iet caur darbību un servisu, ar rezultātu šeit.',
+      nameLabel: 'Jūsu vārds',
+      submit: 'Sūtīt',
+      success: 'Sveiki, {name}! Serveris saņēma jūsu vārdu.',
+      error: 'Ievadiet vārdu līdz 50 rakstzīmēm.',
+    },
+  },
+  items: {
+    metaTitle: 'Vienības',
+    title: 'Vienības',
+    description: 'Saraksts, ko filtrē, kārto un lapo ar lapas adresi.',
+    resultsLabel: 'Vienības',
+    loading: 'Ielādē vienības…',
+    summary: {
+      zero: '{count} vienību',
+      one: '{count} vienība',
+      other: '{count} vienības',
+    },
+    filters: {
+      label: 'Filtri',
+      search: 'Meklēt',
+      category: 'Kategorija',
+      anyCategory: 'Jebkura',
+      min: 'Zemākā cena',
+      max: 'Augstākā cena',
+      submit: 'Lietot filtrus',
+      clear: 'Notīrīt filtrus',
+    },
+    sort: {
+      label: 'Kārtot pēc',
+      apply: 'Kārtot',
+      options: {
+        'name-asc': 'Nosaukums, A–Z',
+        'name-desc': 'Nosaukums, Z–A',
+        'price-asc': 'Cena, augošā secībā',
+        'price-desc': 'Cena, dilstošā secībā',
+      },
+    },
+    categories: {
+      furniture: 'Mēbeles',
+      lighting: 'Apgaismojums',
+      accessories: 'Piederumi',
+    },
+    table: {
+      caption: 'Vienības',
+      name: 'Nosaukums',
+      category: 'Kategorija',
+      price: 'Cena',
+    },
+    empty: {
+      title: 'Nekas netika atrasts',
+      description: 'Mēģiniet ar mazāk filtriem vai citu meklēšanas vārdu.',
+    },
+    pagination: {
+      label: 'Vienību lapas',
+      previous: 'Uz iepriekšējo lapu',
+      next: 'Uz nākamo lapu',
+      page: 'Uz lapu {page}',
+      current: '{page}. lapa, pašreizējā lapa',
+    },
+  },
+};

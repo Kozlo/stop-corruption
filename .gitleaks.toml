@@ -1,0 +1,4 @@
+# The default rules of gitleaks, nothing added and nothing allowed. A false
+# positive is silenced here, with a reason, by the owner: not by skipping the hook.
+[extend]
+useDefault = true

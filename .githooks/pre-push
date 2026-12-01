@@ -1,0 +1,138 @@
+#!/bin/sh
+# Before a push: a secret scan of the commits being pushed, then arch, lint,
+# typecheck, test and build on the working tree.
+#
+# The scan runs in both lanes: it is the second look for a commit made with
+# `--no-verify`, or on a clone that never ran `yarn install`.
+#
+# `PUSH=fast git push` skips lint, test and build: arch and typecheck only. It is
+# ignored for a push to main or master, which always gets every check. (An app
+# whose default branch has another name adds it to DEFAULT_BRANCHES below.)
+#
+# The checks run on the files on disk, so a push of anything that is not HEAD or
+# one of its ancestors (a branch, an annotated tag, `--tags` all peel to a commit)
+# is refused rather than checked against the wrong code.
+#
+# Uncommitted changes to tracked files: a push to main or master is refused (commit
+# them, or push from a clean checkout of the commit, e.g. a `git worktree`). Any
+# other push warns, before the checks and again after the last one so it is the
+# last thing on the screen, and goes on: several sessions may share one folder, the
+# checks then ran on files that differ from the push, and the pull-request
+# workflow checks the pushed commit itself. Same in the fast lane.
+set -eu
+
+DEFAULT_BRANCHES="refs/heads/main refs/heads/master"
+
+cd "$(git rev-parse --show-toplevel)"
+
+head_sha=$(git rev-parse HEAD)
+pushes=no
+to_default=no
+
+scan() {
+  # $1 is a range for `git log`; the flags keep a `gitleaks:allow` comment and a
+  # GITLEAKS_CONFIG in the environment from changing what is found.
+  gitleaks git -c .gitleaks.toml --ignore-gitleaks-allow \
+    --redact --no-banner --log-opts="$1" . </dev/null
+}
+
+require_gitleaks() {
+  # gitleaks reads a .gitleaksignore in the repository whatever flag is given, and
+  # every finding listed in it is let through: so the file may not exist.
+  if [ -e .gitleaksignore ]; then
+    echo "pre-push: .gitleaksignore exists, and it would hide findings from the scan. Remove it; a false positive is silenced in .gitleaks.toml, by the owner." >&2
+    exit 1
+  fi
+  if ! command -v gitleaks >/dev/null 2>&1; then
+    cat >&2 <<EOF
+pre-push: gitleaks is not on the PATH, so the push is refused (no secret scan, no push).
+  macOS:  brew install gitleaks
+  other:  https://github.com/gitleaks/gitleaks#installing
+PATH here: $PATH
+EOF
+    exit 1
+  fi
+}
+
+# Git writes one line per ref to push: <local ref> <local sha> <remote ref> <remote sha>.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # A deletion has no commit to check.
+  if [ -z "$(printf '%s' "$local_sha" | tr -d 0)" ]; then continue; fi
+  pushes=yes
+
+  # An annotated tag's sha is the tag object: peel it to the commit it points at.
+  if ! commit=$(git rev-parse --verify --quiet "$local_sha^{commit}"); then
+    echo "pre-push: $local_ref does not point at a commit, so it cannot be checked. Push a branch or a tag of a commit." >&2
+    exit 1
+  fi
+  # HEAD or an ancestor of it: pushing HEAD would send it anyway, and the checks cover it.
+  if ! git merge-base --is-ancestor "$commit" "$head_sha"; then
+    echo "pre-push: the checks run on the checked-out commit, and $local_ref ($commit) is not it or below it. Check it out first, or push from its branch." >&2
+    exit 1
+  fi
+  for branch in $DEFAULT_BRANCHES; do
+    if [ "$remote_ref" = "$branch" ]; then to_default=yes; fi
+  done
+
+  # What the remote lacks: from its sha to ours, or for a new ref everything no remote has.
+  require_gitleaks
+  if [ -n "$(printf '%s' "$remote_sha" | tr -d 0)" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    range="$remote_sha..$commit"
+  else
+    range="$commit --not --remotes"
+  fi
+  echo "pre-push: scanning $local_ref for secrets ($range)"
+  scan "$range"
+done
+
+if [ "$pushes" = no ]; then exit 0; fi
+
+changed=$(git status --porcelain --untracked-files=no | cut -c4-)
+dirty=no
+if [ -n "$changed" ]; then dirty=yes; fi
+
+warn_dirty() {
+  if [ "$dirty" = no ]; then return 0; fi
+  count=$(printf '%s\n' "$changed" | wc -l | tr -d ' ')
+  names=$(printf '%s\n' "$changed" | head -n 5 | paste -sd, - | sed 's/,/, /g')
+  more=""
+  if [ "$count" -gt 5 ]; then more=" and $((count - 5)) more"; fi
+  echo "pre-push: WARNING: the checks $1 on the files on disk, which differ from what is being pushed in $count tracked file(s): $names$more. The pull-request workflow checks the pushed commit itself." >&2
+}
+
+if [ "$dirty" = yes ]; then
+  if [ "$to_default" = yes ]; then
+    echo "pre-push: there are uncommitted changes to tracked files, and a push to main or master is checked on the files on disk. Commit the changes, or push from a clean checkout of the commit (a git worktree is the usual way)." >&2
+    exit 1
+  fi
+  warn_dirty 'are about to run'
+fi
+
+if [ ! -x node_modules/.bin/eslint ]; then
+  echo "pre-push: node_modules is missing, so the push is refused. Run: yarn install" >&2
+  exit 1
+fi
+
+step() {
+  echo "pre-push: yarn $1"
+  yarn --silent "$1"
+}
+
+if [ "${PUSH:-}" = fast ]; then
+  if [ "$to_default" = yes ]; then
+    echo "pre-push: PUSH=fast is ignored for a push to main or master; running every check"
+  else
+    echo "pre-push: PUSH=fast: arch and typecheck only"
+    step arch
+    step typecheck
+    warn_dirty ran
+    exit 0
+  fi
+fi
+
+step arch
+step lint
+step typecheck
+step test
+step build:check
+warn_dirty ran

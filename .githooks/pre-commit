@@ -1,0 +1,37 @@
+#!/bin/sh
+# Before a commit: a secret scan of what is staged, then lint-staged (Prettier and
+# ESLint on the staged files). A missing tool refuses the commit; it is never skipped.
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  cat >&2 <<EOF
+pre-commit: gitleaks is not on the PATH, so the commit is refused (no secret scan, no commit).
+  macOS:  brew install gitleaks
+  other:  https://github.com/gitleaks/gitleaks#installing
+PATH here: $PATH
+A git client with a shorter PATH than your terminal (a GUI) needs gitleaks, node and yarn on it.
+EOF
+  exit 1
+fi
+
+if [ ! -x node_modules/.bin/lint-staged ]; then
+  echo "pre-commit: node_modules is missing, so the commit is refused. Run: yarn install" >&2
+  exit 1
+fi
+
+# gitleaks reads a .gitleaksignore in the repository whatever flag is given, and
+# every finding listed in it is let through: so the file may not exist.
+if [ -e .gitleaksignore ]; then
+  echo "pre-commit: .gitleaksignore exists, and it would hide findings from the scan. Remove it; a false positive is silenced in .gitleaks.toml, by the owner." >&2
+  exit 1
+fi
+
+echo "pre-commit: scanning the staged changes for secrets"
+# -c: this repo's file, whatever GITLEAKS_CONFIG says. --ignore-gitleaks-allow: a
+# `gitleaks:allow` comment silences nothing.
+gitleaks git -c .gitleaks.toml --ignore-gitleaks-allow --pre-commit --staged --redact --no-banner
+
+echo "pre-commit: lint-staged"
+node_modules/.bin/lint-staged

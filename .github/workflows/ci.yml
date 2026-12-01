@@ -1,0 +1,76 @@
+# The second look. The git hooks (`.githooks/`) are the gate: they run on your
+# machine before a commit and a push. This runs the same checks on a pull request
+# and on every push to main (a direct push, a merge), where `git push --no-verify`
+# and a machine with no hooks cannot skip them.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # WRITTEN WITHOUT BEING RUN: this step has never run, here or on GitHub. It
+      # follows the gitleaks README (the official image, run with docker; the
+      # gitleaks-action needs a licence key for an organisation). If it fails
+      # for a reason that is not a secret, fix the step, do not remove it.
+      # It scans the commits the pull request adds, or for a push to main the
+      # commits the push adds, with the same flags as the hooks: this repo's
+      # .gitleaks.toml, `gitleaks:allow` comments ignored, and a .gitleaksignore file refused.
+      - name: Scan the new commits for secrets
+        env:
+          GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1
+          PULL_BASE: ${{ github.event.pull_request.base.sha }}
+          PULL_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          set -eu
+          if [ -n "${PULL_BASE}" ]; then
+            range="${PULL_BASE}..${PULL_HEAD}"
+          elif [ "${PUSH_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            range="${PUSH_BEFORE}..${PUSH_AFTER}"
+          else
+            range="${PUSH_AFTER}"
+          fi
+          if [ -e .gitleaksignore ]; then
+            echo ".gitleaksignore exists: gitleaks reads it whatever flag is given, and it would hide findings. Remove it." >&2
+            exit 1
+          fi
+          echo "Scanning ${range}"
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            "${GITLEAKS_IMAGE}" git -c .gitleaks.toml --ignore-gitleaks-allow \
+            --redact --no-banner --log-opts="${range}" .
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # A production build needs it (src/lib/env.ts). Not a secret: a placeholder
+      # for the check build. The deployment sets the real address.
+      SITE_URL: https://example.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      # lint, typecheck, arch, test, build, in that order.
+      - run: yarn verify
