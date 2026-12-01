@@ -19,6 +19,9 @@ export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Prom
   });
 };
 
+// Declared, not only implied by reading `searchParams`: a later `generateStaticParams` must not make the build ask the database.
+export const dynamic = 'force-dynamic';
+
 // Reading `searchParams` makes the page dynamic, which it must stay: a
 // prerendered page would ask the database at build time.
 export default async function HomePage({ params, searchParams }: PageProps<'/[locale]'>) {

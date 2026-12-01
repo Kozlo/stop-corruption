@@ -115,6 +115,7 @@ export const ru: Dictionary = {
       person: 'Физическое лицо',
       foreign: 'Иностранная компания',
       framework: 'рамочное соглашение',
+      ageUnderMonth: 'возраст меньше месяца',
       ageMonths: 'возраст {months} мес.',
       ageYears: 'возраст {years} г.',
       ageYearsMonths: 'возраст {years} г. {months} мес.',

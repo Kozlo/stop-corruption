@@ -116,6 +116,7 @@ export const en = {
       person: 'Private person',
       foreign: 'Foreign company',
       framework: 'framework agreement',
+      ageUnderMonth: 'under a month old',
       ageMonths: '{months} mo. old',
       ageYears: '{years} y old',
       ageYearsMonths: '{years} y {months} mo. old',

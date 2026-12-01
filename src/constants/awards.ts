@@ -33,6 +33,3 @@ export const AWARDS_PAGE_MAX = 10_000;
 export const AWARDS_YEAR_MIN = 2000;
 
 export const AWARDS_YEAR_MAX = 2100;
-
-/** A winner registered less than this many days before the decision gets an age badge. */
-export const YOUNG_WINNER_DAYS = 730;

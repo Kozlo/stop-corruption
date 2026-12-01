@@ -12,6 +12,7 @@ import {
   SORT_DIRECTIONS,
 } from '@/constants/awards';
 import type { AwardsQuery } from '@/types/award';
+import { splitOrder } from '@/utils/split-order';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -106,8 +107,14 @@ const firstValues = (raw: SearchParams): Record<string, string | undefined> =>
   Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, [value].flat()[0]]));
 
 /** The list's search parameters, checked in this one place. A bad value never throws. */
-export const parseAwardsQuery = (raw: SearchParams): AwardsQuery =>
-  orderRanges(schema.parse(firstValues(raw)));
+export const parseAwardsQuery = (raw: SearchParams): AwardsQuery => {
+  const values = firstValues(raw);
+  // The sort select is one field, `order` (`price-asc`): what a form sends
+  // without JavaScript. `sort` or `direction`, which links write, win over it.
+  const linked = values['sort'] !== undefined || values['direction'] !== undefined;
+  const fromOrder = linked ? {} : splitOrder({ order: values['order'] ?? '' });
+  return orderRanges(schema.parse({ ...fromOrder, ...values }));
+};
 
 /** A value as a URL parameter; unset or empty gives `undefined`. */
 const written = (value: number | string | undefined): string | undefined =>

@@ -111,9 +111,10 @@ export const lv: Dictionary = {
       person: 'Fiziska persona',
       foreign: 'Ārvalstu uzņēmums',
       framework: 'ietvarlīgums',
-      ageMonths: '{months} mēn. veca',
-      ageYears: '{years} g. veca',
-      ageYearsMonths: '{years} g. {months} mēn. veca',
+      ageUnderMonth: 'mazāk nekā mēnesi vecs',
+      ageMonths: '{months} mēn. vecs',
+      ageYears: '{years} g. vecs',
+      ageYearsMonths: '{years} g. {months} mēn. vecs',
     },
     empty: {
       title: 'Nekas netika atrasts',
