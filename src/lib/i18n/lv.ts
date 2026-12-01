@@ -50,6 +50,11 @@ export const lv: Dictionary = {
       one: '{count} līgums',
       other: '{count} līgumi',
     },
+    freshness: {
+      current: 'Dati līdz {date}',
+      stale: 'Dati nav atjaunoti kopš {date}: jaunākie paziņojumi var trūkt.',
+      none: 'Dati vēl nav ielādēti.',
+    },
     note: 'No 2023. gada 25. oktobra līdz 2025. gada beigām šeit vēl nav divu veidu iepirkumu: projektu iepirkumi pēc MK noteikumiem Nr. 104 un sabiedrisko pakalpojumu sniedzēju iepirkumi pēc vadlīnijām (aptuveni 6–12 no katriem 100 līgumiem). Kopš 2026. gada dati ir pilni.',
     filters: {
       label: 'Filtri',
@@ -111,6 +116,7 @@ export const lv: Dictionary = {
       person: 'Fiziska persona',
       foreign: 'Ārvalstu uzņēmums',
       framework: 'ietvarlīgums',
+      registeredAfter: 'reģistrēts pēc lēmuma',
       ageUnderMonth: 'mazāk nekā mēnesi vecs',
       ageMonths: '{months} mēn. vecs',
       ageYears: '{years} g. vecs',
