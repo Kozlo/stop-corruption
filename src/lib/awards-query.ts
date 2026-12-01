@@ -1,0 +1,141 @@
+import { z } from 'zod';
+import {
+  AGE_LIMITS,
+  AWARD_SORTS,
+  AWARDS_PAGE_MAX,
+  AWARDS_SEARCH_MAX_LENGTH,
+  AWARDS_YEAR_MAX,
+  AWARDS_YEAR_MIN,
+  BUYER_KINDS,
+  DEFAULT_AWARD_SORT,
+  DEFAULT_SORT_DIRECTION,
+  SORT_DIRECTIONS,
+} from '@/constants/awards';
+import type { AwardsQuery } from '@/types/award';
+import { splitOrder } from '@/utils/split-order';
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+/**
+ * A real calendar day written yyyy-mm-dd, in a year from 2000 to 2100: not
+ * 2025-02-30, not 2025-13-01, and not 0000-01-01 (JavaScript has a year 0,
+ * Postgres does not and would refuse the query).
+ */
+const isCalendarDay = (text: string): boolean => {
+  const year = Number(text.slice(0, 4));
+  if (year < AWARDS_YEAR_MIN || year > AWARDS_YEAR_MAX) return false;
+  const time = Date.parse(`${text}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(text);
+};
+
+/** U+0000 to U+001F and U+007F: Postgres refuses a NUL in a pattern, and none belongs in a name. */
+const isControlCharacter = (character: string): boolean => {
+  const code = character.codePointAt(0) ?? 0;
+  return code <= 0x1f || code === 0x7f;
+};
+
+/**
+ * A name as typed, without control characters, trimmed, and cut by code
+ * points so that no half of a surrogate pair is left at the end.
+ */
+const cleanName = (text: string): string => {
+  const kept = Array.from(text)
+    .filter((character) => !isControlCharacter(character))
+    .join('')
+    .trim();
+  return Array.from(kept).slice(0, AWARDS_SEARCH_MAX_LENGTH).join('');
+};
+
+// Every field falls back to its default on a bad value, so parsing never throws.
+const name = z.string().transform(cleanName).catch('');
+
+const wholeNumber = ({ digits }: { digits: number }) =>
+  z
+    .string()
+    .regex(new RegExp(`^\\d{1,${digits}}$`))
+    .transform(Number)
+    .optional()
+    .catch(undefined);
+
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(isCalendarDay)
+  .optional()
+  .catch(undefined);
+
+const schema = z.object({
+  authority: name,
+  winner: name,
+  // Whole euros, up to 12 digits: numeric(14,2) holds 12 before the point.
+  priceMin: wholeNumber({ digits: 12 }),
+  priceMax: wholeNumber({ digits: 12 }),
+  offersMin: wholeNumber({ digits: 4 }),
+  offersMax: wholeNumber({ digits: 4 }),
+  from: day,
+  to: day,
+  buyerKind: z.enum(BUYER_KINDS).optional().catch(undefined),
+  age: z.enum(AGE_LIMITS).optional().catch(undefined),
+  sort: z.enum(AWARD_SORTS).catch(DEFAULT_AWARD_SORT),
+  direction: z.enum(SORT_DIRECTIONS).catch(DEFAULT_SORT_DIRECTION),
+  // Capped, so an address cannot ask for an offset of millions.
+  page: z
+    .string()
+    .regex(/^[1-9]\d*$/)
+    .transform((text) => Math.min(Number(text), AWARDS_PAGE_MAX))
+    .catch(1),
+});
+
+/** A range written the wrong way round is the range the visitor meant. */
+const ordered = <Value extends number | string>({
+  low,
+  high,
+}: {
+  low: Value | undefined;
+  high: Value | undefined;
+}): [Value | undefined, Value | undefined] =>
+  low !== undefined && high !== undefined && low > high ? [high, low] : [low, high];
+
+const orderRanges = (query: AwardsQuery): AwardsQuery => {
+  const [priceMin, priceMax] = ordered({ low: query.priceMin, high: query.priceMax });
+  const [offersMin, offersMax] = ordered({ low: query.offersMin, high: query.offersMax });
+  const [from, to] = ordered({ low: query.from, high: query.to });
+  return { ...query, priceMin, priceMax, offersMin, offersMax, from, to };
+};
+
+const firstValues = (raw: SearchParams): Record<string, string | undefined> =>
+  Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, [value].flat()[0]]));
+
+/** The list's search parameters, checked in this one place. A bad value never throws. */
+export const parseAwardsQuery = (raw: SearchParams): AwardsQuery => {
+  const values = firstValues(raw);
+  // The sort select is one field, `order` (`price-asc`): what a form sends
+  // without JavaScript. `sort` or `direction`, which links write, win over it.
+  const linked = values['sort'] !== undefined || values['direction'] !== undefined;
+  const fromOrder = linked ? {} : splitOrder({ order: values['order'] ?? '' });
+  return orderRanges(schema.parse({ ...fromOrder, ...values }));
+};
+
+/** A value as a URL parameter; unset or empty gives `undefined`. */
+const written = (value: number | string | undefined): string | undefined =>
+  value === undefined || value === '' ? undefined : String(value);
+
+/**
+ * The query as URL parameters (the names are the fields' names), leaving out
+ * what is empty or the default. The page is left out too: a link to another
+ * page adds `page` itself.
+ */
+export const awardsQueryToParams = (query: AwardsQuery): Record<string, string | undefined> => ({
+  authority: written(query.authority),
+  winner: written(query.winner),
+  priceMin: written(query.priceMin),
+  priceMax: written(query.priceMax),
+  offersMin: written(query.offersMin),
+  offersMax: written(query.offersMax),
+  from: written(query.from),
+  to: written(query.to),
+  buyerKind: written(query.buyerKind),
+  age: written(query.age),
+  sort: query.sort === DEFAULT_AWARD_SORT ? undefined : query.sort,
+  direction: query.direction === DEFAULT_SORT_DIRECTION ? undefined : query.direction,
+});

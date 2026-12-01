@@ -1,24 +1,31 @@
 # Stop Corruption
 
-A Next.js starter: pages built from a design system, two languages, a list with
-filters, a server action, and the checks that keep it that way. Made with
-`yarn create-app` from the factory repo; the heading above is replaced with the
-app's name.
+The Anti-Corruption Database (Pretkorupcijas datubāze, pretkorupciju.lv): every
+public procurement contract awarded in Latvia since 25 October 2023, who bought,
+who won, for how much, with how many tenders, and how old the winning company
+was on the day. Built again from the Procurement Monitoring Bureau's open JSON
+feed and the Register of Enterprises' open data (both CC0). It replaces the
+Angular and Express app whose feed ended in December 2025.
+
+Made with `yarn create-app` from the factory's starter (factory run 11,
+`runs/2026-12-01-stop-corruption/` in the factory repo, holds the research and
+the decisions).
 
 An agent working here reads [`AGENTS.md`](./AGENTS.md) first.
 
 ## What it is made of
 
-| Part               | What                                                                                                                                                 |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework          | Next.js 16 (App Router), React 19, TypeScript 6 (strict), Node 24, yarn 1                                                                            |
-| Design system      | `@nativefirst/ui`: every page is one of its templates with content in it                                                                             |
-| Rules              | `@nativefirst/eslint-config`: lint, Prettier, the TypeScript base, and the layer rules run by `yarn arch`                                            |
-| Languages          | English and Latvian: a `[locale]` route segment, a dictionary file per language read in server components, `src/proxy.ts` picks one from the browser |
-| Validation         | zod, for the environment (`src/lib/env.ts`), the list's search parameters and the form's server action                                               |
-| Tests              | Vitest for logic (`name.test.ts` beside its file), Playwright for the browser (`e2e/`)                                                               |
-| Gates              | git hooks in `.githooks/`, and a pull-request workflow in `.github/workflows/ci.yml`                                                                 |
-| Agent instructions | `AGENTS.md` (what a coding agent must know), `CLAUDE.md` (imports it), `.claude/settings.json` (lets an agent run the check commands unprompted)     |
+| Part               | What                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Framework          | Next.js 16 (App Router), React 19, TypeScript 6 (strict), Node 24, yarn 1                                                                        |
+| Design system      | `@nativefirst/ui`: every page is one of its templates with content in it                                                                         |
+| Rules              | `@nativefirst/eslint-config`: lint, Prettier, the TypeScript base, and the layer rules run by `yarn arch`                                        |
+| Languages          | Latvian (the default), English and Russian: a `[locale]` route segment, a dictionary per language, `src/proxy.ts` picks one from the browser     |
+| Data               | Postgres on Neon through Drizzle (`src/lib/schema.ts`, migrations in `drizzle/`), filled by a daily import (`src/app/api/import`, `vercel.json`) |
+| Validation         | zod, for the environment (`src/lib/env.ts`), the list's search parameters and the form's server action                                           |
+| Tests              | Vitest for logic (`name.test.ts` beside its file), Playwright for the browser (`e2e/`)                                                           |
+| Gates              | git hooks in `.githooks/`, and a pull-request workflow in `.github/workflows/ci.yml`                                                             |
+| Agent instructions | `AGENTS.md` (what a coding agent must know), `CLAUDE.md` (imports it), `.claude/settings.json` (lets an agent run the check commands unprompted) |
 
 The two `@nativefirst/*` packages are in `vendor/` as tarballs, committed, so
 the app installs and builds with no access to the factory repo.
@@ -148,19 +155,76 @@ whose version did not change: bump the package's version in the factory before
 a release, or use `--dev`. Commit `vendor/`, `package.json` and `yarn.lock`
 together.
 
-## What the starter leaves out, and why
+## The data
 
-- **No database and no scheduled job.** Both are built in a real app first and
-  lifted back once they have run for real; designing them now would design them
-  before anything used them. The items are a constant in `src/services/items.ts`
-  and the server action's service returns what it is given. The rules are ready
-  for a database (`src/lib/db`, `import 'server-only'`).
+- **Source.** One JSON file a day from `open.iub.gov.lv/data/notice/`, from 25
+  October 2023; the day's file appears at about 02:13 Riga time the next day.
+  Twelve notice types count as awards (every result notice but design
+  contests). A row is one winning party of one contract of one lot. A
+  correction carries the notice it replaces (`clonedFrom`); replaced and
+  cancelled rows are kept and flagged, not shown.
+- **What the first version leaves out.** For 25 October 2023 to the end of 2025
+  two kinds of procurement were published only in the old XML feed (projects
+  under the Cabinet's rules No. 104, public-service providers' guidelines):
+  about 6 to 12 of every 100 awards. The page says so. Everything before 25
+  October 2023 is in the XML archive (`open.iub.gov.lv/data/xml/`, 2013 to 10
+  December 2025) and in the old app's MongoDB Atlas database.
+- **Private persons** are never stored by name or id: a winner or a buyer the
+  feed marks as a natural person, or whose 11-digit id starts below 40 (a
+  personal code), is a "private person" row, and a CHECK constraint refuses
+  anything else.
+- **Registration dates** come from data.gov.lv's datastore copy of the
+  Register of Enterprises, looked up for new winners at import, retried at the
+  end of every run for any winner with none (and weekly for one the register
+  did not hold yet).
+- **Search** ignores case and Latvian diacritics: the import stores each name a
+  second time normalized (`src/utils/search-text.ts`), and the typed text is
+  normalized the same way.
+
+### The daily import
+
+`GET /api/import`, called by Vercel's cron at 03:00 UTC (`vercel.json`) with
+`Authorization: Bearer $CRON_SECRET`. With no parameters it imports yesterday
+(Riga time) and looks again at the six days before; `?date=yyyy-mm-dd` imports
+one day; `?from=…&to=…` a range of at most 62 days, oldest first. An unchanged
+day costs one request (ETag). A day that is not published yet is recorded as
+`missing`, not as empty. The answer lists each day's status (`imported`,
+`unchanged`, `missing`, `failed`, `skipped` when the run's time ran out) and
+how many registration dates were filled. `import_days` in the database is the
+record of what was imported.
+
+### Migrations and the first fill: the owner's
+
+No agent writes to the database. The order:
+
+1. Apply the migrations through Neon's **direct** address (the host without
+   `-pooler`): `DATABASE_URL='<direct address>' yarn drizzle-kit migrate`.
+   `0000` enables `pg_trgm`, `0001` makes the tables.
+2. Set `CRON_SECRET` (at least 16 characters) in the Vercel project.
+3. Merge, so production has the import (preview deployments are behind
+   Vercel's sign-in, which `curl` cannot pass without a bypass secret).
+4. Fill from the first day, a month per request, oldest first, against
+   production:
+
+   ```bash
+   curl -H "Authorization: Bearer $CRON_SECRET" "https://stop-corruption.vercel.app/api/import?from=2023-10-25&to=2023-10-31"
+   curl -H "Authorization: Bearer $CRON_SECRET" "https://stop-corruption.vercel.app/api/import?from=2023-11-01&to=2023-11-30"
+   # … one month at a time, to yesterday
+   ```
+
+   A `skipped` or `failed` day: repeat the same range (imported days answer
+   `unchanged` at once).
+
+## What it leaves out, and why
+
 - **No accounts, no sessions, no analytics, no email.** Each is a product
   decision.
+- **No public JSON API.** Nothing takes a query from a visitor but the list's
+  filters.
 - **No component of its own.** If a piece would be useful in every app, it
   belongs in `@nativefirst/ui`; a fault found in the package is reported, not
   patched here.
-- **No working list with JavaScript off.** The items page streams behind
+- **No working list with JavaScript off.** The list streams behind
   `loading.tsx`, so with scripts disabled it shows its loading skeleton and no
   rows. The filter is still a plain `GET` form and the links are plain links.
 
@@ -168,9 +232,13 @@ together.
 
 - `/xx`, a first segment that is not a language, is redirected by the proxy to
   `/<negotiated language>/xx`, which is a 404 in that language. `/xx` (a bad
-  language) cannot be told from `/items` (a missing language).
+  language) cannot be told from `/data` (a missing language; `/<language>/data`,
+  the old site's address, redirects to the list).
 - Before the page has loaded its scripts, the filter form is a plain `GET` and
-  sends its empty fields (`?q=&category=...`).
+  sends its empty fields (`?authority=&winner=...`) and the sort as `order`,
+  which the server reads too.
+- Prices of a consortium's contract are shown once per party, and a contract
+  over several lots once per lot: the list never adds prices up.
 - After choosing a language from the menu with the keyboard, focus is on the
   page body: it is lost in the navigation.
 

@@ -3,8 +3,8 @@ import { negotiateLocale } from '@/lib/i18n/negotiate-locale';
 
 describe('negotiateLocale', () => {
   it('gives the default language for no header', () => {
-    expect(negotiateLocale({ header: null })).toBe('en');
-    expect(negotiateLocale({ header: '' })).toBe('en');
+    expect(negotiateLocale({ header: null })).toBe('lv');
+    expect(negotiateLocale({ header: '' })).toBe('lv');
   });
 
   it('gives the first supported language', () => {
@@ -23,13 +23,13 @@ describe('negotiateLocale', () => {
 
   it('skips a language that is refused with q=0', () => {
     expect(negotiateLocale({ header: 'lv;q=0, en' })).toBe('en');
-    expect(negotiateLocale({ header: 'lv;q=0' })).toBe('en');
+    expect(negotiateLocale({ header: 'lv;q=0' })).toBe('lv');
   });
 
   it('gives the default language when none is supported, or the header is nonsense', () => {
-    expect(negotiateLocale({ header: 'de, fr;q=0.8' })).toBe('en');
-    expect(negotiateLocale({ header: '*' })).toBe('en');
-    expect(negotiateLocale({ header: ';;;,,q=' })).toBe('en');
+    expect(negotiateLocale({ header: 'de, fr;q=0.8' })).toBe('lv');
+    expect(negotiateLocale({ header: '*' })).toBe('lv');
+    expect(negotiateLocale({ header: ';;;,,q=' })).toBe('lv');
   });
 
   it('treats a weight that is not a number as no preference', () => {
