@@ -116,6 +116,51 @@ describe('the days', () => {
   });
 });
 
+describe('a failed day', () => {
+  const runWith = (statuses: string[]) =>
+    runImport.mockResolvedValueOnce({
+      days: statuses.map((status, i) => ({
+        day: `2026-11-0${i + 1}`,
+        status,
+        notices: 0,
+        rows: 0,
+        companies: 0,
+        ...(status === 'failed' ? { error: 'feed offline' } : {}),
+      })),
+      healed: 0,
+    });
+
+  it('answers 500 with the same body, and logs each failed day', async () => {
+    vi.stubEnv('CRON_SECRET', SECRET);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    runWith(['imported', 'failed', 'failed']);
+    const response = await call({ token: `Bearer ${SECRET}` });
+    expect(response.status).toBe(500);
+    expect((await response.json()).days.map((d: { status: string }) => d.status)).toEqual([
+      'imported',
+      'failed',
+      'failed',
+    ]);
+    expect(error.mock.calls.map((c) => c[0])).toEqual([
+      'Import of 2026-11-02 failed: feed offline',
+      'Import of 2026-11-03 failed: feed offline',
+    ]);
+    error.mockRestore();
+  });
+
+  it.each([['missing'], ['unchanged'], ['skipped'], ['imported']])(
+    'answers 200 for %s',
+    async (status) => {
+      vi.stubEnv('CRON_SECRET', SECRET);
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      runWith([status]);
+      expect((await call({ token: `Bearer ${SECRET}` })).status).toBe(200);
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
+    }
+  );
+});
+
 describe('the route', () => {
   it('has the five minutes the days need', () => {
     expect(maxDuration).toBe(300);
