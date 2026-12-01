@@ -6,9 +6,11 @@ CREATE TABLE "awards" (
 	"day" date NOT NULL,
 	"decided" date,
 	"authority_name" text NOT NULL,
+	"authority_search" text NOT NULL,
 	"authority_id" text,
 	"buyer_kind" text NOT NULL,
 	"winner_name" text,
+	"winner_search" text,
 	"winner_company_id" text,
 	"winner_kind" text NOT NULL,
 	"price" numeric(14, 2),
@@ -20,7 +22,7 @@ CREATE TABLE "awards" (
 	"eis_url" text,
 	"lowest_offer" numeric(14, 2),
 	"highest_offer" numeric(14, 2),
-	CONSTRAINT "awards_person_has_no_name" CHECK ("awards"."winner_kind" <> 'person' or ("awards"."winner_name" is null and "awards"."winner_company_id" is null))
+	CONSTRAINT "awards_person_has_no_name" CHECK ("awards"."winner_kind" <> 'person' or ("awards"."winner_name" is null and "awards"."winner_search" is null and "awards"."winner_company_id" is null))
 );
 --> statement-breakpoint
 CREATE TABLE "companies" (
@@ -48,8 +50,8 @@ CREATE TABLE "replacements" (
 	CONSTRAINT "replacements_old_notice_id_new_notice_id_pk" PRIMARY KEY("old_notice_id","new_notice_id")
 );
 --> statement-breakpoint
-CREATE INDEX "awards_winner_name_trgm_idx" ON "awards" USING gin ("winner_name" gin_trgm_ops) WHERE current and not cancelled;--> statement-breakpoint
-CREATE INDEX "awards_authority_name_trgm_idx" ON "awards" USING gin ("authority_name" gin_trgm_ops) WHERE current and not cancelled;--> statement-breakpoint
+CREATE INDEX "awards_winner_search_trgm_idx" ON "awards" USING gin ("winner_search" gin_trgm_ops) WHERE current and not cancelled;--> statement-breakpoint
+CREATE INDEX "awards_authority_search_trgm_idx" ON "awards" USING gin ("authority_search" gin_trgm_ops) WHERE current and not cancelled;--> statement-breakpoint
 CREATE INDEX "awards_decided_idx" ON "awards" USING btree ("decided" DESC NULLS LAST,"id" DESC NULLS LAST) WHERE current and not cancelled;--> statement-breakpoint
 CREATE INDEX "awards_price_idx" ON "awards" USING btree ("price" DESC NULLS LAST,"id" DESC NULLS LAST) WHERE current and not cancelled;--> statement-breakpoint
 CREATE INDEX "awards_offers_idx" ON "awards" USING btree ("offers" DESC NULLS LAST,"id" DESC NULLS LAST) WHERE current and not cancelled;--> statement-breakpoint

@@ -34,23 +34,31 @@ describe('the filter', () => {
     expect(filterOf({})).toEqual({ where: LISTED, params: [] });
   });
 
-  it('matches the authority anywhere in its name, without regard to case', () => {
-    expect(filterOf({ authority: 'Rīgas dome' })).toEqual({
-      where: `(${LISTED} and "awards"."authority_name" ilike $1)`,
-      params: ['%Rīgas dome%'],
+  it('matches the authority anywhere in its search text, without regard to case or diacritics', () => {
+    expect(filterOf({ authority: 'Rīgas  DOME' })).toEqual({
+      where: `(${LISTED} and "awards"."authority_search" ilike $1)`,
+      params: ['%rigas dome%'],
     });
   });
 
   it('matches the winner the same way', () => {
-    expect(filterOf({ winner: 'būve' })).toEqual({
-      where: `(${LISTED} and "awards"."winner_name" ilike $1)`,
-      params: ['%būve%'],
+    expect(filterOf({ winner: 'BŪVE' })).toEqual({
+      where: `(${LISTED} and "awards"."winner_search" ilike $1)`,
+      params: ['%buve%'],
     });
   });
 
+  it('finds "Rigas satiksme" as it finds "Rīgas satiksme"', () => {
+    expect(filterOf({ winner: 'Rigas satiksme' })).toEqual(filterOf({ winner: 'Rīgas satiksme' }));
+  });
+
+  it('sets no filter for a name that normalizes to nothing', () => {
+    expect(filterOf({ winner: '\u0301' })).toEqual({ where: LISTED, params: [] });
+  });
+
   it('takes % and _ in a name as letters, never as wildcards, and keeps the text out of the SQL', () => {
-    const { where, params } = filterOf({ winner: "50%_off\\'; drop table awards; --" });
-    expect(where).toBe(`(${LISTED} and "awards"."winner_name" ilike $1)`);
+    const { where, params } = filterOf({ winner: "50%_OFF\\'; drop table awards; --" });
+    expect(where).toBe(`(${LISTED} and "awards"."winner_search" ilike $1)`);
     expect(params).toEqual(["%50\\%\\_off\\\\'; drop table awards; --%"]);
   });
 
