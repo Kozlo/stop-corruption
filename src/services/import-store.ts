@@ -1,0 +1,134 @@
+import 'server-only';
+import { eq, getTableColumns, inArray, sql } from 'drizzle-orm';
+import { AWARD_INSERT_CHUNK } from '@/constants/import';
+import { getDb, type Database } from '@/lib/db';
+import { awards, companies, importDays, replacements } from '@/lib/schema';
+import type { AwardRecord, DayRecord, ImportStore, Replacement } from '@/types/import';
+
+/** The new value of a column in an `ON CONFLICT DO UPDATE`. */
+const excluded = (name: string) => sql.raw(`excluded."${name}"`);
+
+const awardColumns = getTableColumns(awards);
+
+/**
+ * Everything but the key and `current` is written again on a conflict:
+ * reading the same day twice changes nothing, and a row an earlier notice
+ * made not current stays so.
+ */
+const awardUpdate = Object.fromEntries(
+  Object.entries(awardColumns)
+    .filter(([key]) => key !== 'id' && key !== 'current')
+    .map(([key, column]) => [key, excluded(column.name)])
+);
+
+/** One statement per chunk of rows; all of them run in the day's transaction. */
+export const awardStatements = ({ db, rows }: { db: Database; rows: AwardRecord[] }) =>
+  Array.from({ length: Math.ceil(rows.length / AWARD_INSERT_CHUNK) }, (_, chunk) =>
+    db
+      .insert(awards)
+      .values(rows.slice(chunk * AWARD_INSERT_CHUNK, (chunk + 1) * AWARD_INSERT_CHUNK))
+      .onConflictDoUpdate({ target: awards.id, set: awardUpdate })
+  );
+
+export const replacementStatement = ({ db, rows }: { db: Database; rows: Replacement[] }) =>
+  db.insert(replacements).values(rows).onConflictDoNothing();
+
+/** The rows of notices a later notice replaces, which may have come days or years before. */
+export const supersedeStatement = ({ db, ids }: { db: Database; ids: string[] }) =>
+  db
+    .update(awards)
+    .set({ current: false })
+    .where(sql`${awards.current} and ${inArray(awards.noticeId, ids)}`);
+
+/** An imported day takes the new ETag; a missing or failed one keeps the last good one. */
+export const dayStatement = ({ db, record }: { db: Database; record: DayRecord }) =>
+  db
+    .insert(importDays)
+    .values(record)
+    .onConflictDoUpdate({
+      target: importDays.day,
+      set: {
+        status: record.status,
+        notices: record.notices,
+        rows: record.rows,
+        etag: record.status === 'imported' ? record.etag : sql`${importDays.etag}`,
+        importedAt: sql`now()`,
+        error: record.error,
+      },
+    });
+
+const saveDay = async ({
+  db,
+  record,
+  rows,
+  links,
+}: {
+  db: Database;
+  record: DayRecord;
+  rows: AwardRecord[];
+  links: Replacement[];
+}): Promise<void> => {
+  const replaced = [...new Set(links.map((link) => link.oldNoticeId))];
+  await db.batch([
+    dayStatement({ db, record }),
+    ...(links.length === 0 ? [] : [replacementStatement({ db, rows: links })]),
+    ...awardStatements({ db, rows }),
+    ...(replaced.length === 0 ? [] : [supersedeStatement({ db, ids: replaced })]),
+  ]);
+};
+
+const idsOnly = <T>({ ids, read }: { ids: string[]; read: (ids: string[]) => Promise<T[]> }) =>
+  ids.length === 0 ? Promise.resolve([]) : read(ids);
+
+/** The import's database, on `DATABASE_URL`. */
+export const databaseStore = (): ImportStore => {
+  const db = getDb();
+  return {
+    readDay: async ({ day }) => {
+      const [stored] = await db
+        .select({ status: importDays.status, etag: importDays.etag })
+        .from(importDays)
+        .where(eq(importDays.day, day));
+      return stored ?? null;
+    },
+    replacedAmong: async ({ ids }) =>
+      idsOnly({
+        ids,
+        read: (some) =>
+          db
+            .select({ id: replacements.oldNoticeId })
+            .from(replacements)
+            .where(inArray(replacements.oldNoticeId, some)),
+      }).then((found) => found.map((row) => row.id)),
+    saveDay: ({ record, awards: rows, replacements: links }) =>
+      saveDay({ db, record, rows, links }),
+    recordDay: async ({ record }) => {
+      await dayStatement({ db, record });
+    },
+    knownCompanies: async ({ ids }) =>
+      idsOnly({
+        ids,
+        read: (some) =>
+          db
+            .select({ id: companies.companyId })
+            .from(companies)
+            .where(inArray(companies.companyId, some)),
+      }).then((found) => found.map((row) => row.id)),
+    saveCompanies: async ({ companies: rows }) => {
+      if (rows.length === 0) return;
+      await db
+        .insert(companies)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: companies.companyId,
+          set: {
+            registered: excluded('registered'),
+            closed: excluded('closed'),
+            terminated: excluded('terminated'),
+            source: excluded('source'),
+            lookedUpAt: sql`now()`,
+          },
+        });
+    },
+  };
+};
