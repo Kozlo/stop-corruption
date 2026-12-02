@@ -193,6 +193,16 @@ day costs one request (ETag). A day that is not published yet is recorded as
 how many registration dates were filled. `import_days` in the database is the
 record of what was imported.
 
+When it stops, two things say so. The page shows "data up to" and a warning
+after three days. And `.github/workflows/freshness.yml` reads that line from
+https://pretkorupciju.lv/lv every morning at 06:00 UTC and fails when the day is
+more than two days old, or the page does not answer: GitHub emails the failed
+run to whoever last changed its cron line. GitHub turns off a scheduled
+workflow in a public repository after 60 days without a commit, with a warning
+email first. The workflow asks the API to keep itself enabled on every run,
+which should reset that count (not verified). If the warning still comes,
+don't ignore it: re-enable the workflow under Actions, or push any commit.
+
 ### Migrations and the first fill: the owner's
 
 No agent writes to the database. The order:
