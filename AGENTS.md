@@ -35,10 +35,12 @@ is the owner's to silence, in `.gitleaks.toml`.
 ```
 src/
   app/[locale]/   routes: a page is a template from the design system plus content
-  components/     page-content/<page>/  a page's components
+  components/     design-system/        the app's own components that more than one page uses:
+                                        atoms/, molecules/, organisms/, templates/
+                  page-content/<page>/  a page's components
                   page-layout/          the frame around every page
                   providers/            the app's providers
-  hooks/          client hooks, name.hook.ts, every export `useName`
+  hooks/          client hooks that more than one component uses, name.hook.ts, every export `useName`
   actions/        server actions: validate the input, call a service
   services/       the server's logic; every file starts with `import 'server-only'`
   lib/            facades over third parties and app-wide plumbing (env, i18n, metadata)
@@ -58,10 +60,31 @@ each. From outside its folder a component is imported by the folder
 its parts are private to it: what others may use, its `index.ts`
 re-exports. A folder under `src/components` holds at most five entries;
 when a sixth is needed, some of them are parts of one of the others.
-The list of pages, `page-content`, is the one exception: it holds as many
-pages as the app has.
+The list of pages, `page-content`, is the one exception: it holds as many pages
+as the app has. So are the four lists of `design-system/`.
+Nothing stands alone at the top of `src/components`: a component a second page
+needs moves from `page-content/<page>/` to `design-system/<level>/` (atom: one
+thing with no other shared component; molecule: made of atoms; organism: a
+whole region of a page; template: arranges organisms, names no page). A level
+imports from its own level or lower. `@nativefirst/ui` is for what names no
+product concept, `design-system/` for what does. Create the folder when the
+first shared component is created.
 `yarn lint` and `yarn arch` enforce all of it; the table is in the rules
 package's `AGENTS.md`.
+
+A component's own files (`name.tsx`, `name.test.tsx`, `name.hook.ts`,
+`name.types.ts`) count together as one entry toward the five, so the limit
+bites on how many parts an owner has and how many folders a group holds.
+A hook, a constant or a type with one user sits beside it (`name.hook.ts`,
+`name.constants.ts`, `name.types.ts`). It moves to `src/hooks`, `src/constants`
+or `src/types` when a second component needs it, and that includes an owner
+sharing it with its parts or two sibling parts (a part never imports its
+owner). Make a new component with `yarn new-component <path>` (the new folder,
+for example
+`src/components/page-content/awards/awards-view/components/awards-chart`),
+never by hand: it makes `index.ts`, `name.tsx` and `name.test.tsx`, and refuses
+a place the rules refuse. Parts nest at most two deep (an owner's parts and the
+parts of a part); `yarn arch` refuses a third `components/` folder.
 
 The layer rules (who may import whom) are enforced by `yarn arch`; the table
 is in the rules package's `AGENTS.md`. Tests sit beside their file: `name.test.ts`

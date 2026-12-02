@@ -1,6 +1,6 @@
 'use client';
 
-import { useAwardsSummary } from '@/hooks/awards-summary.hook';
+import { useAwardsSummary } from './awards-summary.hook';
 
 /**
  * The count in the toolbar's live region; while a new query is pending it says

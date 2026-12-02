@@ -12,6 +12,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "arch": "depcruise src && nativefirst-folders",
+    "new-component": "nativefirst-component",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
@@ -33,7 +34,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nativefirst/eslint-config": "file:./vendor/nativefirst-eslint-config-0.2.1.tgz",
+    "@nativefirst/eslint-config": "file:./vendor/nativefirst-eslint-config-0.4.0.tgz",
     "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
