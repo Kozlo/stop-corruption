@@ -1,0 +1,43 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { AwardsFilters } from './awards-filters';
+import { en } from '@/lib/i18n/en';
+import type { AwardsQuery } from '@/types/award';
+
+const base: AwardsQuery = {
+  authority: '',
+  winner: '',
+  sort: 'decided',
+  direction: 'desc',
+  page: 1,
+};
+const text = en.awards.filters;
+
+const renderFilters = (query: AwardsQuery) =>
+  render(
+    <AwardsFilters text={text} buyerKinds={en.awards.buyerKinds} query={query} clearHref="/en" />
+  );
+
+describe('AwardsFilters', () => {
+  it('shows what the address says in the fields', () => {
+    renderFilters({ ...base, authority: 'dome', winner: 'Dzintars', priceMin: 5000 });
+    expect((screen.getByLabelText(text.authority) as HTMLInputElement).value).toBe('dome');
+    expect((screen.getByLabelText(text.winner) as HTMLInputElement).value).toBe('Dzintars');
+    expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('5000');
+  });
+
+  it('leaves a number field empty when the query has no value for it', () => {
+    renderFilters(base);
+    expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('');
+  });
+
+  it('clears by a link to the page itself', () => {
+    renderFilters({ ...base, winner: 'x' });
+    expect(screen.getByRole('link', { name: text.clear }).getAttribute('href')).toBe('/en');
+  });
+
+  it('has a submit button', () => {
+    renderFilters(base);
+    expect(screen.getByRole('button', { name: text.submit }).getAttribute('type')).toBe('submit');
+  });
+});
