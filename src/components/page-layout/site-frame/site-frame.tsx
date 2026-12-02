@@ -1,7 +1,7 @@
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { Footer, PageLayout } from '@nativefirst/ui';
-import { SiteHeader } from '@/components/site-header';
+import { SiteHeader } from './components/site-header';
 import { REPO_URL, SOURCE_URLS } from '@/constants/app';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
