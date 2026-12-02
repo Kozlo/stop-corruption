@@ -1,0 +1,61 @@
+# The alert when the daily import stops (N5 of factory run 11). The old site
+# showed stale data for a year and nobody noticed. Every morning this reads
+# "Dati līdz dd.mm.yyyy" from the live list and fails when that day is more than
+# two days before today (Riga time). A failed scheduled run is emailed by GitHub
+# to whoever last changed the cron line below.
+#
+# Two days, not one: the 03:00 UTC import brings in yesterday, so a fresh page is
+# one day behind; a day the feed never publishes (it has happened three times
+# since 2023) or a single failed night makes it two, and the next night's import
+# looks again at the six days before. Two nights in a row without an import fail.
+# It also fails when the site does not answer or the line is not on the page.
+#
+# GitHub turns off scheduled workflows in a repository with no activity for 60
+# days, and emails a warning first: re-enable it under Actions if that happens.
+name: freshness
+
+on:
+  schedule:
+    # 06:00 UTC, three hours after the import (vercel.json).
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/freshness.yml
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PAGE: https://pretkorupciju.lv/lv
+      MAX_DAYS_BEHIND: '2'
+    steps:
+      - name: Read "data up to" from the live page
+        run: |
+          set -eu
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 20 \
+            --max-time 60 "$PAGE" -o page.html
+          python3 - <<'PY'
+          import os, re, sys
+          from datetime import date, datetime
+          from zoneinfo import ZoneInfo
+
+          html = open("page.html", encoding="utf-8").read()
+          found = re.search(r"Dati līdz (\d{2})\.(\d{2})\.(\d{4})", html)
+          if not found:
+              sys.exit(f'No "Dati līdz dd.mm.yyyy" on {os.environ["PAGE"]}: the page changed, or no day is imported.')
+          day, month, year = map(int, found.groups())
+          last = date(year, month, day)
+          today = datetime.now(ZoneInfo("Europe/Riga")).date()
+          behind = (today - last).days
+          limit = int(os.environ["MAX_DAYS_BEHIND"])
+          print(f"Data up to {last}, today {today} in Riga: {behind} day(s) behind, {limit} allowed.")
+          if behind > limit:
+              sys.exit(
+                  f"The data is {behind} days old. Look at the cron's log in Vercel "
+                  "(the import answers 500 when a day fails) and the import_days table."
+              )
+          PY
