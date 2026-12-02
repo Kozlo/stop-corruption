@@ -35,7 +35,9 @@ is the owner's to silence, in `.gitleaks.toml`.
 ```
 src/
   app/[locale]/   routes: a page is a template from the design system plus content
-  components/     page-content/<page>/  a page's components
+  components/     design-system/        the app's own components that more than one page uses:
+                                        atoms/, molecules/, organisms/, templates/
+                  page-content/<page>/  a page's components
                   page-layout/          the frame around every page
                   providers/            the app's providers
   hooks/          client hooks, name.hook.ts, every export `useName`
@@ -58,8 +60,15 @@ each. From outside its folder a component is imported by the folder
 its parts are private to it: what others may use, its `index.ts`
 re-exports. A folder under `src/components` holds at most five entries;
 when a sixth is needed, some of them are parts of one of the others.
-The list of pages, `page-content`, is the one exception: it holds as many
-pages as the app has.
+The list of pages, `page-content`, is the one exception: it holds as many pages
+as the app has. So are the four lists of `design-system/`.
+Nothing stands alone at the top of `src/components`: a component a second page
+needs moves from `page-content/<page>/` to `design-system/<level>/` (atom: one
+thing with no other shared component; molecule: made of atoms; organism: a
+whole region of a page; template: arranges organisms, names no page). A level
+imports from its own level or lower. `@nativefirst/ui` is for what names no
+product concept, `design-system/` for what does. Create the folder when the
+first shared component is created.
 `yarn lint` and `yarn arch` enforce all of it; the table is in the rules
 package's `AGENTS.md`.
 
