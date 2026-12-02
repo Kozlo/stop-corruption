@@ -1,11 +1,9 @@
 import { Alert, Button, EmptyState, ListPage, ListToolbar, Stack } from '@nativefirst/ui';
-import { AwardsForm } from '@/components/awards-form';
-import { AwardsPagination } from '@/components/awards-pagination';
-import { AwardsSummary } from '@/components/awards-summary';
-import { AwardsFilters } from '@/components/page-content/awards/awards-filters';
-import { FreshnessNote } from '@/components/page-content/awards/freshness-note';
-import { AwardsSort } from '@/components/page-content/awards/awards-sort';
-import { AwardsTable } from '@/components/page-content/awards/awards-table';
+import { AwardsFilters, AwardsForm, AwardsSort } from './components/awards-form';
+import { AwardsPagination } from './components/awards-pagination';
+import { AwardsSummary } from './components/awards-summary';
+import { FreshnessNote } from './components/freshness-note';
+import { AwardsTable } from './components/awards-table';
 import { awardsQueryToParams } from '@/lib/awards-query';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';

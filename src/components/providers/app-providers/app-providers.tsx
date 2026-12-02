@@ -6,7 +6,7 @@ import { Toaster, TopLayer, UiProvider, type UiLabels } from '@nativefirst/ui';
 import { base } from '@nativefirst/ui/tokens';
 
 /** The design system's provider: the theme, the colour scheme, the router's link and the translated labels. */
-export const Providers = ({
+export const AppProviders = ({
   children,
   labels,
 }: {

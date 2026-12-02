@@ -1,6 +1,6 @@
 'use client';
 
-import { LanguageSwitcher } from '@/components/language-switcher';
+import { LanguageSwitcher } from '@/components/page-layout/site-frame/components/site-header/components/language-switcher';
 import { useCurrentSearch } from '@/hooks/site-header.hook';
 import type { Locale } from '@/lib/i18n/locales';
 
