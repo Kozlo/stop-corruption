@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { Form } from '@nativefirst/ui';
-import { useAwardsForm } from '@/hooks/awards-form.hook';
+import { useAwardsForm } from './awards-form.hook';
 import { AwardsFormContext } from '@/lib/awards-form-context';
 
 /**
