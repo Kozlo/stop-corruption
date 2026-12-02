@@ -9,7 +9,7 @@ const query: AwardsQuery = { authority: '', winner: '', sort: 'price', direction
 describe('AwardsSort', () => {
   it('names its select and shows the current order as one field', () => {
     const { container } = render(<AwardsSort text={en.awards.sort} query={query} />);
-    expect(screen.getByText(en.awards.sort.label)).toBeTruthy();
+    expect(screen.getByLabelText(en.awards.sort.label)).toBeTruthy();
     const field = container.querySelector('[name="order"]');
     expect(field).not.toBeNull();
     expect((field as HTMLInputElement).value).toBe('price-asc');
