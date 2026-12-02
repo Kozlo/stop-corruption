@@ -1,0 +1,76 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { AwardsTable } from './awards-table';
+import { en } from '@/lib/i18n/en';
+import { makeAwardRow } from '@/test-support/award-row';
+import type { AwardRow, AwardSort, SortDirection } from '@/types/award';
+
+const renderTable = ({
+  rows,
+  sort = 'decided',
+  direction = 'desc',
+}: {
+  rows: AwardRow[];
+  sort?: AwardSort;
+  direction?: SortDirection;
+}) =>
+  render(
+    <AwardsTable
+      text={en.awards.table}
+      buyerKinds={en.awards.buyerKinds}
+      externalLabel="opens in a new tab"
+      locale="en"
+      rows={rows}
+      sort={sort}
+      direction={direction}
+      getSortHref={({ sort: key, direction: wanted }) =>
+        `/en?order=${key}-${wanted}&authority=Paraugs`
+      }
+    />
+  );
+
+describe('AwardsTable', () => {
+  it('shows one body row per award, with its cells', () => {
+    renderTable({
+      rows: [
+        makeAwardRow(),
+        makeAwardRow({ id: 'a2', winnerName: 'Parauga GmbH', winnerKind: 'foreign' }),
+      ],
+    });
+    const rows = screen.getAllByRole('row');
+    // the header row and two body rows
+    expect(rows).toHaveLength(3);
+    expect(within(rows[1] as HTMLElement).getByText('SIA "Paraugs"')).toBeTruthy();
+    expect(within(rows[2] as HTMLElement).getByText('Parauga GmbH')).toBeTruthy();
+  });
+
+  it('puts the buyer, the winner, the price and the tender link of an award in its row', () => {
+    renderTable({ rows: [makeAwardRow()] });
+    const row = screen.getAllByRole('row')[1] as HTMLElement;
+    expect(within(row).getByText('SIA "Paraugs"')).toBeTruthy();
+    expect(within(row).getByText('40003000001')).toBeTruthy();
+    expect(within(row).getByText('Parauga pašvaldība')).toBeTruthy();
+    expect(within(row).getByText('90000000001')).toBeTruthy();
+    expect(within(row).getByText(/8,200/)).toBeTruthy();
+    expect(within(row).getByRole('link').getAttribute('href')).toBe('https://eis.example/tender/1');
+  });
+
+  it('makes each sortable header a link that keeps the filters', () => {
+    renderTable({ rows: [makeAwardRow()] });
+    const link = screen.getByRole('link', { name: en.awards.table.price });
+    expect(link.getAttribute('href')).toContain('authority=Paraugs');
+    expect(link.getAttribute('href')).toContain('order=price-desc');
+  });
+
+  it('offers the opposite direction on the column it is sorted by', () => {
+    renderTable({ rows: [makeAwardRow()], sort: 'decided', direction: 'desc' });
+    const link = screen.getByRole('link', { name: en.awards.table.decided });
+    expect(link.getAttribute('href')).toContain('order=decided-asc');
+  });
+
+  it('shows a dash for a missing count of bidders and a missing decision date', () => {
+    renderTable({ rows: [makeAwardRow({ offers: null, decided: null })] });
+    const body = screen.getAllByRole('row')[1] as HTMLElement;
+    expect(within(body).getAllByText('—').length).toBeGreaterThanOrEqual(2);
+  });
+});

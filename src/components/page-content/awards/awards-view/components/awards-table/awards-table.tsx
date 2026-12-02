@@ -1,10 +1,10 @@
 import NextLink from 'next/link';
 import { Table, type TableSortDirection } from '@nativefirst/ui';
-import { BuyerCell } from '@/components/page-content/awards/buyer-cell';
-import { EisCell } from '@/components/page-content/awards/eis-cell';
-import { PriceCell } from '@/components/page-content/awards/price-cell';
-import { RegisteredCell } from '@/components/page-content/awards/registered-cell';
-import { WinnerCell } from '@/components/page-content/awards/winner-cell';
+import { BuyerCell } from './components/buyer-cell';
+import { EisCell } from './components/eis-cell';
+import { PriceCell } from './components/price-cell';
+import { RegisteredCell } from './components/registered-cell';
+import { WinnerCell } from './components/winner-cell';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardRow, AwardSort, SortDirection } from '@/types/award';
 import { formatDate } from '@/utils/format-date';

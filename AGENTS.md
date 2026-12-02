@@ -35,7 +35,9 @@ is the owner's to silence, in `.gitleaks.toml`.
 ```
 src/
   app/[locale]/   routes: a page is a template from the design system plus content
-  components/     components; a page's own pieces in components/page-content/<page>/
+  components/     page-content/<page>/  a page's components
+                  page-layout/          the frame around every page
+                  providers/            the app's providers
   hooks/          client hooks, name.hook.ts, every export `useName`
   actions/        server actions: validate the input, call a service
   services/       the server's logic; every file starts with `import 'server-only'`
@@ -48,9 +50,28 @@ src/
 e2e/              Playwright tests against the production build
 ```
 
+**A component is a folder.** `name/name.tsx`, `name/index.ts`
+(`export { Name } from './name';`), `name/name.test.tsx` when it has
+something to get wrong, and its parts in `name/components/`, one folder
+each. From outside its folder a component is imported by the folder
+(`@/components/page-content/items/items-view`), never by the file, and
+its parts are private to it: what others may use, its `index.ts`
+re-exports. A folder under `src/components` holds at most five entries;
+when a sixth is needed, some of them are parts of one of the others.
+`yarn lint` and `yarn arch` enforce all of it; the table is in the rules
+package's `AGENTS.md`.
+
 The layer rules (who may import whom) are enforced by `yarn arch`; the table
-is in the rules package's `AGENTS.md`. Tests sit beside their file as
-`name.test.ts`; stories-as-tests do not exist here, the browser checks are in `e2e/`.
+is in the rules package's `AGENTS.md`. Tests sit beside their file: `name.test.ts`
+for logic (runs in Node), `name.test.tsx` for a component (runs in jsdom, with
+`@testing-library/react`; `vitest.config.ts` has a project for each, and
+`vitest.setup.ts` cleans up after every test). Shared test data lives in
+`src/test-support/` (e.g. `makeAwardRow`), and test data is always made up, never a real
+person's or company's name. A component test asserts something that can
+be wrong (text that depends on a prop, a link's address, an edge case); there are no
+snapshots, and a component with nothing to get wrong has no test. A component whose hook
+reads the router is tested with `vi.mock('next/navigation', ...)` and nothing else mocked.
+Stories-as-tests do not exist here, the browser checks are in `e2e/`.
 
 ## How a page is built
 
@@ -60,7 +81,7 @@ is in the rules package's `AGENTS.md`. Tests sit beside their file as
    (`Page`, `ListPage`, ...) with content inside.
 2. A page holds no lower-case HTML element, no `className`, no `style`: lint
    refuses them under `src/app`. The page's own pieces go in
-   `src/components/page-content/<name>/`, built from the design system's
+   `src/components/page-content/<name>/` (a folder per component), built from the design system's
    components. A component with no state is a server component; one that uses
    hooks, context or Base UI starts with `'use client'`.
 3. Metadata: `export const generateMetadata` calling `buildPageMetadata`
@@ -93,7 +114,7 @@ is in the rules package's `AGENTS.md`. Tests sit beside their file as
   `awardsQueryToParams`, to the filter that applies it (`awardsFilter` in
   `src/services/awards.ts`, and the in-memory copy in
   `src/services/awards-fixture.ts` that the browser checks use), to the form
-  (`page-content/awards/awards-filters.tsx`) and to the dictionary. Add the
+  (`page-content/awards/awards-view/components/awards-form/components/awards-filters/`) and to the dictionary. Add the
   parse and the filter to their unit tests.
 - **An environment variable.** Add it to the zod schema in `src/lib/env.ts` and
   to `.env.example`, and read it through `env`, never `process.env` elsewhere.

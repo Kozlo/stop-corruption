@@ -3,8 +3,8 @@
 import NextLink from 'next/link';
 import { Suspense } from 'react';
 import { AppHeader, Link } from '@nativefirst/ui';
-import { LanguageSwitcher } from '@/components/language-switcher';
-import { LanguageSwitcherWithQuery } from '@/components/language-switcher-with-query';
+import { LanguageSwitcher } from './components/language-switcher';
+import { LanguageSwitcherWithQuery } from './components/language-switcher-with-query';
 import { useSiteHeader } from '@/hooks/site-header.hook';
 import type { Locale } from '@/lib/i18n/locales';
 
