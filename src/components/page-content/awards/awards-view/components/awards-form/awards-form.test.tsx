@@ -22,9 +22,9 @@ describe('AwardsForm', () => {
   beforeEach(() => router.push.mockClear());
 
   it('sends the fields as the address of the same page, without a page load', () => {
-    submitWith({ fields: { winner: 'Dzintars', authority: '' } });
+    submitWith({ fields: { winner: 'Paraugs', authority: '' } });
     expect(router.push).toHaveBeenCalledTimes(1);
-    expect(router.push).toHaveBeenCalledWith('/lv?winner=Dzintars');
+    expect(router.push).toHaveBeenCalledWith('/lv?winner=Paraugs');
   });
 
   it('leaves out an empty or default field, so the address is the bare page', () => {

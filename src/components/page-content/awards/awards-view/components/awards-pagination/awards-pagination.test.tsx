@@ -11,7 +11,7 @@ describe('AwardsPagination', () => {
       <AwardsPagination
         text={text}
         basePath="/en"
-        params={{ winner: 'Dzintars', sort: 'price', direction: 'asc' }}
+        params={{ winner: 'Paraugs', sort: 'price', direction: 'asc' }}
         page={2}
         pageCount={5}
       />
@@ -20,7 +20,7 @@ describe('AwardsPagination', () => {
     expect(links.length).toBeGreaterThanOrEqual(4);
     for (const link of links) {
       const href = link.getAttribute('href') ?? '';
-      expect(href).toContain('winner=Dzintars');
+      expect(href).toContain('winner=Paraugs');
       expect(href).toContain('direction=asc');
     }
   });

@@ -2,34 +2,20 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AwardsView } from './awards-view';
 import { en } from '@/lib/i18n/en';
+import { makeAwardRow } from '@/test-support/award-row';
 import type { AwardRow, AwardsPage, AwardsQuery } from '@/types/award';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const query: AwardsQuery = {
   authority: '',
-  winner: 'Dzintars',
+  winner: 'Paraugs',
   sort: 'decided',
   direction: 'desc',
   page: 1,
 };
 
-const makeRow = (id: string): AwardRow => ({
-  id,
-  winnerName: `Winner ${id}`,
-  winnerCompanyId: '40003000001',
-  winnerKind: 'company',
-  registered: '2020-01-15',
-  ageDays: null,
-  authorityName: 'Rīgas dome',
-  authorityId: null,
-  buyerKind: 'public',
-  price: 8200,
-  framework: false,
-  offers: 3,
-  decided: '2026-01-20',
-  eisUrl: null,
-});
+const makeRow = (id: string): AwardRow => makeAwardRow({ id, winnerName: `Winner ${id}` });
 
 const renderView = ({
   result,
@@ -83,22 +69,23 @@ describe('AwardsView', () => {
   it('shows page links only when there is more than one page, and they keep the filter', () => {
     renderView({ result: page({ rows: [makeRow('a')], pageCount: 3 }) });
     const next = screen.getByRole('link', { name: en.awards.pagination.next });
-    expect(next.getAttribute('href')).toContain('winner=Dzintars');
+    expect(next.getAttribute('href')).toContain('winner=Paraugs');
     expect(next.getAttribute('href')).toContain('page=2');
   });
 
-  it('shows no page links for a single page', () => {
+  it('has no page links when there is one page', () => {
     renderView({ result: page({ rows: [makeRow('a')] }) });
+    expect(screen.queryByRole('navigation', { name: en.awards.pagination.label })).toBeNull();
     expect(screen.queryByRole('link', { name: en.awards.pagination.next })).toBeNull();
   });
 
   it('puts the filters in the form and keeps them in the sort links of the table', () => {
     renderView({ result: page({ rows: [makeRow('a')] }) });
     expect((screen.getByLabelText(en.awards.filters.winner) as HTMLInputElement).value).toBe(
-      'Dzintars'
+      'Paraugs'
     );
     const link = screen.getByRole('link', { name: en.awards.table.price });
-    expect(link.getAttribute('href')).toContain('winner=Dzintars');
+    expect(link.getAttribute('href')).toContain('winner=Paraugs');
   });
 
   it('warns when the data was never imported', () => {

@@ -16,12 +16,12 @@ const openedHrefs = (): Array<string | null> => {
 
 describe('LanguageSwitcherWithQuery', () => {
   it('keeps the address query string in every language link', () => {
-    address.search = 'winner=Dzintars&page=2';
+    address.search = 'winner=Paraugs&page=2';
     render(<LanguageSwitcherWithQuery label="Language" locale="en" />);
     expect(openedHrefs()).toEqual([
-      '/lv?winner=Dzintars&page=2',
-      '/en?winner=Dzintars&page=2',
-      '/ru?winner=Dzintars&page=2',
+      '/lv?winner=Paraugs&page=2',
+      '/en?winner=Paraugs&page=2',
+      '/ru?winner=Paraugs&page=2',
     ]);
   });
 

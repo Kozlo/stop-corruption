@@ -20,9 +20,9 @@ const renderFilters = (query: AwardsQuery) =>
 
 describe('AwardsFilters', () => {
   it('shows what the address says in the fields', () => {
-    renderFilters({ ...base, authority: 'dome', winner: 'Dzintars', priceMin: 5000 });
+    renderFilters({ ...base, authority: 'dome', winner: 'Paraugs', priceMin: 5000 });
     expect((screen.getByLabelText(text.authority) as HTMLInputElement).value).toBe('dome');
-    expect((screen.getByLabelText(text.winner) as HTMLInputElement).value).toBe('Dzintars');
+    expect((screen.getByLabelText(text.winner) as HTMLInputElement).value).toBe('Paraugs');
     expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('5000');
   });
 

@@ -65,7 +65,9 @@ The layer rules (who may import whom) are enforced by `yarn arch`; the table
 is in the rules package's `AGENTS.md`. Tests sit beside their file: `name.test.ts`
 for logic (runs in Node), `name.test.tsx` for a component (runs in jsdom, with
 `@testing-library/react`; `vitest.config.ts` has a project for each, and
-`vitest.setup.ts` cleans up after every test). A component test asserts something that can
+`vitest.setup.ts` cleans up after every test). Shared test data lives in
+`src/test-support/` (e.g. `makeAwardRow`), and test data is always made up, never a real
+person's or company's name. A component test asserts something that can
 be wrong (text that depends on a prop, a link's address, an edge case); there are no
 snapshots, and a component with nothing to get wrong has no test. A component whose hook
 reads the router is tested with `vi.mock('next/navigation', ...)` and nothing else mocked.
