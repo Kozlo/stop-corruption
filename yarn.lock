@@ -908,9 +908,9 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@nativefirst/eslint-config@file:./vendor/nativefirst-eslint-config-0.2.0.tgz":
-  version "0.2.0"
-  resolved "file:./vendor/nativefirst-eslint-config-0.2.0.tgz#8eecb27173b407e50dc35d9fe704066b7b27a1e0"
+"@nativefirst/eslint-config@file:./vendor/nativefirst-eslint-config-0.2.1.tgz":
+  version "0.2.1"
+  resolved "file:./vendor/nativefirst-eslint-config-0.2.1.tgz#f964d9e79703c5ed59880066adc6f5610df3ac22"
   dependencies:
     "@eslint/js" "^9.39.0"
     "@next/eslint-plugin-next" "~16.4.6"

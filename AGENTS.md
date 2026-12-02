@@ -58,6 +58,8 @@ each. From outside its folder a component is imported by the folder
 its parts are private to it: what others may use, its `index.ts`
 re-exports. A folder under `src/components` holds at most five entries;
 when a sixth is needed, some of them are parts of one of the others.
+The list of pages, `page-content`, is the one exception: it holds as many
+pages as the app has.
 `yarn lint` and `yarn arch` enforce all of it; the table is in the rules
 package's `AGENTS.md`.
 
