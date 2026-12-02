@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import '@nativefirst/ui/styles.css';
 import '@/app/globals.css';
-import { MessagesProvider } from '@/components/messages-provider';
-import { Providers } from '@/components/providers';
-import { SiteFrame } from '@/components/site-frame';
+import { MessagesProvider } from '@/components/providers/messages-provider';
+import { AppProviders } from '@/components/providers/app-providers';
+import { SiteFrame } from '@/components/page-layout/site-frame';
 import { env } from '@/lib/env';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { isLocale, LOCALES } from '@/lib/i18n/locales';
@@ -31,13 +31,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   return (
     <html lang={locale}>
       <body>
-        <Providers labels={dictionary.ui}>
+        <AppProviders labels={dictionary.ui}>
           <MessagesProvider messages={{ locale, status: dictionary.status }}>
             <SiteFrame locale={locale} siteName={dictionary.site.name} text={dictionary.frame}>
               {children}
             </SiteFrame>
           </MessagesProvider>
-        </Providers>
+        </AppProviders>
       </body>
     </html>
   );

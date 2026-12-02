@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "arch": "depcruise src",
+    "arch": "depcruise src && nativefirst-folders",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
