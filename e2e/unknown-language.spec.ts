@@ -63,6 +63,14 @@ for (const [name, make] of Object.entries(SHAPES)) {
     }
     // Only what names one of these addresses: the tests of this file run side by side, and the
     // shared entry of another shape may be written meanwhile.
+    // This measures only the three shapes whose FIRST segment carries the stamp (`/g<s>.b/x`,
+    // `/u<s>.b`, `/v<s>.png`): Next keys a rendered page by the route and the first segment,
+    // so without the rewrite those write files per address and fail here. For the shapes whose
+    // first segment is fixed (`/api/...`, `/api?q=`, `/EN/...`, `/Lv/...`, `/API/...`,
+    // `/_next/...`, `/_NEXT/...`, `/en/...`) a file a request wrote would not name the stamp,
+    // so this filter cannot fail there: +0 is not a measurement. Next keeps one entry for each
+    // such first segment, not one per address (the factory starter measured 20 and then 400
+    // addresses), so what they cost is bounded by the number of first segments.
     const added = allFiles(SERVER_FILES).filter(
       (path) => !before.has(path) && path.includes(stamp)
     );

@@ -29,11 +29,13 @@ export const GET = async (request: Request): Promise<Response> => {
   if ('error' in plan) {
     return Response.json({ error: plan.error }, { status: 400, headers: NO_STORE });
   }
-  const report = await runImport({ days: plan.days });
   // The pages read the awards through cached functions (`getAwardsPage`): the first visit
-  // after this call is still served the old entry while a new one is made. Called after every
-  // run, also a failed one: days before the failed one may have been written.
-  revalidateTag(AWARDS_CACHE_TAG, 'max');
+  // after the tag is expired is still served the old entry while a new one is made. Expired
+  // whenever the import started, also when it throws (a day may already be written, and the
+  // function may be killed after writing): `finally` expires and the error goes on as before.
+  const report = await runImport({ days: plan.days }).finally(() =>
+    revalidateTag(AWARDS_CACHE_TAG, 'max')
+  );
   const failed = report.days.filter((day) => day.status === 'failed');
   for (const day of failed) console.error(`Import of ${day.day} failed: ${day.error ?? 'unknown'}`);
   // A failed day is a failed run: the cron log must not show it as a success.
