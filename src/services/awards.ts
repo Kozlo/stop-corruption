@@ -1,6 +1,7 @@
 import 'server-only';
 import { and, count, eq, gte, ilike, lte, sql, type AnyColumn, type SQL } from 'drizzle-orm';
-import { AWARDS_PAGE_SIZE } from '@/constants/awards';
+import { cacheLife, cacheTag } from 'next/cache';
+import { AWARDS_CACHE_TAG, AWARDS_PAGE_SIZE } from '@/constants/awards';
 import { getDb, type Database } from '@/lib/db';
 import { awards, companies } from '@/lib/schema';
 import type { AgeLimit, AwardSort, AwardsPage, AwardsQuery } from '@/types/award';
@@ -151,4 +152,22 @@ export const listAwards = async ({ query }: { query: AwardsQuery }): Promise<Awa
   if (query.page <= pageCount) return { ...shown, rows, page: query.page };
   const [lastRows] = await db.batch([selectAwardsPage({ db, query, page: pageCount })]);
   return { ...shown, rows: lastRows, page: pageCount };
+};
+
+/**
+ * `listAwards`, cached: what a page calls. Cache Components wants a read that is
+ * not a runtime API to be cached or behind `Suspense`. The query comes in as an
+ * argument (plain values), so each distinct query is its own entry and a repeated
+ * visit with the same filters does not ask the database. `cacheTag('awards')` is
+ * what the daily import expires once it has written (`revalidateTag('awards',
+ * 'max')` in `src/app/api/import/route.ts`: the first visit after it is still served
+ * the old entry while a new one is made). Between imports a visitor can see rows
+ * up to the `minutes` profile old. Entries live in one server instance and one
+ * deployment: they are not a store.
+ */
+export const getAwardsPage = async ({ query }: { query: AwardsQuery }): Promise<AwardsPage> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(AWARDS_CACHE_TAG);
+  return listAwards({ query });
 };

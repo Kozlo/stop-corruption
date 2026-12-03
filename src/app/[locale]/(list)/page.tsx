@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { notFound } from 'next/navigation';
 import { AwardsView } from '@/components/page-content/awards/awards-view';
 import { parseAwardsQuery } from '@/lib/awards-query';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { isLocale } from '@/lib/i18n/locales';
 import { buildPageMetadata } from '@/lib/page-metadata';
-import { listAwards } from '@/services/awards';
-import { lastImportedDay } from '@/services/import-status';
+import { getAwardsPage } from '@/services/awards';
+import { getLastImportedDay } from '@/services/import-status';
 import { todayInRiga } from '@/utils/data-freshness';
 
 export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Promise<Metadata> => {
@@ -21,17 +22,21 @@ export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Prom
   });
 };
 
-// Declared, not only implied by reading `searchParams`: a later `generateStaticParams` must not make the build ask the database.
-export const dynamic = 'force-dynamic';
-
-// Reading `searchParams` makes the page dynamic, which it must stay: a
-// prerendered page would ask the database at build time.
+// Cache Components: the shell of this page (the layout and the skeleton of
+// `loading.tsx`, which is the `Suspense` boundary) is prerendered at build time.
+// `searchParams` is read below that boundary, so the list is made per request, from
+// `getAwardsPage` (cached per query), and the build never asks the database.
 export default async function HomePage({ params, searchParams }: PageProps<'/[locale]'>) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const [{ awards, frame }, raw] = await Promise.all([getDictionary(locale), searchParams]);
   const query = parseAwardsQuery(raw);
-  const [result, importedDay] = await Promise.all([listAwards({ query }), lastImportedDay()]);
+  const [result, importedDay] = await Promise.all([getAwardsPage({ query }), getLastImportedDay()]);
+  // Today is the one value here that is not the same for every visitor and every query: Next's
+  // runtime prerender of this page (Partial Prefetching) has the address's parameters but no
+  // clock, and `new Date()` before this call is reported as an error on every visit.
+  await connection();
+  const today = todayInRiga({ now: new Date() });
   return (
     <AwardsView
       locale={locale}
@@ -40,7 +45,7 @@ export default async function HomePage({ params, searchParams }: PageProps<'/[lo
       query={query}
       result={result}
       importedDay={importedDay}
-      today={todayInRiga({ now: new Date() })}
+      today={today}
     />
   );
 }

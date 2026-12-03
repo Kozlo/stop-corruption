@@ -16,7 +16,9 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   // Not Next's own files, not route handlers under /api (they have no language
-  // and would be redirected to a page that does not exist), and not files with
-  // an extension (favicon.ico, robots.txt). A page named `apiary` is still matched.
+  // and would be redirected to a page that does not exist), and not a path with a dot in it:
+  // a file (favicon.ico, robots.txt, a file of `public/`) is served as it is. A path with a
+  // dot that no file answers, and whose first segment is no language, is rewritten to one 404
+  // address by `next.config.ts` (`rewrites`). A page named `apiary` is still matched.
   matcher: ['/((?!_next|api(?:/|$)|.*\\..*).*)'],
 };
