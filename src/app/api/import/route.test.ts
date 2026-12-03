@@ -18,6 +18,11 @@ const runImport = vi.hoisted(() =>
 
 vi.mock('@/services/import', () => ({ runImport }));
 
+// `revalidateTag` needs Next's request store, which a unit test has not got.
+const revalidateTag = vi.hoisted(() => vi.fn());
+
+vi.mock('next/cache', () => ({ revalidateTag }));
+
 const SECRET = 'a-secret-of-at-least-16-chars';
 
 const call = ({ query = '', token }: { query?: string; token?: string }) =>
@@ -29,6 +34,7 @@ const call = ({ query = '', token }: { query?: string; token?: string }) =>
 
 beforeEach(() => {
   runImport.mockClear();
+  revalidateTag.mockClear();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-01T09:00:00Z'));
 });
@@ -68,6 +74,15 @@ describe('the secret', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(runImport).toHaveBeenCalledOnce();
+    // The pages read through cached functions tagged 'awards': the import expires them.
+    expect(revalidateTag).toHaveBeenCalledExactlyOnceWith('awards', 'max');
+  });
+
+  it('expires nothing when the request is refused or its parameters are bad', async () => {
+    vi.stubEnv('CRON_SECRET', SECRET);
+    await call({ token: 'Bearer another-secret-of-16-chars' });
+    await call({ token: `Bearer ${SECRET}`, query: '?date=nope' });
+    expect(revalidateTag).not.toHaveBeenCalled();
   });
 });
 
@@ -145,7 +160,16 @@ describe('a failed day', () => {
       'Import of 2026-11-02 failed: feed offline',
       'Import of 2026-11-03 failed: feed offline',
     ]);
+    // Days before the failed one may have been written.
+    expect(revalidateTag).toHaveBeenCalledExactlyOnceWith('awards', 'max');
     error.mockRestore();
+  });
+
+  it('expires the awards even when the import throws after days were written, and still throws', async () => {
+    vi.stubEnv('CRON_SECRET', SECRET);
+    runImport.mockRejectedValueOnce(new Error('killed while healing companies'));
+    await expect(call({ token: `Bearer ${SECRET}` })).rejects.toThrow('killed while healing');
+    expect(revalidateTag).toHaveBeenCalledExactlyOnceWith('awards', 'max');
   });
 
   it.each([['missing'], ['unchanged'], ['skipped'], ['imported']])(

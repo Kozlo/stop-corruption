@@ -28,3 +28,48 @@ test('an unknown locale is a 404, with no redirect on the way', async ({ page })
   expect(response?.request().redirectedFrom()).toBeNull();
   expect(response?.status()).toBe(404);
 });
+
+// Under Cache Components a `notFound()` called after the shell has been sent answers 200
+// (docs: file-conventions/loading, "Status codes"). Every address that must be a 404 is asked
+// here over plain HTTP, with no script run, and its status read from the response itself.
+// The routes that call `notFound()`: `[locale]/[...rest]/page.tsx` (an unknown path under a
+// language) and the locale layout (a language that is not listed). This app has no page
+// for one award or one company, so no other page answers 404.
+const MUST_BE_404 = [
+  '/lv/nothing-here',
+  '/en/nothing-here',
+  '/ru/nothing-here',
+  '/en/a/b/c',
+  '/en/data/extra',
+  '/xx/page.html',
+  '/xx/y/page.html',
+  '/lv/page.html',
+  '/lv/image.png',
+  '/page.html',
+];
+
+for (const path of MUST_BE_404) {
+  test(`${path} answers 404 as the response status, not 200 with a not-found page in it`, async ({
+    request,
+  }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(404);
+  });
+}
+
+test('an unknown path with no language gets a language, then a 404 status', async ({ request }) => {
+  const redirect = await request.get('/nothing-here', { maxRedirects: 0 });
+  expect(redirect.status()).toBe(307);
+  const followed = await request.get('/nothing-here');
+  expect(followed.url()).toMatch(/\/lv\/nothing-here$/);
+  expect(followed.status()).toBe(404);
+});
+
+test('a page that exists still answers 200, with its query and an unreadable one', async ({
+  request,
+}) => {
+  for (const path of ['/lv', '/en', '/ru', '/en?page=abc', '/en?sort=nonsense&from=2025-02-30']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+  }
+});
