@@ -15,6 +15,11 @@ export const ru: Dictionary = {
     noOptions: 'Нет вариантов',
     done: 'Готово',
     notifications: 'Уведомления',
+    previous: 'Предыдущее фото',
+    next: 'Следующее фото',
+    photos: 'Фото: {count}',
+    photosOne: 'Фото: 1',
+    photoCount: '{index} из {count}',
   },
   site: {
     name: 'Антикоррупционная база данных',

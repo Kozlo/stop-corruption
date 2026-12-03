@@ -16,6 +16,11 @@ export const en = {
     noOptions: 'No options',
     done: 'Done',
     notifications: 'Notifications',
+    previous: 'Previous photo',
+    next: 'Next photo',
+    photos: '{count} photos',
+    photosOne: '1 photo',
+    photoCount: '{index} of {count}',
   } satisfies UiLabels,
   site: {
     name: 'Anti-Corruption Database',
