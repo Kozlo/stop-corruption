@@ -27,3 +27,6 @@ yarn-error.log*
 
 # vercel: `vercel link` writes this folder; it names the account's project
 .vercel
+
+# the browser tests' own file in public/ (e2e/public-fixture.mjs)
+public/images/e2e-probe.txt

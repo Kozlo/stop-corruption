@@ -33,3 +33,6 @@ export const AWARDS_PAGE_MAX = 10_000;
 export const AWARDS_YEAR_MIN = 2000;
 
 export const AWARDS_YEAR_MAX = 2100;
+
+/** The cache tag of everything a page reads from the awards tables; the daily import expires it. */
+export const AWARDS_CACHE_TAG = 'awards';

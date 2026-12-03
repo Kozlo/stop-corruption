@@ -11,9 +11,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
   use: { baseURL: ORIGIN },
+  // Removes the file in public/ that the web server's command below creates (e2e/public-fixture.mjs).
+  globalTeardown: './scripts/e2e-global-teardown.mjs',
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `yarn build && yarn start --port ${PORT}`,
+    command: `node e2e/public-fixture.mjs create && yarn build && yarn start --port ${PORT}`,
     url: `${ORIGIN}/en`,
     timeout: 180_000,
     reuseExistingServer: false,
