@@ -165,6 +165,13 @@ describe('a failed day', () => {
     error.mockRestore();
   });
 
+  it('expires the awards even when the import throws after days were written, and still throws', async () => {
+    vi.stubEnv('CRON_SECRET', SECRET);
+    runImport.mockRejectedValueOnce(new Error('killed while healing companies'));
+    await expect(call({ token: `Bearer ${SECRET}` })).rejects.toThrow('killed while healing');
+    expect(revalidateTag).toHaveBeenCalledExactlyOnceWith('awards', 'max');
+  });
+
   it.each([['missing'], ['unchanged'], ['skipped'], ['imported']])(
     'answers 200 for %s',
     async (status) => {
