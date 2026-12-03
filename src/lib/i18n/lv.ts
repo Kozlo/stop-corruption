@@ -10,6 +10,11 @@ export const lv: Dictionary = {
     noOptions: 'Nav izvēles',
     done: 'Pabeigts',
     notifications: 'Paziņojumi',
+    previous: 'Iepriekšējā fotogrāfija',
+    next: 'Nākamā fotogrāfija',
+    photos: 'Fotogrāfijas: {count}',
+    photosOne: 'Fotogrāfijas: 1',
+    photoCount: '{index} no {count}',
   },
   site: {
     name: 'Pretkorupcijas datubāze',
