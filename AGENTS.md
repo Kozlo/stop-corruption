@@ -47,7 +47,8 @@ src/
   utils/          pure functions, one object parameter
   constants/      plain values
   types/          types only
-  proxy.ts        the language redirect; its matcher leaves /api, /_next and files alone
+  proxy.ts        the language redirect; its matcher leaves /api, /_next and paths with a dot alone
+  app/unknown-address/  the one route that answers 404 for a path with a dot and no language (next.config.ts, rewrites)
   instrumentation*.ts  the environment check at start
 e2e/              Playwright tests against the production build
 ```
@@ -118,6 +119,61 @@ Stories-as-tests do not exist here, the browser checks are in `e2e/`.
 5. A route that loads slowly gets a `loading.tsx` (a skeleton). Unknown
    paths under a language reach `[...rest]/page.tsx`, which calls `notFound()`
    so the 404 keeps the language layout.
+
+## Cache Components: a page that reads data
+
+`next.config.ts` has `cacheComponents: true` and `partialPrefetching: true`
+(`node_modules/next/dist/docs/01-app/01-getting-started/08-caching.md`, and
+`02-guides/migrating-to-cache-components.md`). Every page is prerendered at build time
+as a static shell, and what depends on the request or on data that is not cached streams in
+behind a `Suspense` boundary. `yarn build:check` prints `◐` for `/[locale]` (`/lv`, `/en`,
+`/ru`) and for `/[locale]/[...rest]`, `ƒ` for `/api/import` and `/unknown-address`, `○` for
+robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no shell.
+
+- **The list page** (`(list)/page.tsx`) awaits `searchParams` below the boundary that
+  `(list)/loading.tsx` is (the skeleton is its shell), so the build never asks the database.
+  Its data comes from `getAwardsPage` and `getLastImportedDay`, which start with `'use cache'`,
+  `cacheLife('minutes')` and `cacheTag(AWARDS_CACHE_TAG)`. The query is an argument, so each
+  distinct filter set is one cache entry (an entry per typed search; they expire after the
+  profile's time). A cached function cannot read `searchParams`, `cookies()` or `headers()`:
+  read them outside and pass the value in. Entries live in one server instance and one
+  deployment: they are not a store. **A visitor can see rows up to the `minutes` profile old.**
+- **The daily import** (`src/app/api/import/route.ts`) calls `revalidateTag(AWARDS_CACHE_TAG,
+'max')` after each run: the first visit after it to each query is still served the old
+  entry while a new one is made, and the next gets the new rows. A mutation that must show at
+  once is a server action that calls `updateTag(...)` (only allowed there).
+- **Today's date.** `new Date()` and `Date.now()` in a server component fail the prerender
+  and are logged as an error on every visit if they come before request-time data the
+  runtime prerender cannot see: call `await connection()` first (the list page does, after its
+  cached reads), read it in a client component, or cache it.
+- **`params`, `searchParams`, `cookies()`, `headers()` and anything uncached** are read in a
+  component that sits inside `Suspense` (a `loading.tsx` is one). The fix for "uncached or
+  runtime data during prerendering" is the boundary, never `export const instant = false`
+  (the route then blocks, and its shell is empty: `e2e/prerendered-shell.spec.ts` fails).
+- **Not allowed with Cache Components:** `dynamicParams`, `runtime`, `dynamic`, `revalidate`
+  and `fetchCache` exports. A language that is not in `LOCALES` is a 404 by the `notFound()`
+  calls in the locale layout and the pages.
+- **A status of 404 needs care.** A `notFound()` called after the shell has been sent answers
+  200 (`loading.md`, "Status codes"): a page that reads `searchParams` or data below
+  `loading.tsx` and then calls `notFound()` answers 200 with the not-found page in it.
+  A future page for one award or one company would hit this: look the id up above the boundary,
+  or in a cached function, before the shell. `e2e/not-found.spec.ts` asks every address that
+  must be 404 over plain HTTP and fails on a 200 (seen failing for a probe page that did it).
+- **Known limit, not solved (the owner's default):** an unknown path under a language
+  (`/lv/nothing`) answers 404 with an empty shell (`<html id="__next_error__">`, no `lang`, no
+  text) and the not-found page appears once the scripts have run: Next's behaviour for a
+  `notFound()` while the route is prerendered. The status is right, the HTML as sent is not.
+- **A path with a dot and no language** (`/a.b/x`) skips the proxy (so a file of `public/` is
+  served as it is) and, rendered by Next, would be kept in its cache one entry for each address
+  (measured: 100 files on disk for 20 addresses). `rewrites` in `next.config.ts` sends every such
+  path whose first segment is no language, `_next` or `api` to `src/app/unknown-address`, which
+  answers 404 for every method: no file is written (`e2e/unknown-language.spec.ts`, which
+  brings its own file in `public/` with `e2e/public-fixture.mjs`; the teardown that removes it
+  is `scripts/e2e-global-teardown.mjs`, in `scripts/` because the lint rule against default
+  exports exempts that folder). The rewrite is checked after the static files and routes and
+  **before the dynamic ones**: a dynamic route added outside `[locale]` (`app/[slug]`,
+  `app/.well-known/[name]`) is answered 404 from it unless its first segment is added to the
+  lookahead in `source`. `/api/import` is a route handler under `api`.
 
 ## Adding things
 

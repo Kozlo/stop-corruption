@@ -11,8 +11,9 @@ import { isLocale, LOCALES } from '@/lib/i18n/locales';
 
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
 
-// A locale that is not in `LOCALES` is a 404, not a page rendered on demand.
-export const dynamicParams = false;
+// A locale that is not in `LOCALES` is a 404 by the `notFound()` calls below (Cache Components
+// allows no `dynamicParams`). The proxy puts a language in front of an address that has none,
+// and `next.config.ts` (`rewrites`) answers an address with a dot and no language itself.
 
 export const generateMetadata = async ({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> => {
   const { locale } = await params;
