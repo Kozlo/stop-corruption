@@ -118,8 +118,35 @@ describe('a record', () => {
     ['no statement id', { id: null }],
     ['a figure given as text', { net_turnover: '91068' }],
     ['a fractional head count', { employees: 2.5 }],
+    ['a period end that is not a calendar day', { year_ended_on: '2021-02-30T00:00:00' }],
+    ['a period end of zeros', { year_ended_on: '0000-00-00T00:00:00' }],
+    ['a month 13', { year_ended_on: '2021-13-01T00:00:00' }],
+    ['a period start that is not a calendar day', { year_started_on: '2021-04-31T00:00:00' }],
+    [
+      'a turnover that overflows once in thousands',
+      { net_turnover: 1e11, rounded_to_nearest: 'THOUSANDS' },
+    ],
+    ['a profit of 1e14', { net_income: 1e14 }],
+    ['an equity of minus 1e14', { equity: -1e14 }],
+    ['more employees than a 32-bit integer', { employees: 2_147_483_648 }],
+    ['negative employees', { employees: -1 }],
   ])('is left out with %s', (_, overrides) => {
     expect(toCandidate({ record: record(overrides) })).toBeNull();
+  });
+
+  it('keeps the largest figure the column holds, a leap day, and the most employees it holds', () => {
+    const edge = toCandidate({
+      record: record({
+        net_turnover: 99_999_999_999_999,
+        year_ended_on: '2024-02-29T00:00:00',
+        employees: 2_147_483_647,
+      }),
+    });
+    expect(edge?.report).toMatchObject({
+      turnover: 99_999_999_999_999,
+      periodEnd: '2024-02-29',
+      employees: 2_147_483_647,
+    });
   });
 
   it('is left out when it is not an object', () => {

@@ -24,9 +24,11 @@ type StoredRow = AwardRecord & { current: boolean };
 const memoryReports = ({
   companies,
   now,
+  failSave,
 }: {
   companies: Map<string, CompanyRecord>;
   now: () => number;
+  failSave: (args: { ids: string[] }) => boolean;
 }) => {
   const checked = new Map<string, number>();
   const reports = new Map<string, CompanyReport[]>();
@@ -38,22 +40,28 @@ const memoryReports = ({
       .sort((a, b) => (a.at ?? -Infinity) - (b.at ?? -Infinity) || a.id.localeCompare(b.id))
       .map(({ id }) => id);
   const saves: string[][] = [];
+  const marked: string[][] = [];
   const store: ReportsStore = {
     reportsDue: ({ limit, checkedBefore }) => Promise.resolve(due(checkedBefore).slice(0, limit)),
     countReportsDue: ({ checkedBefore }) => Promise.resolve(due(checkedBefore).length),
     saveReports: ({ ids, reports: found }) => {
+      if (failSave({ ids })) return Promise.reject(new Error('the save failed'));
       saves.push(ids);
       for (const id of ids) {
-        reports.set(
-          id,
-          found.filter((report) => report.companyId === id)
-        );
+        const own = found.filter((report) => report.companyId === id);
+        // As the SQL does: a company the answer has no statement for keeps its reports.
+        if (own.length > 0) reports.set(id, own);
         checked.set(id, now());
       }
       return Promise.resolve();
     },
+    markReportsChecked: ({ ids }) => {
+      marked.push(ids);
+      for (const id of ids) checked.set(id, now());
+      return Promise.resolve();
+    },
   };
-  return { store, checked, reports, saves };
+  return { store, checked, reports, saves, marked };
 };
 
 /**
@@ -64,14 +72,21 @@ const memoryReports = ({
  * `import-store.test.ts`, and against a real Postgres (`test-database.ts`)
  * in `import-store-database.test.ts` and `reports-store.test.ts`.
  */
-export const memoryStore = ({ now = () => 0 }: { now?: () => number } = {}) => {
+export const memoryStore = ({
+  now = () => 0,
+  failSave = () => false,
+}: {
+  now?: () => number;
+  /** Makes `saveReports` throw for the ids it is given, to test what the pass does then. */
+  failSave?: (args: { ids: string[] }) => boolean;
+} = {}) => {
   const rows = new Map<string, StoredRow>();
   const stale = new Set<string>();
   const links: Replacement[] = [];
   const days = new Map<string, DayRecord>();
   const companies = new Map<string, CompanyRecord>();
   const writes = { saveDay: 0, saveCompanies: 0 };
-  const reported = memoryReports({ companies, now });
+  const reported = memoryReports({ companies, now, failSave });
   const store: ImportStore = {
     ...reported.store,
     readDay: ({ day }) => {

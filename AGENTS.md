@@ -103,7 +103,7 @@ Stories-as-tests do not exist here, the browser checks are in `e2e/`.
 gives a test the app's own `Database` (Neon's HTTP driver, as `getDb` builds it)
 over PGlite, an in-memory Postgres, with the migrations in `drizzle/` applied by
 Drizzle's migrator: `openTestDatabase({ client: new PGlite({ extensions: { pg_trgm } }) })`
-(the test creates PGlite, a dev dependency a file outside a test may not import;
+(the test creates PGlite, a dev dependency that only tests and `src/test-support/` import;
 `migrations: n` stops after the first `n`, and `applyMigrations` applies the rest,
 to test a migration on rows that exist). `db.batch` runs in one PGlite transaction.
 A store that writes SQL takes the database as an argument (`databaseStore({ db })`,
