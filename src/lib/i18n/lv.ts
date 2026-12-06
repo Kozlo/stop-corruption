@@ -220,20 +220,20 @@ export const lv: Dictionary = {
       },
       turnover: {
         title: 'Līgums pret apgrozījumu',
-        body: 'Līgumcena blakus uzvarētāja neto apgrozījumam tā pēdējā finanšu gadā, kas beidzās pirms lēmuma, pēc Uzņēmumu reģistrā iesniegtā gada pārskata. Atzīmēts, ja līgumcena ir vismaz tikpat liela kā apgrozījums. Sarakstā tā ir nozīmīte pie cenas: “līgums 2,0×” nozīmē, ka līgumcena ir divreiz lielāka par apgrozījumu, bet “bez apgrozījuma” — ka apgrozījums ir 0.',
+        body: 'Līgumcena blakus uzvarētāja neto apgrozījumam tā pēdējā finanšu gadā, kas beidzās pirms lēmuma, pēc Uzņēmumu reģistrā iesniegtā gada pārskata. Atzīmēts, ja līgumcena ir vismaz tikpat liela kā apgrozījums. Sarakstā tā ir nozīmīte pie apgrozījuma: “līgums 2,0×” nozīmē, ka līgumcena ir divreiz lielāka par apgrozījumu, bet “bez apgrozījuma” — ka apgrozījums ir 0.',
         limits:
           'Nav atzīmēts vairāku uzņēmumu grupai, ietvarlīgumam vai gadījumā, ja pēdējais pārskats ir vecāks par diviem gadiem. Gada pārskats tiek rādīts no paša uzņēmuma pārskata, nekad no grupas konsolidētā, un tikai par finanšu gadiem, kas beidzās 2020. gadā vai vēlāk. Līgums var ilgt vairākus gadus, bet apgrozījums ir viena gada; pirmais finanšu gads var būt īsāks vai garāks par 12 mēnešiem (sarakstā tas ir norādīts, ja tā ir); uzņēmums, kas pieder grupai, var būt lielāks, nekā rāda tā paša pārskats. Neviens publicēts pētījums nenosaka šī salīdzinājuma slieksni, tāpēc tas tiek rādīts kā konteksts.',
       },
       tenders: {
         title: 'Pretendentu skaits',
-        body: 'Tāds, kādu norādījis pasūtītājs. Viens pretendents atklātā konkursā ir visvairāk pētītā brīdinājuma pazīme iepirkumos; viens pretendents sarunu procedūrā bez uzaicinājuma ir šīs procedūras būtība. Saraksts pagaidām abus neatšķir.',
+        body: 'Tāds, kādu norādījis pasūtītājs. Viens pretendents atklātā konkursā ir visvairāk pētītā brīdinājuma pazīme iepirkumos; viens pretendents sarunu procedūrā, iepriekš nepublicējot paziņojumu par līgumu, ir šīs procedūras būtība. Saraksts pagaidām abus neatšķir.',
         panel:
           'Pasūtītāja panelis skaita visu veidu procedūras, tāpēc tajā redzamā līgumu daļa ar vienu pretendentu ir lielāka par Iepirkumu uzraudzības biroja paša rādītāju par to pašu pasūtītāju, kas neiekļauj, cita starpā, tiešās piešķiršanas un ietvarlīgumus.',
       },
     },
     missing: {
       title: 'Ko šeit nav',
-      body: 'Divu veidu iepirkumu no 2023. gada 25. oktobra līdz 2025. gada beigām (saraksta paskaidrojumā ir norādīts, kuru); viss, kas bija pirms 2023. gada 25. oktobra; kas vēl iesniedza piedāvājumu (paziņojumos ir minēti tikai uzvarētāji); īpašnieki un valdes locekļi (šī vietne nenosauc nevienu fizisku personu).',
+      body: 'Šeit nav: divu veidu iepirkumu no 2023. gada 25. oktobra līdz 2025. gada beigām (saraksta paskaidrojumā ir norādīts, kuru); nekā, kas publicēts pirms 2023. gada 25. oktobra; ziņu par to, kas vēl iesniedza piedāvājumu (paziņojumos ir minēti tikai uzvarētāji); īpašnieku un valdes locekļu (šī vietne nenosauc nevienu fizisku personu).',
       reports:
         'Aptuveni vienam uzvarētājam no divdesmit atvērtajos datos nav gada pārskata (ārvalstu uzņēmumi, zemnieku saimniecības, individuālie komersanti, publiskas iestādes).',
     },
