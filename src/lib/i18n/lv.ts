@@ -94,7 +94,7 @@ export const lv: Dictionary = {
     buyerKinds: {
       public: 'Publiskās iestādes',
       project: 'Projektu iepirkums',
-      service: 'Sabiedrisko pakalpojumu iepirkums',
+      service: 'Sabiedriskie pakalpojumi',
     },
     sort: {
       label: 'Kārtot pēc',
@@ -131,12 +131,13 @@ export const lv: Dictionary = {
       person: 'Fiziska persona',
       foreign: 'Ārvalstu uzņēmums',
       framework: 'ietvarlīgums',
-      registeredAfter: 'reģistrēts pēc lēmuma',
+      registeredAfter: 'pēc lēmuma',
       ageUnderMonth: 'mazāk nekā mēnesi vecs',
       ageMonths: '{months} mēn. vecs',
       ageYears: '{years} g. vecs',
       ageYearsMonths: '{years} g. {months} mēn. vecs',
-      turnover: 'Uzvarētāja apgrozījums',
+      turnover: 'Apgrozījums',
+      turnoverLabel: 'Uzvarētāja apgrozījums',
       reportMonths: '{months} mēn.',
       employees: {
         zero: '{count} darbinieku',
@@ -151,6 +152,41 @@ export const lv: Dictionary = {
     empty: {
       title: 'Nekas netika atrasts',
       description: 'Mēģiniet ar mazāk filtriem vai citu nosaukumu.',
+    },
+    panel: {
+      winner: {
+        number: 'Reģistrācijas numurs',
+        registered: 'Reģistrēts',
+        removed: 'Izslēgts no reģistra',
+        contracts: 'Līgumi sarakstā',
+        buyers: 'Pasūtītāji',
+        reportsTitle: 'Gada pārskati',
+        reportsCaption: 'Gada pārskati, jaunākie vispirms',
+        noReports: 'Uzņēmumu reģistra atvērtajos datos šim uzņēmumam nav neviena gada pārskata.',
+        period: 'Gads',
+        turnover: 'Apgrozījums',
+        profit: 'Peļņa vai zaudējumi',
+        equity: 'Pašu kapitāls',
+        employees: 'Darbinieki',
+        empty: 'Sarakstā nav līgumu ar numuru {id}.',
+        metaTitle: 'Līgumi, ko ieguvis {name}',
+        metaDescription:
+          'Publiskie iepirkumi, kuros uzvarējis {name} (numurs {id}), ar gada pārskatiem no Uzņēmumu reģistra atvērtajiem datiem.',
+      },
+      buyer: {
+        number: 'Reģistrācijas numurs',
+        contracts: 'Līgumi sarakstā',
+        winners: 'Dažādi uzvarētāji',
+        oneTender: 'Līgumi ar vienu pretendentu',
+        oneTenderValue: '{share}, {single} no {stated}',
+        oneTenderNone: 'Nevienā līgumā nav norādīts pretendentu skaits.',
+        oneTenderNote:
+          'Šī daļa ietver visu veidu procedūras, kas ir sarakstā. Iepirkumu uzraudzības biroja paša rādītājs neiekļauj, cita starpā, tiešās piešķiršanas un ietvarlīgumus, tāpēc tā skaitlis par to pašu pasūtītāju ir zemāks.',
+        empty: 'Sarakstā nav līgumu ar numuru {id}.',
+        metaTitle: 'Līgumi, ko piešķīris {name}',
+        metaDescription:
+          'Publiskie iepirkumi, ko piešķīris {name} (numurs {id}): kas uzvarēja, par cik un cik pretendentu pieteicās.',
+      },
     },
     pagination: {
       label: 'Līgumu lapas',

@@ -59,7 +59,7 @@ export const AwardsTable = ({
         header: text.winner,
         sortable: true,
         rowHeader: true,
-        render: (row) => <WinnerCell row={row} text={text} />,
+        render: (row) => <WinnerCell row={row} locale={locale} text={text} />,
       },
       {
         key: 'registered',
@@ -73,7 +73,9 @@ export const AwardsTable = ({
         key: 'authority',
         header: text.authority,
         sortable: true,
-        render: (row) => <BuyerCell row={row} kinds={buyerKinds} person={text.person} />,
+        render: (row) => (
+          <BuyerCell row={row} locale={locale} kinds={buyerKinds} person={text.person} />
+        ),
       },
       {
         key: 'price',
@@ -86,6 +88,7 @@ export const AwardsTable = ({
       {
         key: 'turnover',
         header: text.turnover,
+        label: text.turnoverLabel,
         sortable: true,
         defaultDirection: 'descending',
         render: (row) => <FigureCell kind="turnover" row={row} locale={locale} text={text} />,

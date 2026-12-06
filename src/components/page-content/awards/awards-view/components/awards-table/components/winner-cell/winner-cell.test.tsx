@@ -8,7 +8,7 @@ const text = en.awards.table;
 
 describe('WinnerCell', () => {
   it('shortens the legal form and shows the company number below the name', () => {
-    const { container } = render(<WinnerCell row={makeAwardRow()} text={text} />);
+    const { container } = render(<WinnerCell row={makeAwardRow()} locale="lv" text={text} />);
     expect(container.textContent).toBe('SIA "Paraugs"40003000001');
   });
 
@@ -20,6 +20,7 @@ describe('WinnerCell', () => {
           winnerName: 'Testa Persona',
           winnerCompanyId: '123',
         })}
+        locale="lv"
         text={text}
       />
     );
@@ -34,6 +35,7 @@ describe('WinnerCell', () => {
           winnerName: 'Parauga GmbH',
           winnerCompanyId: null,
         })}
+        locale="lv"
         text={text}
       />
     );
@@ -42,8 +44,33 @@ describe('WinnerCell', () => {
 
   it('shows a dash for a company with no name', () => {
     const { container } = render(
-      <WinnerCell row={makeAwardRow({ winnerName: null, winnerCompanyId: null })} text={text} />
+      <WinnerCell
+        row={makeAwardRow({ winnerName: null, winnerCompanyId: null })}
+        locale="lv"
+        text={text}
+      />
     );
     expect(container.textContent).toBe('—');
+  });
+
+  it('links the name of a Latvian company to the list of its contracts, in the language of the page', () => {
+    const { container } = render(<WinnerCell row={makeAwardRow()} locale="lv" text={text} />);
+    const link = container.querySelector('a');
+    expect(link?.getAttribute('href')).toBe('/lv?winnerId=40003000001');
+    expect(link?.textContent).toBe('SIA "Paraugs"');
+  });
+
+  it('gives a foreign company, a person and a company with no number no link', () => {
+    for (const changes of [
+      { winnerKind: 'foreign', winnerName: 'Parauga GmbH', winnerCompanyId: null },
+      { winnerKind: 'person', winnerName: null, winnerCompanyId: null },
+      { winnerCompanyId: null },
+      { winnerCompanyId: 'EE1234' },
+    ] as const) {
+      const { container } = render(
+        <WinnerCell row={makeAwardRow(changes)} locale="lv" text={text} />
+      );
+      expect(container.querySelector('a')).toBeNull();
+    }
   });
 });

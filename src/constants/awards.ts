@@ -60,3 +60,6 @@ export const AWARDS_YEAR_MAX = 2100;
 
 /** The cache tag of everything a page reads from the awards tables; the daily import expires it. */
 export const AWARDS_CACHE_TAG = 'awards';
+
+/** The panel of a company lists this many of its newest annual reports. */
+export const PANEL_REPORTS_SHOWN = 5;

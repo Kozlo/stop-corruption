@@ -13,6 +13,7 @@ import {
   SORT_DIRECTIONS,
 } from '@/constants/awards';
 import type { AwardsQuery } from '@/types/award';
+import { isAuthorityId, isWinnerId } from '@/utils/exact-ids';
 import { splitOrder } from '@/utils/split-order';
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -65,6 +66,10 @@ const day = z
   .optional()
   .catch(undefined);
 
+/** An exact id: anything that is not one is ignored, as an unset filter. */
+const exactId = ({ valid }: { valid: (id: string) => boolean }) =>
+  z.string().refine(valid).optional().catch(undefined);
+
 const schema = z.object({
   authority: name,
   winner: name,
@@ -78,6 +83,8 @@ const schema = z.object({
   buyerKind: z.enum(BUYER_KINDS).optional().catch(undefined),
   age: z.enum(AGE_LIMITS).optional().catch(undefined),
   share: z.enum(SHARE_LIMITS).optional().catch(undefined),
+  winnerId: exactId({ valid: (id) => isWinnerId({ id }) }),
+  authorityId: exactId({ valid: (id) => isAuthorityId({ id }) }),
   sort: z.enum(AWARD_SORTS).catch(DEFAULT_AWARD_SORT),
   direction: z.enum(SORT_DIRECTIONS).catch(DEFAULT_SORT_DIRECTION),
   // Capped, so an address cannot ask for an offset of millions.
@@ -139,6 +146,8 @@ export const awardsQueryToParams = (query: AwardsQuery): Record<string, string |
   buyerKind: written(query.buyerKind),
   age: written(query.age),
   share: written(query.share),
+  winnerId: written(query.winnerId),
+  authorityId: written(query.authorityId),
   sort: query.sort === DEFAULT_AWARD_SORT ? undefined : query.sort,
   direction: query.direction === DEFAULT_SORT_DIRECTION ? undefined : query.direction,
 });

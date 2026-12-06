@@ -33,3 +33,10 @@ export const formatTimes = ({ times, locale }: { times: number; locale: string }
     maximumFractionDigits: digits,
   }).format(times);
 };
+
+/** A share between 0 and 1 as a whole percent in the language's own way: `38 %`, `38%`. */
+export const formatPercent = ({ share, locale }: { share: number; locale: string }): string =>
+  new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  }).format(share);

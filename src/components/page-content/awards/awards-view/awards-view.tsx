@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Alert, Button, EmptyState, ListPage, ListToolbar, Stack } from '@nativefirst/ui';
 import { AwardsFilters, AwardsForm, AwardsSort } from './components/awards-form';
 import { AwardsPagination } from './components/awards-pagination';
@@ -25,6 +26,7 @@ export const AwardsView = ({
   result,
   importedDay,
   today,
+  panel,
 }: {
   locale: Locale;
   text: Dictionary['awards'];
@@ -33,6 +35,8 @@ export const AwardsView = ({
   result: AwardsPage;
   importedDay: string | null;
   today: string;
+  /** What the page says about the one winner or buyer the address asks for, shown above the list. */
+  panel: ReactNode;
 }) => {
   const basePath = `/${locale}`;
   const params = awardsQueryToParams(query);
@@ -67,16 +71,20 @@ export const AwardsView = ({
             <AwardsSort key={formKey} text={text.sort} query={query} />
           </ListToolbar>
         }
+        // The panel is in both: a number that never won has a panel and no rows.
         empty={
-          <EmptyState
-            title={text.empty.title}
-            description={text.empty.description}
-            action={
-              <Button variant="secondary" href={basePath}>
-                {text.filters.clear}
-              </Button>
-            }
-          />
+          <Stack gap="md">
+            {panel}
+            <EmptyState
+              title={text.empty.title}
+              description={text.empty.description}
+              action={
+                <Button variant="secondary" href={basePath}>
+                  {text.filters.clear}
+                </Button>
+              }
+            />
+          </Stack>
         }
         pagination={
           result.pageCount > 1 && (
@@ -91,6 +99,7 @@ export const AwardsView = ({
         }
       >
         <Stack gap="md">
+          {panel}
           <FreshnessNote day={importedDay} today={today} locale={locale} text={text.freshness} />
           <Alert tone="info" role="note">
             {text.note}
