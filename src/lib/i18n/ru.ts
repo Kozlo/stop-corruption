@@ -78,6 +78,13 @@ export const ru: Dictionary = {
         '1y': 'Моложе 1 года',
         '2y': 'Моложе 2 лет',
       },
+      share: 'Договор относительно оборота победителя',
+      anyShare: 'Любой',
+      shares: {
+        half: 'Не меньше половины оборота',
+        whole: 'Не меньше оборота',
+        double: 'Не меньше двух оборотов',
+      },
       more: 'Другие фильтры',
       offersMin: 'Участников от',
       offersMax: 'до',
@@ -109,6 +116,9 @@ export const ru: Dictionary = {
         'winner-desc': 'Победитель: Я–А',
         'authority-asc': 'Заказчик: А–Я',
         'authority-desc': 'Заказчик: Я–А',
+        'turnover-desc': 'Оборот победителя: сначала больше',
+        'turnover-asc': 'Оборот победителя: сначала меньше',
+        'share-desc': 'Договор к обороту: сначала большая доля',
       },
     },
     table: {
@@ -130,6 +140,16 @@ export const ru: Dictionary = {
       ageMonths: 'возраст {months} мес.',
       ageYears: 'возраст {years} г.',
       ageYearsMonths: 'возраст {years} г. {months} мес.',
+      turnover: 'Оборот победителя',
+      reportMonths: '{months} мес.',
+      employees: {
+        one: '{count} сотрудник',
+        other: '{count} сотрудников',
+      },
+      // The words after the times are read aloud only: the badge is short so that the table fits.
+      turnoverTimes: 'договор {times}×',
+      turnoverTimesRest: ' к обороту',
+      noTurnover: 'без оборота',
     },
     empty: {
       title: 'Ничего не найдено',

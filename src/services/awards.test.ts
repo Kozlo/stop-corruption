@@ -19,15 +19,20 @@ const pageSql = (changes: Partial<AwardsQuery>) => {
   return selectAwardsPage({ db, query, page: query.page }).toSQL();
 };
 
-/** The text between `where` and `order by`, and the parameters that belong to it. */
+/**
+ * The text between `where` and `order by`, and the parameters that belong to
+ * it, numbered from $1 (the select list has parameters of its own before it).
+ */
 const filterOf = (changes: Partial<AwardsQuery>) => {
   const { sql, params } = pageSql(changes);
-  const where = /where (.*) order by/.exec(sql)?.[1] ?? '';
-  return { where, params: params.slice(0, where.match(/\$\d+/g)?.length ?? 0) };
+  const found = /"report" on true where (.*) order by/.exec(sql)?.[1] ?? '';
+  const used = (found.match(/\$(\d+)/g) ?? []).map((mark) => params[Number(mark.slice(1)) - 1]);
+  let next = 0;
+  return { where: found.replace(/\$\d+/g, () => `$${(next += 1)}`), params: used };
 };
 
 const orderOf = (changes: Partial<AwardsQuery>) =>
-  /order by (.*) limit/.exec(pageSql(changes).sql)?.[1];
+  /"report" on true .* order by (.*) limit/.exec(pageSql(changes).sql)?.[1];
 
 describe('the filter', () => {
   it('lists only current, not cancelled awards when nothing is set', () => {
@@ -157,33 +162,60 @@ describe('the order', () => {
     winner: '"awards"."winner_name"',
     authority: '"awards"."authority_name"',
     registered: '"companies"."registered"',
+    turnover: '"report"."turnover"',
   };
 
   it('is newest decision first by default', () => {
     expect(orderOf({})).toBe('"awards"."decided" desc nulls last, "awards"."id" desc nulls last');
   });
 
-  it.each(AWARD_SORTS.flatMap((sort) => [[sort, 'asc'] as const, [sort, 'desc'] as const]))(
-    'sorts by %s %s, ties by id, a missing value last',
-    (sort, direction) => {
-      expect(orderOf({ sort, direction })).toBe(
-        `${COLUMNS[sort]} ${direction} nulls last, "awards"."id" ${direction} nulls last`
-      );
+  it.each(
+    AWARD_SORTS.filter((sort) => sort !== 'share').flatMap((sort) => [
+      [sort, 'asc'] as const,
+      [sort, 'desc'] as const,
+    ])
+  )('sorts by %s %s, ties by id, a missing value last', (sort, direction) => {
+    expect(orderOf({ sort, direction })).toBe(
+      `${COLUMNS[sort]} ${direction} nulls last, "awards"."id" ${direction} nulls last`
+    );
+  });
+});
+
+describe("the winner's turnover", () => {
+  it('orders by the share with a missing value last, in either direction', () => {
+    for (const direction of ['asc', 'desc'] as const) {
+      const order = orderOf({ sort: 'share', direction }) ?? '';
+      expect(order).toMatch(new RegExp(`^case when .* end ${direction} nulls last, `));
     }
-  );
+  });
+
+  it('looks reports up for the page always and for the count only when the share filter is set', () => {
+    expect(pageSql({}).sql).toContain('left join lateral');
+    expect(countAwards({ db, query: ALL }).toSQL().sql).not.toContain('company_reports');
+    expect(countAwards({ db, query: { ...ALL, share: 'half' } }).toSQL().sql).toContain(
+      'left join lateral'
+    );
+  });
+
+  it('puts the multiplied comparison in the filter, never a division, and keeps the factors as parameters', () => {
+    const { where, params } = filterOf({ share: 'double' });
+    expect(where).toContain('"awards"."price" * $');
+    expect(where).not.toContain('/');
+    expect(params).toEqual([24, 1, 2]);
+  });
 });
 
 describe('the page', () => {
   it('takes 25 rows from the start for page 1', () => {
     const { sql, params } = pageSql({});
-    expect(sql).toMatch(/ limit \$1$/);
-    expect(params).toEqual([AWARDS_PAGE_SIZE]);
+    expect(sql).toMatch(/ limit \$\d+$/);
+    expect(params.at(-1)).toEqual(AWARDS_PAGE_SIZE);
   });
 
   it('skips the pages before the one asked for', () => {
     const { sql, params } = pageSql({ page: 3 });
-    expect(sql).toMatch(/ limit \$1 offset \$2$/);
-    expect(params).toEqual([AWARDS_PAGE_SIZE, 50]);
+    expect(sql).toMatch(/ limit \$\d+ offset \$\d+$/);
+    expect(params.slice(-2)).toEqual([AWARDS_PAGE_SIZE, 50]);
   });
 
   it('reads the row with the registration date and the age, through a left join', () => {
@@ -211,6 +243,12 @@ describe('listAwards', () => {
     offers: 1,
     decided: '2024-04-10',
     eisUrl: null,
+    parties: 1,
+    reportPeriodStart: null,
+    reportPeriodEnd: null,
+    turnover: null,
+    employees: null,
+    comparable: false,
   };
 
   type Statement = { toSQL: () => { sql: string; params: unknown[] } };

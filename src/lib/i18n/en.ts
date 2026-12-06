@@ -79,6 +79,13 @@ export const en = {
         '1y': 'Under 1 year',
         '2y': 'Under 2 years',
       },
+      share: 'Contract against the winner’s turnover',
+      anyShare: 'Any',
+      shares: {
+        half: 'At least half the turnover',
+        whole: 'At least the turnover',
+        double: 'At least twice the turnover',
+      },
       more: 'More filters',
       offersMin: 'Bidders from',
       offersMax: 'to',
@@ -110,6 +117,9 @@ export const en = {
         'winner-desc': 'Winner: Z to A',
         'authority-asc': 'Buyer: A to Z',
         'authority-desc': 'Buyer: Z to A',
+        'turnover-desc': 'Winner’s turnover: highest first',
+        'turnover-asc': 'Winner’s turnover: lowest first',
+        'share-desc': 'Contract against turnover: largest first',
       },
     },
     table: {
@@ -131,6 +141,16 @@ export const en = {
       ageMonths: '{months} mo. old',
       ageYears: '{years} y old',
       ageYearsMonths: '{years} y {months} mo. old',
+      turnover: 'Winner’s turnover',
+      reportMonths: '{months} mo.',
+      employees: {
+        one: '{count} employee',
+        other: '{count} employees',
+      } as PluralForms,
+      // The words after the times are read aloud only: the badge is short so that the table fits.
+      turnoverTimes: 'contract {times}×',
+      turnoverTimesRest: ' the turnover',
+      noTurnover: 'no turnover',
     },
     empty: {
       title: 'No contracts match',

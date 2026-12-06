@@ -2,7 +2,7 @@ import NextLink from 'next/link';
 import { Table, type TableSortDirection } from '@nativefirst/ui';
 import { BuyerCell } from './components/buyer-cell';
 import { EisCell } from './components/eis-cell';
-import { PriceCell } from './components/price-cell';
+import { FigureCell } from './components/figure-cell';
 import { RegisteredCell } from './components/registered-cell';
 import { WinnerCell } from './components/winner-cell';
 import type { Dictionary } from '@/lib/i18n/dictionary';
@@ -81,8 +81,14 @@ export const AwardsTable = ({
         sortable: true,
         defaultDirection: 'descending',
         align: 'end',
-        nowrap: true,
-        render: (row) => <PriceCell row={row} locale={locale} text={text} />,
+        render: (row) => <FigureCell kind="price" row={row} locale={locale} text={text} />,
+      },
+      {
+        key: 'turnover',
+        header: text.turnover,
+        sortable: true,
+        defaultDirection: 'descending',
+        render: (row) => <FigureCell kind="turnover" row={row} locale={locale} text={text} />,
       },
       {
         key: 'offers',

@@ -191,6 +191,16 @@ together.
   import does up to 1,000 companies at the end of a run while 30 seconds of its
   five minutes are left; a lookup that fails is logged and never fails the
   import.
+- **The winner's turnover beside the price** (the list's column, filter and
+  sort). A row's report is the winner's last report that ended before the
+  decision day. A row is "comparable" when it has a price, one party (a group's
+  price is the whole group's), is not a framework agreement, and has a report
+  with a turnover of 0 or more that ended at most 24 months before the
+  decision. Only a comparable row gets the badge ("contract 2.0×", or "no
+  turnover"), matches the filter `share` (at least half, the whole or twice the
+  turnover, a multiplication, never a division) or is ordered by the sort
+  `share`. A badge is a lead, not a finding: it sets two numbers side by side.
+  The definition is written once, in `src/services/awards.ts`.
 - **Search** ignores case and Latvian diacritics: the import stores each name a
   second time normalized (`src/utils/search-text.ts`), and the typed text is
   normalized the same way.
@@ -281,6 +291,10 @@ No agent writes to the database. The order:
 - Before the page has loaded its scripts, the filter form is a plain `GET` and
   sends its empty fields (`?authority=&winner=...`) and the sort as `order`,
   which the server reads too.
+- The list's table is as wide as its longest badges: with the winner's turnover
+  column, a page that holds both a buyer of the kind "Sabiedrisko pakalpojumu
+  iepirkums" and a winner registered after the decision is wider than 1280
+  pixels in Latvian, and the table scrolls inside its frame.
 - Prices of a consortium's contract are shown once per party, and a contract
   over several lots once per lot: the list never adds prices up.
 - After choosing a language from the menu with the keyboard, focus is on the

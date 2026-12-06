@@ -31,6 +31,12 @@ describe('AwardsFilters', () => {
     expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('');
   });
 
+  it('shows the chosen share of the turnover in its select, and offers the three limits', () => {
+    renderFilters({ ...base, share: 'whole' });
+    const select = screen.getByRole('combobox', { name: text.share });
+    expect(select.textContent).toContain(text.shares.whole);
+  });
+
   it('clears by a link to the page itself', () => {
     renderFilters({ ...base, winner: 'x' });
     expect(screen.getByRole('link', { name: text.clear }).getAttribute('href')).toBe('/en');

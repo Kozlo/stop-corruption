@@ -74,6 +74,13 @@ export const lv: Dictionary = {
         '1y': 'Jaunāks par 1 gadu',
         '2y': 'Jaunāks par 2 gadiem',
       },
+      share: 'Līgums pret uzvarētāja apgrozījumu',
+      anyShare: 'Jebkurš',
+      shares: {
+        half: 'Vismaz puse no apgrozījuma',
+        whole: 'Vismaz viss apgrozījums',
+        double: 'Vismaz divreiz apgrozījums',
+      },
       more: 'Vairāk filtru',
       offersMin: 'Pretendenti no',
       offersMax: 'līdz',
@@ -105,6 +112,9 @@ export const lv: Dictionary = {
         'winner-desc': 'Uzvarētājs: Z–A',
         'authority-asc': 'Pasūtītājs: A–Z',
         'authority-desc': 'Pasūtītājs: Z–A',
+        'turnover-desc': 'Uzvarētāja apgrozījums: lielākais vispirms',
+        'turnover-asc': 'Uzvarētāja apgrozījums: mazākais vispirms',
+        'share-desc': 'Līgums pret apgrozījumu: lielākā daļa vispirms',
       },
     },
     table: {
@@ -126,6 +136,17 @@ export const lv: Dictionary = {
       ageMonths: '{months} mēn. vecs',
       ageYears: '{years} g. vecs',
       ageYearsMonths: '{years} g. {months} mēn. vecs',
+      turnover: 'Uzvarētāja apgrozījums',
+      reportMonths: '{months} mēn.',
+      employees: {
+        zero: '{count} darbinieku',
+        one: '{count} darbinieks',
+        other: '{count} darbinieki',
+      },
+      // The words after the times are read aloud only: the badge is short so that the table fits.
+      turnoverTimes: 'līgums {times}×',
+      turnoverTimesRest: ' pret apgrozījumu',
+      noTurnover: 'bez apgrozījuma',
     },
     empty: {
       title: 'Nekas netika atrasts',

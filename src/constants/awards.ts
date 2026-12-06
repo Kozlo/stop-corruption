@@ -5,6 +5,8 @@ export const AWARD_SORTS = [
   'winner',
   'authority',
   'registered',
+  'turnover',
+  'share',
 ] as const;
 
 export const DEFAULT_AWARD_SORT = 'decided';
@@ -18,6 +20,28 @@ export const BUYER_KINDS = ['public', 'project', 'service'] as const;
 
 /** How young the winner was on the decision day: under six months, a year, two years. */
 export const AGE_LIMITS = ['6m', '1y', '2y'] as const;
+
+/**
+ * The contract's price against the winner's turnover: at least half, at least
+ * the whole, at least twice.
+ */
+export const SHARE_LIMITS = ['half', 'whole', 'double'] as const;
+
+/**
+ * The test is `price * price-factor >= turnover * turnover-factor`: a
+ * multiplication on each side, never a division, so nothing is rounded.
+ */
+export const SHARE_FACTORS: Record<
+  (typeof SHARE_LIMITS)[number],
+  { price: number; turnover: number }
+> = {
+  half: { price: 2, turnover: 1 },
+  whole: { price: 1, turnover: 1 },
+  double: { price: 1, turnover: 2 },
+};
+
+/** A price is set against a turnover only if the report ended no more than this many months before the decision. */
+export const REPORT_MAX_AGE_MONTHS = 24;
 
 export const WINNER_KINDS = ['company', 'foreign', 'person'] as const;
 

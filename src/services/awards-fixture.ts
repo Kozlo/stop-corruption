@@ -1,5 +1,5 @@
 import 'server-only';
-import { AWARDS_PAGE_SIZE } from '@/constants/awards';
+import { AWARDS_PAGE_SIZE, SHARE_FACTORS } from '@/constants/awards';
 import { FIXTURE_ROWS } from '@/services/awards-fixture-rows';
 import type { AgeLimit, AwardRow, AwardsPage, AwardsQuery } from '@/types/award';
 import { toSearchText } from '@/utils/search-text';
@@ -23,6 +23,22 @@ const within = ({
   return (min === undefined || value >= min) && (max === undefined || value <= max);
 };
 
+/** The share filter, as `atLeastShare` in `awards.ts` has it: comparable, a price above 0, and the multiplied comparison. */
+const matchesShare = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean => {
+  if (query.share === undefined) return true;
+  const factors = SHARE_FACTORS[query.share];
+  return (
+    row.comparable &&
+    row.price !== null &&
+    row.turnover !== null &&
+    row.price > 0 &&
+    row.price * factors.price >= row.turnover * factors.turnover
+  );
+};
+
+const youngEnough = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  query.age === undefined || (row.ageDays !== null && row.ageDays < AGE_DAYS[query.age]);
+
 const matches = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
   includes({ value: row.authorityName, text: query.authority }) &&
   includes({ value: row.winnerName, text: query.winner }) &&
@@ -30,7 +46,8 @@ const matches = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean
   within({ value: row.offers, min: query.offersMin, max: query.offersMax }) &&
   within({ value: row.decided, min: query.from, max: query.to }) &&
   (query.buyerKind === undefined || row.buyerKind === query.buyerKind) &&
-  (query.age === undefined || (row.ageDays !== null && row.ageDays < AGE_DAYS[query.age]));
+  matchesShare({ row, query }) &&
+  youngEnough({ row, query });
 
 const SORT_VALUES: Record<AwardsQuery['sort'], (row: AwardRow) => number | string | null> = {
   decided: (row) => row.decided,
@@ -39,6 +56,12 @@ const SORT_VALUES: Record<AwardsQuery['sort'], (row: AwardRow) => number | strin
   winner: (row) => row.winnerName,
   authority: (row) => row.authorityName,
   registered: (row) => row.registered,
+  turnover: (row) => row.turnover,
+  // The same as `SHARE` in `awards.ts`: a turnover of 0 is the largest share.
+  share: (row) => {
+    if (!row.comparable || row.price === null || row.turnover === null) return null;
+    return row.turnover === 0 ? 1e30 : row.price / row.turnover;
+  },
 };
 
 const compare = ({ first, second }: { first: number | string; second: number | string }): number =>
