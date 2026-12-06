@@ -24,3 +24,12 @@ const EURO_OPTIONS = {
 /** A whole number of euros as the language writes it, grouped from four digits: `8 200 €`. */
 export const formatEuros = ({ amount, locale }: { amount: number; locale: string }): string =>
   new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, EURO_OPTIONS).format(amount);
+
+/** How many times as large, with one decimal below 10 and none from 10 up: `2.5`, `12`. */
+export const formatTimes = ({ times, locale }: { times: number; locale: string }): string => {
+  const digits = times < 10 ? 1 : 0;
+  return new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(times);
+};

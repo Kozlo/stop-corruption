@@ -16,5 +16,11 @@ export const makeAwardRow = (overrides: Partial<AwardRow> = {}): AwardRow => ({
   offers: 3,
   decided: '2026-01-20',
   eisUrl: 'https://eis.example/tender/1',
+  parties: 1,
+  reportPeriodStart: null,
+  reportPeriodEnd: null,
+  turnover: null,
+  employees: null,
+  comparable: false,
   ...overrides,
 });

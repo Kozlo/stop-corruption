@@ -9,6 +9,7 @@ import {
   BUYER_KINDS,
   DEFAULT_AWARD_SORT,
   DEFAULT_SORT_DIRECTION,
+  SHARE_LIMITS,
   SORT_DIRECTIONS,
 } from '@/constants/awards';
 import type { AwardsQuery } from '@/types/award';
@@ -76,6 +77,7 @@ const schema = z.object({
   to: day,
   buyerKind: z.enum(BUYER_KINDS).optional().catch(undefined),
   age: z.enum(AGE_LIMITS).optional().catch(undefined),
+  share: z.enum(SHARE_LIMITS).optional().catch(undefined),
   sort: z.enum(AWARD_SORTS).catch(DEFAULT_AWARD_SORT),
   direction: z.enum(SORT_DIRECTIONS).catch(DEFAULT_SORT_DIRECTION),
   // Capped, so an address cannot ask for an offset of millions.
@@ -136,6 +138,7 @@ export const awardsQueryToParams = (query: AwardsQuery): Record<string, string |
   to: written(query.to),
   buyerKind: written(query.buyerKind),
   age: written(query.age),
+  share: written(query.share),
   sort: query.sort === DEFAULT_AWARD_SORT ? undefined : query.sort,
   direction: query.direction === DEFAULT_SORT_DIRECTION ? undefined : query.direction,
 });

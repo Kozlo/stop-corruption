@@ -210,6 +210,13 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   `src/services/awards-fixture.ts` that the browser checks use), to the form
   (`page-content/awards/awards-view/components/awards-form/components/awards-filters/`) and to the dictionary. Add the
   parse and the filter to their unit tests.
+- **The winner's turnover next to the price** is read in one place, the
+  `report` join and `COMPARABLE` in `src/services/awards.ts`; the row, the
+  `share` filter and the `share` sort all use it, and `awards-fixture*.ts`
+  repeats the rule for the browser checks. `awards-database.test.ts` runs the
+  list's SQL on the test database (`src/test-support/test-database.ts`). The
+  price and the turnover cells are one component (`figure-cell`, with `kind`): the table's
+  `components/` folder was full at five entries.
 - **An environment variable.** Add it to the zod schema in `src/lib/env.ts` and
   to `.env.example`, and read it through `env`, never `process.env` elsewhere.
   `src/instrumentation.ts` loads the schema at start, so a wrong value stops the

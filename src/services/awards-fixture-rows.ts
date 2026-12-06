@@ -1,4 +1,5 @@
 import 'server-only';
+import { REPORT_MAX_AGE_MONTHS } from '@/constants/awards';
 import type { AwardRow, BuyerKind } from '@/types/award';
 
 /**
@@ -13,6 +14,34 @@ const DAY = 86_400_000;
 const daysBetween = ({ from, to }: { from: string; to: string }): number =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 
+interface Report {
+  start: string;
+  end: string;
+  turnover: number;
+  employees: number | null;
+}
+
+/** The same rule as `COMPARABLE` in `awards.ts`, written for one row. */
+const isComparable = ({
+  price,
+  parties,
+  framework,
+  report,
+  decided,
+}: {
+  price: number | null;
+  parties: number;
+  framework: boolean;
+  report: Report | undefined;
+  decided: string;
+}): boolean => {
+  if (price === null || parties !== 1 || framework || report === undefined) return false;
+  if (report.turnover < 0) return false;
+  const limit = new Date(`${decided}T00:00:00Z`);
+  limit.setUTCMonth(limit.getUTCMonth() - REPORT_MAX_AGE_MONTHS);
+  return report.end >= limit.toISOString().slice(0, 10);
+};
+
 interface Fields {
   n: number;
   winnerName: string | null;
@@ -26,7 +55,43 @@ interface Fields {
   offers: number | null;
   decided: string;
   eis?: boolean;
+  parties?: number;
+  report?: Report;
 }
+
+const NO_REPORT = {
+  reportPeriodStart: null,
+  reportPeriodEnd: null,
+  turnover: null,
+  employees: null,
+};
+
+/** The part of a row that comes from the winner's report, and the rule that says whether it can be compared. */
+const reportFields = (
+  fields: Fields
+): Pick<
+  AwardRow,
+  'parties' | 'reportPeriodStart' | 'reportPeriodEnd' | 'turnover' | 'employees' | 'comparable'
+> => {
+  const { report } = fields;
+  const shown =
+    report === undefined
+      ? NO_REPORT
+      : {
+          reportPeriodStart: report.start,
+          reportPeriodEnd: report.end,
+          turnover: report.turnover,
+          employees: report.employees,
+        };
+  const parties = fields.parties ?? 1;
+  const { price, decided } = fields;
+  const framework = fields.framework ?? false;
+  return {
+    ...shown,
+    parties,
+    comparable: isComparable({ price, parties, framework, report, decided }),
+  };
+};
 
 const row = (fields: Fields): AwardRow => ({
   id: `fixture:${fields.n}`,
@@ -47,7 +112,10 @@ const row = (fields: Fields): AwardRow => ({
   offers: fields.offers,
   decided: fields.decided,
   eisUrl: fields.eis === false ? null : `https://example.test/eis/${fields.n}`,
+  ...reportFields(fields),
 });
+
+const YEAR_2025 = { start: '2025-01-01', end: '2025-12-31' };
 
 const SPECIAL: AwardRow[] = [
   row({
@@ -57,6 +125,7 @@ const SPECIAL: AwardRow[] = [
     registered: '2012-06-20',
     authorityName: 'Sabiedrība ar ierobežotu atbildību "SALMON A&P"',
     price: 2370052,
+    report: { ...YEAR_2025, turnover: 1185026, employees: 140 },
     offers: null,
     decided: '2026-11-30',
     eis: false,
@@ -69,6 +138,7 @@ const SPECIAL: AwardRow[] = [
     authorityName:
       'Valsts sabiedrība ar ierobežotu atbildību "Latvijas Nacionālais simfoniskais orķestris"',
     price: 41999,
+    report: { start: '2025-04-02', end: '2025-08-31', turnover: 0, employees: 0 },
     offers: 1,
     decided: '2026-11-26',
   }),
@@ -103,6 +173,7 @@ const SPECIAL: AwardRow[] = [
     authorityName: 'Veselības ministrija',
     price: null,
     framework: true,
+    report: { ...YEAR_2025, turnover: 9400000, employees: 310 },
     offers: 4,
     decided: '2026-11-23',
   }),
@@ -124,6 +195,7 @@ const SPECIAL: AwardRow[] = [
     authorityName: 'Sabiedrība ar ierobežotu atbildību "Ceļu fonds"',
     buyerKind: 'project',
     price: 640000,
+    report: { ...YEAR_2025, turnover: 5200000, employees: 48 },
     offers: 5,
     decided: '2026-11-19',
   }),
@@ -135,6 +207,8 @@ const SPECIAL: AwardRow[] = [
     authorityName: 'Akciju sabiedrība "Rīgas ūdens"',
     buyerKind: 'service',
     price: 98000,
+    parties: 2,
+    report: { ...YEAR_2025, turnover: 41000, employees: 3 },
     offers: 1,
     decided: '2026-11-18',
   }),
@@ -147,6 +221,7 @@ const PERSON_BUYER = row({
   registered: '2015-05-05',
   authorityName: null,
   price: 3100,
+  report: { start: '2022-01-01', end: '2022-12-31', turnover: 2800, employees: 1 },
   offers: 1,
   decided: '2026-11-17',
 });
@@ -160,9 +235,13 @@ const BUYERS = [
   'Daugavpils universitāte',
 ];
 
+// How large the turnover is against the price: some rows are far above it, some far below.
+const TURNOVER_PER_PRICE = [0.5, 0.8, 1, 1.5, 3];
+
 const generated = (index: number): AwardRow => {
   const n = 10 + index;
   const month = 1 + (index % 11);
+  const price = 5000 + ((index * 7919) % 90) * 4000;
   const registered = `20${10 + (index % 14)}-${String(month).padStart(2, '0')}-1${index % 9}`;
   return row({
     n,
@@ -170,7 +249,15 @@ const generated = (index: number): AwardRow => {
     winnerCompanyId: `4010${String(1000000 + n * 91).slice(-7)}`,
     registered,
     authorityName: `${BUYERS[index % 5]}`,
-    price: 5000 + ((index * 7919) % 90) * 4000,
+    price,
+    report:
+      index % 4 === 3
+        ? undefined
+        : {
+            ...YEAR_2025,
+            turnover: Math.round(price * (TURNOVER_PER_PRICE[index % 5] ?? 1)),
+            employees: index % 6 === 0 ? null : 3 + index * 2,
+          },
     offers: index % 7 === 0 ? null : 1 + (index % 6),
     decided: `2026-${String(1 + (index % 10)).padStart(2, '0')}-${String(1 + (index % 27)).padStart(2, '0')}`,
   });

@@ -15,6 +15,7 @@ const DEFAULTS: AwardsQuery = {
   to: undefined,
   buyerKind: undefined,
   age: undefined,
+  share: undefined,
   sort: 'decided',
   direction: 'desc',
   page: 1,
@@ -31,6 +32,7 @@ const FULL = {
   to: '2025-12-31',
   buyerKind: 'project',
   age: '1y',
+  share: 'whole',
   sort: 'price',
   direction: 'asc',
   page: '3',
@@ -53,6 +55,7 @@ describe('parseAwardsQuery', () => {
       to: '2025-12-31',
       buyerKind: 'project',
       age: '1y',
+      share: 'whole',
       sort: 'price',
       direction: 'asc',
       page: 3,
@@ -69,6 +72,7 @@ describe('parseAwardsQuery', () => {
       to: '31/12/2025',
       buyerKind: 'private',
       age: '3y',
+      share: 'triple',
       sort: 'random',
       direction: 'up',
       page: '0',
@@ -88,6 +92,18 @@ describe('parseAwardsQuery', () => {
     expect(parseAwardsQuery({ order: 'nonsense' })).toMatchObject({
       sort: 'decided',
       direction: 'desc',
+    });
+  });
+
+  it('reads the share filter, and reads the share sort from the sort select', () => {
+    expect(parseAwardsQuery({ share: 'double' }).share).toBe('double');
+    expect(parseAwardsQuery({ order: 'share-desc' })).toMatchObject({
+      sort: 'share',
+      direction: 'desc',
+    });
+    expect(parseAwardsQuery({ order: 'turnover-asc' })).toMatchObject({
+      sort: 'turnover',
+      direction: 'asc',
     });
   });
 

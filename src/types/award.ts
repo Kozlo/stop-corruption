@@ -2,11 +2,12 @@ import type {
   AGE_LIMITS,
   AWARD_SORTS,
   BUYER_KINDS,
+  SHARE_LIMITS,
   SORT_DIRECTIONS,
   WINNER_KINDS,
 } from '@/constants/awards';
 
-/** 'decided' | 'price' | 'offers' | 'winner' | 'authority' | 'registered' */
+/** 'decided' | 'price' | 'offers' | 'winner' | 'authority' | 'registered' | 'turnover' | 'share' */
 export type AwardSort = (typeof AWARD_SORTS)[number];
 
 /** 'asc' | 'desc' */
@@ -17,6 +18,9 @@ export type BuyerKind = (typeof BUYER_KINDS)[number];
 
 /** '6m' | '1y' | '2y' */
 export type AgeLimit = (typeof AGE_LIMITS)[number];
+
+/** 'half' | 'whole' | 'double' */
+export type ShareLimit = (typeof SHARE_LIMITS)[number];
 
 /** 'company' | 'foreign' | 'person' */
 export type WinnerKind = (typeof WINNER_KINDS)[number];
@@ -38,6 +42,8 @@ export interface AwardsQuery {
   buyerKind?: BuyerKind | undefined;
   /** The winner was registered less than this before the decision day. */
   age?: AgeLimit | undefined;
+  /** Only rows whose price can be set against the winner's turnover (see `awards.ts`) and is at least this much of it. */
+  share?: ShareLimit | undefined;
   sort: AwardSort;
   direction: SortDirection;
   /** From 1. */
@@ -64,6 +70,16 @@ export interface AwardRow {
   /** yyyy-mm-dd */
   decided: string | null;
   eisUrl: string | null;
+  /** How many parties the winner has; above 1 the price is the whole group's. */
+  parties: number;
+  /** The winner's last annual report that ended before the decision day; all null when there is none. */
+  reportPeriodStart: string | null; // yyyy-mm-dd
+  reportPeriodEnd: string | null;
+  /** Euros, in that report. */
+  turnover: number | null;
+  employees: number | null;
+  /** The price can be set against the turnover (see `awards.ts`). */
+  comparable: boolean;
 }
 
 export interface AwardsPage {
