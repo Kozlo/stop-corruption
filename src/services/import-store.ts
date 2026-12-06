@@ -4,6 +4,7 @@ import { AWARD_INSERT_CHUNK } from '@/constants/import';
 import { getDb, type Database } from '@/lib/db';
 import { awards, companies, importDays, replacements } from '@/lib/schema';
 import type { AwardRecord, DayRecord, ImportStore, Replacement } from '@/types/import';
+import { reportsStore } from '@/services/reports-store';
 
 /** The new value of a column in an `ON CONFLICT DO UPDATE`. */
 const excluded = (name: string) => sql.raw(`excluded."${name}"`);
@@ -138,10 +139,10 @@ const staleCompanyIds = async ({
 const idsOnly = <T>({ ids, read }: { ids: string[]; read: (ids: string[]) => Promise<T[]> }) =>
   ids.length === 0 ? Promise.resolve([]) : read(ids);
 
-/** The import's database, on `DATABASE_URL`. */
-export const databaseStore = (): ImportStore => {
-  const db = getDb();
+/** The import's database: `DATABASE_URL`'s unless a test gives another. */
+export const databaseStore = ({ db = getDb() }: { db?: Database } = {}): ImportStore => {
   return {
+    ...reportsStore({ db }),
     readDay: async ({ day }) => {
       const [stored] = await db
         .select({ status: importDays.status, etag: importDays.etag })

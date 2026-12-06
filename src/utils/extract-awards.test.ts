@@ -78,6 +78,16 @@ describe('a consortium and many winners (25-12-2023)', () => {
     expect(first?.price).toBe(second?.price);
   });
 
+  it('gives both rows of the two-party winner 2 parties, and every single winner 1', () => {
+    const winnerKey = (id: string) => id.replace(/:\d+$/, '');
+    const group = winnerKey(result.awards.find((row) => row.id.endsWith(':1'))?.id ?? '');
+    const grouped = result.awards.filter((row) => winnerKey(row.id) === group);
+    expect(grouped.map((row) => row.parties)).toEqual([2, 2]);
+    const single = result.awards.filter((row) => winnerKey(row.id) !== group);
+    expect(single.length).toBeGreaterThan(0);
+    expect(single.every((row) => row.parties === 1)).toBe(true);
+  });
+
   it('keeps a completed contract and marks none cancelled', () => {
     expect(result.awards.some((row) => row.price === 71950)).toBe(true);
     expect(result.awards.some((row) => row.cancelled)).toBe(false);
