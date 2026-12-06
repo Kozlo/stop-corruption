@@ -187,10 +187,18 @@ together.
   keyed by the day its financial year ended (not always 31 December). A
   company in the register is asked again 30 days after it was last asked
   (`companies.reports_checked_at`), and its rows in `company_reports` are then
-  replaced whole, so a report the register withdrew disappears. The daily
-  import does up to 1,000 companies at the end of a run while 30 seconds of its
-  five minutes are left; a lookup that fails is logged and never fails the
-  import.
+  replaced whole when the register has statements for it, so a period the
+  register withdrew disappears. A company the answer has no statement for at
+  all keeps the rows it has (and is marked as checked): a report that the
+  register withdraws stays here until the company has another. A statement
+  whose days are not real days, whose figure is 1e14 euros or more, or whose
+  head count is negative or above 2,147,483,647 is left out and counted in the
+  log; an answer the datastore says it cut is an error and saves nothing. When
+  the save of a batch fails, its companies are saved one by one, and one that
+  still fails is marked as checked with its rows as they were and its id
+  logged, so one statement cannot hold the queue. The daily import does up to
+  1,000 companies at the end of a run while 30 seconds of its five minutes are
+  left; a lookup that fails is logged and never fails the import.
 - **The winner's turnover beside the price** (the list's column, filter and
   sort). A row's report is the winner's last report that ended before the
   decision day. A row is "comparable" when it has a price, one party (a group's
@@ -215,7 +223,8 @@ day costs one request (ETag). A day that is not published yet is recorded as
 `missing`, not as empty. The answer lists each day's status (`imported`,
 `unchanged`, `missing`, `failed`, `skipped` when the run's time ran out),
 how many registration dates were filled (`healed`) and how many companies'
-annual reports were asked for (`reportsChecked`). `import_days` in the database is the
+annual reports were asked for (`reportsChecked`) and, when that pass ended
+with an error, a short text (`reportsError`, otherwise `null`). `import_days` in the database is the
 record of what was imported.
 
 When it stops, two things say so. The page shows "data up to" and a warning
@@ -252,14 +261,11 @@ No agent writes to the database. The order:
    A `skipped` or `failed` day: repeat the same range (imported days answer
    `unchanged` at once).
 
-5. Apply `0002` (the annual reports; it also fills `awards.parties` for the
-   rows already there) **before** the code that needs it is deployed: from
-   then on the import writes `parties` and reads `reports_checked_at`, and
-   fails on a database without them. Then fill the reports once, against
-   production, repeating the call until `left` is 0 (each call asks in batches
-   of 200 companies for up to 200 seconds, and answers
-   `{ "checked": …, "reports": …, "left": … }`; a status 500 with an `error`
-   means a lookup or a save failed: what was saved before it stays, call
+5. Then fill the reports once, against production, repeating the call until
+   `left` is 0 (each call asks in batches of 200 companies for up to 200
+   seconds, and answers `{ "checked": …, "reports": …, "left": … }`; a status
+   500 with an `error` means a lookup failed or its answer was cut, or the last
+   count failed (`left` is then `null`): what was saved before it stays, call
    again):
 
    ```bash
@@ -268,6 +274,25 @@ No agent writes to the database. The order:
 
    It is not in `vercel.json`: the daily import keeps the reports current after
    the first fill.
+
+6. If the nightly import (03:00 UTC) ran between step 1 and the deployment of
+   the code of step 3, it wrote `parties` as 1 for the groups of that day, and
+   the day is not read again while unchanged. Run the migration's `UPDATE`
+   once more, through the direct address (it can be run any number of times):
+
+   ```sql
+   UPDATE "awards" SET "parties" = "counted"."n"
+   FROM (
+     SELECT regexp_replace("id", ':[0-9]+$', '') AS "winner_key", count(*)::int AS "n"
+     FROM "awards" GROUP BY 1 HAVING count(*) > 1
+   ) AS "counted"
+   WHERE regexp_replace("awards"."id", ':[0-9]+$', '') = "counted"."winner_key";
+   ```
+
+The code needs `0002`, so apply it before the merge (step 1). On a database
+without it every day of the import fails (it writes `awards.parties`) and the
+cron answers 500, with nothing lost; the reports pass would fail on
+`reports_checked_at`, but it is caught and logged.
 
 ## What it leaves out, and why
 

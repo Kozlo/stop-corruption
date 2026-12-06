@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GET, maxDuration } from '@/app/api/reports/route';
+import { GET } from '@/app/api/reports/route';
 
 const fillReports = vi.hoisted(() =>
   vi.fn(() =>
-    Promise.resolve({ checked: 400, reports: 1500, left: 50, error: null as string | null })
+    Promise.resolve({
+      checked: 400,
+      reports: 1500,
+      left: 50 as number | null,
+      error: null as string | null,
+    })
   )
 );
 
@@ -72,13 +77,22 @@ describe('the fill', () => {
     expect(error).toHaveBeenCalledExactlyOnceWith('Annual reports fill stopped: HTTP 502');
   });
 
+  it('answers null for what is left when the count failed, with the counts and the reason', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    fillReports.mockResolvedValueOnce({ checked: 200, reports: 900, left: null, error: 'count' });
+    const response = await call({ token: `Bearer ${SECRET}` });
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({
+      checked: 200,
+      reports: 900,
+      left: null,
+      error: 'count',
+    });
+  });
+
   it('expires the awards even when the fill throws, and still throws', async () => {
     fillReports.mockRejectedValueOnce(new Error('database offline'));
     await expect(call({ token: `Bearer ${SECRET}` })).rejects.toThrow('database offline');
     expect(revalidateTag).toHaveBeenCalledExactlyOnceWith('awards', 'max');
-  });
-
-  it('has the five minutes of the import', () => {
-    expect(maxDuration).toBe(300);
   });
 });

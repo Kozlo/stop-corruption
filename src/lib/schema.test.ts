@@ -59,15 +59,37 @@ describe('the migrations', () => {
                 ($3, $4, 'pil-award', '2025-01-01', 'public', 'company', false, false, true)`,
         ['n:1:2:3:0', 'n:1:2:3:1', 'n:1:2:4:0', NOTICE]
       );
+      // Ten parties (index 10 has two digits), and a winner whose own part holds a colon.
+      for (let party = 0; party <= 10; party += 1)
+        await client.query(
+          `insert into awards (id, notice_id, notice_type, day, buyer_kind, winner_kind, framework, cancelled, current)
+           values ($1, $2, 'pil-award', '2025-01-01', 'public', 'company', false, false, true)`,
+          [`n:2:2:5:${party}`, NOTICE]
+        );
+      for (const id of ['n:3:2:a:b:0', 'n:3:2:a:b:1', 'n:3:2:a:0'])
+        await client.query(
+          `insert into awards (id, notice_id, notice_type, day, buyer_kind, winner_kind, framework, cancelled, current)
+           values ($1, $2, 'pil-award', '2025-01-01', 'public', 'company', false, false, true)`,
+          [id, NOTICE]
+        );
       await applyMigrations({ client });
       const rows = await db
         .select({ id: awards.id, parties: awards.parties })
         .from(awards)
         .orderBy(asc(awards.id));
-      expect(rows).toEqual([
+      expect(rows.filter((row) => row.id.startsWith('n:1:'))).toEqual([
         { id: 'n:1:2:3:0', parties: 2 },
         { id: 'n:1:2:3:1', parties: 2 },
         { id: 'n:1:2:4:0', parties: 1 },
+      ]);
+      const ten = rows.filter((row) => row.id.startsWith('n:2:'));
+      expect(ten).toHaveLength(11);
+      expect(ten.every((row) => row.parties === 11)).toBe(true);
+      // `n:3:2:a:b` has two parties; `n:3:2:a` is another winner, alone, and not counted with it.
+      expect(rows.filter((row) => row.id.startsWith('n:3:'))).toEqual([
+        { id: 'n:3:2:a:0', parties: 1 },
+        { id: 'n:3:2:a:b:0', parties: 2 },
+        { id: 'n:3:2:a:b:1', parties: 2 },
       ]);
       // A row written after the migration takes the default.
       await db.insert(awards).values(oldRow({ id: 'n:9:9:9:0' }));

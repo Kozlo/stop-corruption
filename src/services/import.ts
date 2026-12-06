@@ -247,10 +247,10 @@ export const runImport = async ({
   }
   const left = IMPORT_ROUTE_LIMIT_MS - (deps.now() - started);
   const healed = left < HEAL_MIN_LEFT_MS ? 0 : await healCompanies({ deps });
-  const { checked } = await refreshReports({
+  const { checked, error } = await refreshReports({
     deps,
     limit: REPORTS_RUN_LIMIT,
     until: started + IMPORT_ROUTE_LIMIT_MS - REPORTS_MIN_LEFT_MS,
   });
-  return { days: reports, healed, reportsChecked: checked };
+  return { days: reports, healed, reportsChecked: checked, reportsError: error };
 };

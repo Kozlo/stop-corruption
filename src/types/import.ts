@@ -123,8 +123,14 @@ export interface ReportsStore {
    */
   reportsDue: (args: { limit: number; checkedBefore: Date }) => Promise<string[]>;
   countReportsDue: (args: { checkedBefore: Date }) => Promise<number>;
-  /** One transaction: these companies' reports replaced by `reports`, and their check time set to now. */
+  /**
+   * One transaction: the reports of each company that `reports` has statements
+   * for are replaced by them (a company with none keeps what it has), and every
+   * company's check time is set to now.
+   */
   saveReports: (args: { ids: string[]; reports: CompanyReport[] }) => Promise<void>;
+  /** Sets these companies' check time to now and touches nothing else. */
+  markReportsChecked: (args: { ids: string[] }) => Promise<void>;
 }
 
 /** The database, as the import needs it. */
@@ -178,6 +184,8 @@ export interface ImportReport {
   healed: number;
   /** Companies whose annual reports were asked for at the end of the run. */
   reportsChecked: number;
+  /** Why that pass ended with an error (a short text), or null. */
+  reportsError: string | null;
 }
 
 export interface DayReport {
