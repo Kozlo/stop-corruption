@@ -198,7 +198,7 @@ export const lv: Dictionary = {
     description: 'No kurienes nāk katrs skaitlis, ko nozīmē katra atzīme un ko tā nenozīmē.',
     what: {
       title: 'Kas tas ir',
-      body: 'Visi publisko iepirkumu līgumu piešķiršanas rezultāti, ko Iepirkumu uzraudzības birojs publicējis kopš 2023. gada 25. oktobra: viena rinda katram uzvarētājam, pievienojot Uzņēmumu reģistra atvērtos datus. Dati tiek atjaunoti katru nakti.',
+      body: 'Visi publisko iepirkumu līgumu piešķiršanas rezultāti, ko Iepirkumu uzraudzības birojs publicējis kopš 2023. gada 25. oktobra: viena rinda katram uzvarētājam katrā iepirkuma daļā, pievienojot Uzņēmumu reģistra atvērtos datus. Dati tiek atjaunoti katru nakti.',
       links:
         'Uzvarētāja un pasūtītāja nosaukums sarakstā ir saite uz attiecīgā uzņēmuma vai pasūtītāja līgumiem. Virs saraksta redzams panelis: uzņēmumam tajā ir reģistra dati un gada pārskati, pasūtītājam — līgumu skaits, dažādu uzvarētāju skaits un to līgumu daļa, kuros bija viens pretendents.',
     },
