@@ -1,5 +1,6 @@
+import NextLink from 'next/link';
 import type { ReactNode } from 'react';
-import { Alert, Button, EmptyState, ListPage, ListToolbar, Stack } from '@nativefirst/ui';
+import { Alert, Button, EmptyState, Link, ListPage, ListToolbar, Stack } from '@nativefirst/ui';
 import { AwardsFilters, AwardsForm, AwardsSort } from './components/awards-form';
 import { AwardsPagination } from './components/awards-pagination';
 import { AwardsSummary } from './components/awards-summary';
@@ -11,6 +12,16 @@ import type { Locale } from '@/lib/i18n/locales';
 import type { AwardsPage, AwardsQuery } from '@/types/award';
 import { buildQueryString } from '@/utils/build-query-string';
 import { pluralise } from '@/utils/pluralise';
+
+/** The description under the heading, with the way to the page that says how to read the data. */
+const describeWithLink = ({ text, href }: { text: Dictionary['awards']; href: string }) => (
+  <>
+    {text.description}{' '}
+    <Link as={NextLink} href={href} underline="always">
+      {text.howToRead}
+    </Link>
+  </>
+);
 
 /**
  * The list page's body. The form is a plain GET form to the page itself, so
@@ -46,7 +57,7 @@ export const AwardsView = ({
     <AwardsForm basePath={basePath}>
       <ListPage
         title={text.title}
-        description={text.description}
+        description={describeWithLink({ text, href: `${basePath}/about` })}
         resultsLabel={text.resultsLabel}
         status={result.total === 0 ? 'empty' : 'ready'}
         filtersPlacement="top"

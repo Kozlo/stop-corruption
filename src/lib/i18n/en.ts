@@ -32,6 +32,7 @@ export const en = {
     footerNav: 'Footer',
     language: 'Language',
     home: 'Contracts',
+    about: 'How to read this',
     externalLabel: 'opens in a new tab',
     footerSources: 'Sources',
     footerProject: 'The project',
@@ -54,6 +55,7 @@ export const en = {
     description:
       'Public procurements where the right to conclude a contract was awarded: who bought, who won, for how much and how many bidders applied. Data from the open data of the Procurement Monitoring Bureau.',
     resultsLabel: 'Contracts',
+    howToRead: 'How to read this',
     // Typed as `PluralForms` so that a language with more forms (Latvian has `zero`) fits.
     summary: {
       one: '{count} contract',
@@ -198,6 +200,54 @@ export const en = {
       next: 'Go to next page',
       page: 'Go to page {page}',
       current: 'Page {page}, current page',
+    },
+  },
+  about: {
+    metaTitle: 'How to read this data',
+    title: 'How to read this data',
+    description: 'Where each figure comes from, what each mark means and what it does not mean.',
+    what: {
+      title: 'What this is',
+      body: 'Every public procurement contract award published by the Procurement Monitoring Bureau since 25 October 2023, one row per winner, joined to the Register of Enterprises’ open data. Updated every night.',
+      links:
+        'A winner’s name and a buyer’s name in the list are links to that company’s or that buyer’s contracts. Above the list stands a panel: for a company, its facts from the register and its annual reports; for a buyer, the number of its contracts, the number of different winners and the share of contracts with one tender.',
+    },
+    mark: {
+      title: 'A mark is a question, not an answer',
+      body: 'The marks on this site point at contracts that may be worth a closer look. They are not evidence that anyone did anything wrong. A new company can be a spin-off of an old one; a small company can win a large contract together with subcontractors; one tender can be all a small market has. Before drawing any conclusion, read the procurement’s documents (the EIS link on each row) and ask the buyer.',
+    },
+    marks: {
+      title: 'The marks',
+      age: {
+        title: 'The winner’s age',
+        body: 'The time from the company’s registration to the decision. Marked under two years. Researchers who tested this on Swedish and Hungarian data found companies under a year old somewhat more often the only bidder; they also warn that an honest start-up looks the same.',
+      },
+      turnover: {
+        title: 'The contract against the turnover',
+        body: 'The contract’s price beside the winner’s net turnover in its last financial year that ended before the decision, from the annual report filed with the Register of Enterprises. Marked when the price is at least the turnover. In the list it is a badge beside the price: “contract 2.0×” means the price is twice the turnover, and “no turnover” means the turnover is 0.',
+        limits:
+          'Not marked for a group of several companies, for a framework agreement, or when the last report is more than two years old. An annual report is shown from the company’s own report, never a group’s consolidated one, and only for financial years that ended in 2020 or later. A contract may run for several years while the turnover is one year’s; a first financial year may be shorter or longer than twelve months (the list says so when it is); a company that belongs to a group may be larger than its own report shows. No published study gives a threshold for this comparison: it is shown as context.',
+      },
+      tenders: {
+        title: 'The number of tenders',
+        body: 'As the buyer stated it. One tender in an open competition is the most studied warning sign in procurement; one tender in a negotiated procedure without a call is how that procedure works. The list does not yet tell the two apart.',
+        panel:
+          'The buyer’s panel counts every kind of procedure, so its share of contracts with one tender is higher than the Procurement Monitoring Bureau’s own indicator for the same buyer, which leaves out direct awards and framework agreements.',
+      },
+    },
+    missing: {
+      title: 'What is not here',
+      body: 'Two kinds of procurement for 25 October 2023 to the end of 2025 (the list’s own note says which); everything before 25 October 2023; who else submitted a tender (the notices name winners only); owners and board members (this site names no private person).',
+      reports:
+        'About one winner in twenty has no annual report in the open data (foreign companies, farms, sole traders, public bodies).',
+    },
+    sources: {
+      title: 'Sources and licence',
+      body: 'The Procurement Monitoring Bureau’s open data; the Register of Enterprises’ open data on data.gov.lv, licence CC0. The code is open. Found a mistake? Open an issue on GitHub.',
+      iub: 'Procurement Monitoring Bureau: open data',
+      register: 'Register of Enterprises: open data',
+      repo: 'Source code on GitHub',
+      issues: 'Report a mistake on GitHub',
     },
   },
 };
