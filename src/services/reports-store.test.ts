@@ -4,7 +4,7 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Database } from '@/lib/db';
 import { companies, companyReports } from '@/lib/schema';
-import { reportsStore } from '@/services/reports-store';
+import { reportsStore, saveReportsStatements } from '@/services/reports-store';
 import { reportOf } from '@/test-support/import-fakes';
 import { openTestDatabase } from '@/test-support/test-database';
 import type { CompanyRecord, ReportsStore } from '@/types/import';
@@ -108,10 +108,14 @@ describe('saving reports', () => {
       .values([company({ id: A }), company({ id: B })]);
     await store().saveReports({
       ids: [A, B],
-      reports: [reportOf({ companyId: A }), reportOf({ companyId: B })],
+      reports: [
+        reportOf({ companyId: A }),
+        reportOf({ companyId: A, periodEnd: '2023-12-31', periodStart: '2023-01-01' }),
+        reportOf({ companyId: B }),
+      ],
     });
-    await store().saveReports({ ids: [A], reports: [] });
-    expect(await reportsIn([A])).toEqual([]);
+    await store().saveReports({ ids: [A], reports: [reportOf({ companyId: A })] });
+    expect((await reportsIn([A])).map((row) => row.periodEnd)).toEqual(['2024-12-31']);
     expect((await reportsIn([B])).map((row) => row.companyId)).toEqual([B]);
   });
 
@@ -136,7 +140,92 @@ describe('saving reports', () => {
   });
 });
 
+describe('saving reports, the cases that lose data or fail', () => {
+  it('keeps the stored reports of a company the answer has no statement for, and marks it checked', async () => {
+    await database()
+      .insert(companies)
+      .values([company({ id: A }), company({ id: B })]);
+    await store().saveReports({
+      ids: [A, B],
+      reports: [reportOf({ companyId: A }), reportOf({ companyId: B })],
+    });
+    // The answer is empty for both (a resource being reloaded, say): nothing is deleted.
+    await store().saveReports({ ids: [A, B], reports: [] });
+    expect((await reportsIn([A, B])).map((row) => row.companyId)).toEqual([A, B]);
+    // Only B has a statement now: A keeps its row, B's is replaced.
+    await store().saveReports({
+      ids: [A, B],
+      reports: [reportOf({ companyId: B, periodEnd: '2025-12-31', periodStart: '2025-01-01' })],
+    });
+    expect((await reportsIn([A])).length).toBe(1);
+    expect((await reportsIn([B])).map((row) => row.periodEnd)).toEqual(['2025-12-31']);
+    expect(await checkedAt(A)).not.toBeNull();
+  });
+
+  it('succeeds for two saves of one company at once (the second does not fail on the primary key)', async () => {
+    await database()
+      .insert(companies)
+      .values([company({ id: A })]);
+    const answer = [reportOf({ companyId: A, turnover: 5 })];
+    const results = await Promise.allSettled([
+      store().saveReports({ ids: [A], reports: answer }),
+      store().saveReports({ ids: [A], reports: [reportOf({ companyId: A, turnover: 6 })] }),
+    ]);
+    expect(results.map((result) => result.status)).toEqual(['fulfilled', 'fulfilled']);
+    expect(await reportsIn([A])).toHaveLength(1);
+  });
+
+  it('updates a row that is already there instead of failing on its key', async () => {
+    await database()
+      .insert(companies)
+      .values([company({ id: A })]);
+    await database()
+      .insert(companyReports)
+      .values(reportOf({ companyId: A, turnover: 1, statementId: 1 }));
+    // The delete of a concurrent save may have found nothing: the insert alone must win.
+    const [, insert] = saveReportsStatements({
+      db: database(),
+      ids: [A],
+      reports: [reportOf({ companyId: A, turnover: 2, statementId: 2 })],
+    });
+    await insert;
+    expect((await reportsIn([A])).map((row) => [row.turnover, row.statementId])).toEqual([[2, 2]]);
+  });
+
+  it('marks companies checked without touching their reports', async () => {
+    await database()
+      .insert(companies)
+      .values([company({ id: A })]);
+    await store().saveReports({ ids: [A], reports: [reportOf({ companyId: A })] });
+    await store().markReportsChecked({ ids: [A] });
+    expect(await reportsIn([A])).toHaveLength(1);
+    expect(await checkedAt(A)).not.toBeNull();
+  });
+});
+
 describe('the companies that are due', () => {
+  it('leave out a company checked exactly at the cut-off, and take one a millisecond before it', async () => {
+    const cut = new Date('2026-11-06T00:00:00.000Z');
+    await database()
+      .insert(companies)
+      .values([
+        { ...company({ id: A }), reportsCheckedAt: cut },
+        { ...company({ id: B }), reportsCheckedAt: new Date(cut.getTime() - 1) },
+      ]);
+    expect(await store().reportsDue({ limit: 10, checkedBefore: cut })).toEqual([B]);
+    expect(await store().countReportsDue({ checkedBefore: cut })).toBe(1);
+  });
+
+  it('come in the order of their ids when their check times are equal', async () => {
+    const at = new Date('2026-09-01T00:00:00Z');
+    await database()
+      .insert(companies)
+      .values([C, A, B].map((id) => ({ ...company({ id }), reportsCheckedAt: at })));
+    expect(
+      await store().reportsDue({ limit: 10, checkedBefore: new Date('2026-11-06T00:00:00Z') })
+    ).toEqual([A, B, C]);
+  });
+
   it('are never-checked first, then the longest unchecked, and never a company the register does not hold', async () => {
     await database()
       .insert(companies)
