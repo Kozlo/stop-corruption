@@ -245,7 +245,8 @@ No agent writes to the database. The order:
    `-pooler`): `DATABASE_URL='<direct address>' yarn drizzle-kit migrate`.
    `0000` enables `pg_trgm`, `0001` makes the tables, `0002` adds
    `company_reports`, `companies.reports_checked_at` and `awards.parties`
-   (with a one-time fill of `parties` added by hand at the end of the file).
+   (with a one-time fill of `parties` added by hand at the end of the file),
+   `0003` adds two indexes for the views of one company and one buyer.
 2. Set `CRON_SECRET` (at least 16 characters) in the Vercel project.
 3. Merge, so production has the import (preview deployments are behind
    Vercel's sign-in, which `curl` cannot pass without a bypass secret).
@@ -316,10 +317,10 @@ cron answers 500, with nothing lost; the reports pass would fail on
 - Before the page has loaded its scripts, the filter form is a plain `GET` and
   sends its empty fields (`?authority=&winner=...`) and the sort as `order`,
   which the server reads too.
-- The list's table is as wide as its longest badges: with the winner's turnover
-  column, a page that holds both a buyer of the kind "Sabiedrisko pakalpojumu
-  iepirkums" and a winner registered after the decision is wider than 1280
-  pixels in Latvian, and the table scrolls inside its frame.
+- The list's table is as wide as its headers and longest badges allow. In
+  Latvian and English it fits a window of 1280 pixels; in Russian it is wider
+  (1346 pixels in a frame of 1166, measured on the fixture rows) and scrolls
+  inside its frame.
 - Prices of a consortium's contract are shown once per party, and a contract
   over several lots once per lot: the list never adds prices up.
 - After choosing a language from the menu with the keyboard, focus is on the
