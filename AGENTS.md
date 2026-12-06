@@ -210,6 +210,14 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   `src/services/awards-fixture.ts` that the browser checks use), to the form
   (`page-content/awards/awards-view/components/awards-form/components/awards-filters/`) and to the dictionary. Add the
   parse and the filter to their unit tests.
+  **An exact-id filter** (`winnerId`, `authorityId`: one company's or one buyer's contracts) is
+  another kind: it is parsed in the same place (a bad value, and a personal code with or without
+  its dash, is ignored), it is applied by `exactly` in `awards.ts` and its fixture copy, and it is
+  not a field of the form: `AwardsFilters` keeps it as a hidden input outside `ACTIVE_FIELDS`, so
+  changing another filter keeps it, and Clear (a plain link to the list) drops it. A link to the
+  view is made with `awardsQueryToParams`. The view's addresses are kept from crawlers in
+  `robots.ts`, not by the page's metadata: `generateMetadata` reads no `searchParams`, which would
+  take the title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
 - **The winner's turnover next to the price** is read in one place, the
   `report` join and `COMPARABLE` in `src/services/awards.ts`; the row, the
   `share` filter and the `share` sort all use it, and `awards-fixture*.ts`

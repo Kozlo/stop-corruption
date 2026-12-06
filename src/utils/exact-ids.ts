@@ -10,6 +10,9 @@ import { isPersonalCode } from '@/utils/classify-winner';
  */
 const AUTHORITY_ID_PATTERN = /^[0-9A-Za-z][0-9A-Za-z-]{0,19}$/;
 
+/** A Latvian personal code as it is also written, with its dash: `010190-12345`. */
+const DASHED_PERSONAL_CODE_PATTERN = /^\d{6}-\d{5}$/;
+
 /**
  * A winner's id for the list's exact filter: a Latvian company's 11 digits. A
  * personal code is refused here too: the list never holds one, and a view of
@@ -18,6 +21,8 @@ const AUTHORITY_ID_PATTERN = /^[0-9A-Za-z][0-9A-Za-z-]{0,19}$/;
 export const isWinnerId = ({ id }: { id: string }): boolean =>
   LATVIAN_ID_PATTERN.test(id) && !isPersonalCode({ id });
 
-/** A buyer's number for the list's exact filter. */
+/** A buyer's number for the list's exact filter: never a personal code, with its dash or without. */
 export const isAuthorityId = ({ id }: { id: string }): boolean =>
-  AUTHORITY_ID_PATTERN.test(id) && !isPersonalCode({ id });
+  AUTHORITY_ID_PATTERN.test(id) &&
+  !isPersonalCode({ id }) &&
+  !DASHED_PERSONAL_CODE_PATTERN.test(id);

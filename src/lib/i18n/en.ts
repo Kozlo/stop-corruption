@@ -175,9 +175,6 @@ export const en = {
         equity: 'Equity',
         employees: 'Employees',
         empty: 'The list holds no contracts for number {id}.',
-        metaTitle: 'Contracts won by {name}',
-        metaDescription:
-          'Public procurement contracts won by {name} (number {id}), with the annual reports in the open data of the Register of Enterprises.',
       },
       buyer: {
         number: 'Registration number',
@@ -189,9 +186,6 @@ export const en = {
         oneTenderNote:
           'This share counts every kind of procedure in the list. The Procurement Monitoring Bureau’s own indicator leaves out, among others, direct awards and framework agreements, so its figure for the same buyer is lower.',
         empty: 'The list holds no contracts for number {id}.',
-        metaTitle: 'Contracts awarded by {name}',
-        metaDescription:
-          'Public procurement contracts awarded by {name} (number {id}): who won, for how much and how many bidders applied.',
       },
     },
     pagination: {

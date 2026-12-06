@@ -22,7 +22,7 @@ interface Report {
 }
 
 /** The same rule as `COMPARABLE` in `awards.ts`, written for one row. */
-const isComparable = ({
+export const isComparable = ({
   price,
   parties,
   framework,
@@ -35,7 +35,8 @@ const isComparable = ({
   report: Report | undefined;
   decided: string;
 }): boolean => {
-  if (price === null || parties !== 1 || framework || report === undefined) return false;
+  if (price === null || price <= 0 || parties !== 1 || framework || report === undefined)
+    return false;
   if (report.turnover < 0) return false;
   const limit = new Date(`${decided}T00:00:00Z`);
   limit.setUTCMonth(limit.getUTCMonth() - REPORT_MAX_AGE_MONTHS);

@@ -322,7 +322,15 @@ cron answers 500, with nothing lost; the reports pass would fail on
   (1346 pixels in a frame of 1166, measured on the fixture rows) and scrolls
   inside its frame.
 - Prices of a consortium's contract are shown once per party, and a contract
-  over several lots once per lot: the list never adds prices up.
+  over several lots once per lot: the list never adds prices up. The panels
+  above the view of one company or one buyer count the same rows, so their
+  "contracts" are rows of the list (one per party and per lot, like the list's
+  own count), and the buyer's share of one-tender contracts is a share of those
+  rows. The panels do not follow the list's other filters.
+- The company panel has no link to the register's own search: no stable
+  address by registration number was found. Search engines are kept off the
+  per-company and per-buyer addresses by `robots.txt` (`winnerId=` and
+  `authorityId=` in the query), and those addresses have the list's own title.
 - After choosing a language from the menu with the keyboard, focus is on the
   page body: it is lost in the navigation.
 
