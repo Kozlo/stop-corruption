@@ -224,7 +224,7 @@ export const en = {
       },
       turnover: {
         title: 'The contract against the turnover',
-        body: 'The contract’s price beside the winner’s net turnover in its last financial year that ended before the decision, from the annual report filed with the Register of Enterprises. Marked when the price is at least the turnover. In the list it is a badge beside the price: “contract 2.0×” means the price is twice the turnover, and “no turnover” means the turnover is 0.',
+        body: 'The contract’s price beside the winner’s net turnover in its last financial year that ended before the decision, from the annual report filed with the Register of Enterprises. Marked when the price is at least the turnover. In the list it is a badge under the turnover: “contract 2.0×” means the price is twice the turnover, and “no turnover” means the turnover is 0.',
         limits:
           'Not marked for a group of several companies, for a framework agreement, or when the last report is more than two years old. An annual report is shown from the company’s own report, never a group’s consolidated one, and only for financial years that ended in 2020 or later. A contract may run for several years while the turnover is one year’s; a first financial year may be shorter or longer than twelve months (the list says so when it is); a company that belongs to a group may be larger than its own report shows. No published study gives a threshold for this comparison: it is shown as context.',
       },
