@@ -46,4 +46,20 @@ describe('AwardsFilters', () => {
     renderFilters(base);
     expect(screen.getByRole('button', { name: text.submit }).getAttribute('type')).toBe('submit');
   });
+
+  it('keeps the winner and the buyer as hidden inputs when set, and has none when they are not', () => {
+    const { container, rerender } = renderFilters({
+      ...base,
+      winnerId: '40000000001',
+      authorityId: '90000000001',
+    });
+    const hidden = (name: string) =>
+      container.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`);
+    expect(hidden('winnerId')?.value).toBe('40000000001');
+    expect(hidden('authorityId')?.value).toBe('90000000001');
+    rerender(
+      <AwardsFilters text={text} buyerKinds={en.awards.buyerKinds} query={base} clearHref="/en" />
+    );
+    expect(container.querySelector('input[type="hidden"]')).toBeNull();
+  });
 });

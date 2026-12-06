@@ -33,7 +33,12 @@ test('a buyer who is a private person says so, has no number, and is last in eit
   await page.goto('/en');
   const buyer = page.getByRole('row').filter({ hasText: 'PRIVĀTPERSONAS PIEGĀDE' });
   await expect(buyer.getByRole('cell').nth(1)).toHaveText('Private person');
-  await expect(buyer.getByRole('link')).toHaveAccessibleName(/^EIS: Private person/);
+  await expect(buyer.getByRole('link', { name: /^EIS:/ })).toHaveAccessibleName(
+    /^EIS: Private person/
+  );
+  // A buyer who is a private person has no link to its contracts; the winner still has one.
+  await expect(buyer.getByRole('link', { name: /PRIVĀTPERSONAS/ })).toHaveCount(1);
+  await expect(buyer.locator('a[href*="authorityId"]')).toHaveCount(0);
 
   for (const direction of ['asc', 'desc']) {
     await page.goto(`/en?sort=authority&direction=${direction}&page=3`);
@@ -257,5 +262,23 @@ test('with the winner’s turnover beside the price the table still fits at 1280
     return scroller === null || scroller.scrollWidth > scroller.clientWidth;
   });
   expect(overflows).toBe(false);
+  await context.close();
+});
+
+test('the unfiltered Latvian list fits its frame at 1280 pixels, with no sideways scroll in the table', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto('/lv');
+  await expect(page.getByRole('rowheader').first()).toBeVisible();
+  const frame = await page.evaluate(() => {
+    const scroller = document.querySelector('.ds-table__scroll');
+    return scroller === null
+      ? null
+      : { scroll: scroller.scrollWidth, client: scroller.clientWidth };
+  });
+  expect(frame).not.toBeNull();
+  expect(frame?.scroll).toBeLessThanOrEqual(frame?.client ?? 0);
   await context.close();
 });

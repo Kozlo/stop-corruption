@@ -33,3 +33,30 @@ test('the sitemap lists every language of the list, and robots points to it', as
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain(`Sitemap: ${baseURL}/sitemap.xml`);
 });
+
+test('the list of one winner or one buyer names it, is not indexed, and is not in the sitemap', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/en?winnerId=44103077246');
+  await expect(page).toHaveTitle(
+    /^Contracts won by Sabiedrība ar ierobežotu atbildību "ROYAL BŪVE"/
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /follow/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /won by Sabiedrība ar ierobežotu atbildību "ROYAL BŪVE" \(number 44103077246\)/
+  );
+
+  await page.goto('/lv?authorityId=40001000037');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+
+  // The list itself stays indexed.
+  await page.goto('/en');
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).not.toContain('winnerId');
+  expect(sitemap).not.toContain('authorityId');
+});

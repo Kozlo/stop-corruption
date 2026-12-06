@@ -27,7 +27,7 @@ import { escapeLike } from '@/utils/escape-like';
 import { toSearchText } from '@/utils/search-text';
 
 /** The same condition as the indexes' `WHERE`, so the planner can use them. */
-const LISTED = sql`${awards.current} and not ${awards.cancelled}`;
+export const LISTED = sql`${awards.current} and not ${awards.cancelled}`;
 
 const AGE_INTERVALS: Record<AgeLimit, string> = {
   '6m': '6 months',
@@ -116,6 +116,10 @@ const atLeastShare = (share: ShareLimit | undefined): SQL | undefined =>
     ? undefined
     : sql`(${COMPARABLE} and ${awards.price} > 0 and ${awards.price} * ${SHARE_FACTORS[share].price} >= ${report.turnover} * ${SHARE_FACTORS[share].turnover})`;
 
+/** One winner's or one buyer's contracts, by exact id (an unset filter leaves every row in). */
+const exactly = ({ column, id }: { column: AnyColumn; id: string | undefined }): SQL | undefined =>
+  id === undefined ? undefined : eq(column, id);
+
 /** The rows a query asks for: only current, not cancelled awards, then each filter set. */
 export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
   and(
@@ -130,7 +134,9 @@ export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
     atMost({ column: awards.decided, value: query.to }),
     isBuyerKind(query.buyerKind),
     youngerThan(query.age),
-    atLeastShare(query.share)
+    atLeastShare(query.share),
+    exactly({ column: awards.winnerCompanyId, id: query.winnerId }),
+    exactly({ column: awards.authorityId, id: query.authorityId })
   );
 
 /** The sort column, then `id` to break ties; a row with no value comes last either way. */

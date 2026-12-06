@@ -115,6 +115,13 @@ describe('the filter', () => {
     });
   });
 
+  it('matches a winner and a buyer by exact id, with the id as a parameter', () => {
+    const { where, params } = filterOf({ winnerId: '40000000001', authorityId: '90000000001' });
+    expect(where).toContain('"winner_company_id" = $1');
+    expect(where).toContain('"authority_id" = $2');
+    expect(params).toEqual(['40000000001', '90000000001']);
+  });
+
   it('combines every filter with and', () => {
     const { where, params } = filterOf({
       authority: 'a',

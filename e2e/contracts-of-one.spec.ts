@@ -1,0 +1,132 @@
+import { expect, test, type Page } from '@playwright/test';
+import { waitForHydration } from './hydration';
+
+// The list of one winner or one buyer: a view of the list with a panel above it.
+
+const REPEAT = 'Sabiedrība ar ierobežotu atbildību "VAIRĀKU LĪGUMU BŪVE"';
+
+// The contracts of the list, not the rows of the panel's own table of reports.
+const contractRows = (page: Page) =>
+  page.getByRole('table', { name: 'Awarded contracts' }).getByRole('rowheader');
+
+test('a winner’s name opens the list of its contracts, with a panel of what the register says', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await waitForHydration(page);
+  await page.getByRole('link', { name: 'SIA "VAIRĀKU LĪGUMU BŪVE"' }).first().click();
+
+  await expect(page).toHaveURL(/\/en\?winnerId=40103999001$/);
+  await expect(page.getByRole('heading', { level: 2, name: REPEAT })).toBeVisible();
+  await expect(page.getByText('3 contracts', { exact: true })).toBeVisible();
+  await expect(contractRows(page)).toHaveCount(3);
+  await expect(contractRows(page).filter({ hasText: 'VAIRĀKU LĪGUMU BŪVE' })).toHaveCount(3);
+  await expect(page.locator('dd', { hasText: /^40103999001$/ })).toBeVisible();
+  await expect(page.locator('dd', { hasText: /^12\/04\/2011$/ }).first()).toBeVisible();
+  // Three annual reports, newest first, with a loss shown as it is.
+  const reports = page
+    .getByRole('table', { name: 'Annual reports, newest first' })
+    .getByRole('row');
+  await expect(reports).toHaveCount(4);
+  await expect(reports.nth(1)).toContainText('2025');
+  await expect(reports.nth(3)).toContainText('2023');
+  await expect(reports.nth(3)).toContainText('-€12,800');
+});
+
+test('on the list of one winner every other filter and sort still works, and Clear drops the winner', async ({
+  page,
+}) => {
+  await page.goto('/en?winnerId=40103999001');
+  await waitForHydration(page);
+  // A header sort keeps the winner.
+  await page.getByRole('link', { name: /Contract price/ }).click();
+  await expect(page).toHaveURL(/winnerId=40103999001&sort=price$/);
+  await expect(contractRows(page)).toHaveCount(3);
+  // The form keeps the winner when another filter is sent.
+  await page.getByRole('spinbutton', { name: /Contract price from/ }).fill('300000');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/winnerId=40103999001/);
+  await expect(page).toHaveURL(/priceMin=300000/);
+  await expect(contractRows(page)).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 2, name: REPEAT })).toBeVisible();
+  // Clear goes to the list itself.
+  await page.getByRole('link', { name: 'Clear' }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Clear' })).toBeVisible();
+});
+
+test('a company with no annual reports says so, and a removed company says when it was removed', async ({
+  page,
+}) => {
+  await page.goto('/en?winnerId=40203555666');
+  await expect(page.getByText('holds no annual report for this company')).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Annual reports, newest first' })).toHaveCount(0);
+
+  await page.goto('/en?winnerId=40103888999');
+  await expect(page.getByText('Removed from the register')).toBeVisible();
+  await expect(page.getByText('01/12/2026')).toBeVisible();
+});
+
+test('a number that never won says the list holds no contracts, and a malformed one is ignored', async ({
+  page,
+}) => {
+  await page.goto('/en?winnerId=40999999999');
+  await expect(page.getByText('The list holds no contracts for number 40999999999.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No contracts match' })).toBeVisible();
+
+  await page.goto('/en?winnerId=not-a-number&authorityId=a%20b');
+  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByText('The list holds no contracts for number')).toHaveCount(0);
+});
+
+test('a buyer’s name opens the list of its contracts, with a panel that says how the share is counted', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await waitForHydration(page);
+  await page.getByRole('link', { name: 'Rīgas dome', exact: true }).click();
+
+  await expect(page).toHaveURL(/\/en\?authorityId=4000\d{7}$/);
+  const name = 'Rīgas dome';
+  await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  await expect(contractRows(page)).toHaveCount(1);
+  await expect(page.getByText('Contracts with one tender')).toBeVisible();
+  await expect(page.getByText('0%, 0 of 1')).toBeVisible();
+  await expect(page.getByText('counts every kind of procedure in the list')).toBeVisible();
+});
+
+test('a buyer with several contracts counts them, and the count is the list’s own', async ({
+  page,
+}) => {
+  await page.goto('/en?authority=jelgavas');
+  await page.getByRole('link', { name: 'Jelgavas pilsētas pašvaldība' }).first().click();
+  await expect(page).toHaveURL(/authorityId=4000\d{7}$/);
+  const summary = await page
+    .getByText(/^\d+ contracts$/)
+    .first()
+    .innerText();
+  const count = summary.split(' ')[0] ?? '';
+  expect(Number(count)).toBeGreaterThan(1);
+  await expect(page.getByRole('term').filter({ hasText: 'Contracts in the list' })).toBeVisible();
+  await expect(
+    page
+      .locator('dd')
+      .filter({ hasText: new RegExp(`^${count}$`) })
+      .first()
+  ).toBeVisible();
+  await expect(contractRows(page)).toHaveCount(Math.min(Number(count), 25));
+});
+
+test('on a phone the sort select keeps the winner', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('/en?winnerId=40103999001');
+  await waitForHydration(page);
+  await page.getByRole('combobox', { name: 'Sort by' }).focus();
+  await page.keyboard.type('Bidders: fewest');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/winnerId=40103999001&sort=offers&direction=asc$/);
+  await context.close();
+});

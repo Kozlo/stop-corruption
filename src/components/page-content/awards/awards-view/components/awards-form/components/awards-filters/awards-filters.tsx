@@ -75,6 +75,11 @@ export const AwardsFilters = ({
       </>
     }
   >
+    {/* Not fields of the form: kept so that changing another filter keeps the winner or the buyer. Clear drops them. */}
+    {query.winnerId !== undefined && <input type="hidden" name="winnerId" value={query.winnerId} />}
+    {query.authorityId !== undefined && (
+      <input type="hidden" name="authorityId" value={query.authorityId} />
+    )}
     <TextField
       label={labels.authority}
       name="authority"

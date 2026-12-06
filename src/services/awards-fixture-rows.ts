@@ -1,6 +1,6 @@
 import 'server-only';
 import { REPORT_MAX_AGE_MONTHS } from '@/constants/awards';
-import type { AwardRow, BuyerKind } from '@/types/award';
+import type { AwardRow, BuyerKind, PanelReport } from '@/types/award';
 
 /**
  * Made-up rows for the browser checks, which run with no database. Nothing
@@ -93,6 +93,15 @@ const reportFields = (
   };
 };
 
+/** One number per buyer name, so that a buyer's rows share it (made up: 4000 and seven digits). */
+const authorityIdOf = (name: string): string => {
+  const sum = Array.from(name).reduce(
+    (total, letter) => (total * 31 + letter.charCodeAt(0)) % 9_000_000,
+    7
+  );
+  return `4000${String(1_000_000 + sum)}`;
+};
+
 const row = (fields: Fields): AwardRow => ({
   id: `fixture:${fields.n}`,
   winnerName: fields.winnerName,
@@ -104,8 +113,7 @@ const row = (fields: Fields): AwardRow => ({
       ? null
       : daysBetween({ from: fields.registered, to: fields.decided }),
   authorityName: fields.authorityName,
-  authorityId:
-    fields.authorityName === null ? null : `4000${String(1000000 + fields.n * 37).slice(-7)}`,
+  authorityId: fields.authorityName === null ? null : authorityIdOf(fields.authorityName),
   buyerKind: fields.buyerKind ?? 'public',
   price: fields.price,
   framework: fields.framework ?? false,
@@ -138,7 +146,7 @@ const SPECIAL: AwardRow[] = [
     authorityName:
       'Valsts sabiedrība ar ierobežotu atbildību "Latvijas Nacionālais simfoniskais orķestris"',
     price: 41999,
-    report: { start: '2025-04-02', end: '2025-08-31', turnover: 0, employees: 0 },
+    report: { start: '2026-04-02', end: '2026-08-31', turnover: 0, employees: 0 },
     offers: 1,
     decided: '2026-11-26',
   }),
@@ -238,20 +246,34 @@ const BUYERS = [
 // How large the turnover is against the price: some rows are far above it, some far below.
 const TURNOVER_PER_PRICE = [0.5, 0.8, 1, 1.5, 3];
 
+// A few generated rows go to one company, so that a winner has several contracts to show.
+const REPEAT_WINNER = {
+  name: 'Sabiedrība ar ierobežotu atbildību "VAIRĀKU LĪGUMU BŪVE"',
+  companyId: '40103999001',
+  registered: '2011-04-12',
+};
+const REPEAT_WINNER_INDEXES = [4, 17, 30];
+
 const generated = (index: number): AwardRow => {
   const n = 10 + index;
+  const repeated = REPEAT_WINNER_INDEXES.includes(index);
   const month = 1 + (index % 11);
   const price = 5000 + ((index * 7919) % 90) * 4000;
   const registered = `20${10 + (index % 14)}-${String(month).padStart(2, '0')}-1${index % 9}`;
   return row({
     n,
-    winnerName: `Sabiedrība ar ierobežotu atbildību "${WINNERS[index % 5]} ${n}"`,
-    winnerCompanyId: `4010${String(1000000 + n * 91).slice(-7)}`,
-    registered,
+    winnerName: repeated
+      ? REPEAT_WINNER.name
+      : `Sabiedrība ar ierobežotu atbildību "${WINNERS[index % 5]} ${n}"`,
+    winnerCompanyId: repeated
+      ? REPEAT_WINNER.companyId
+      : `4010${String(1000000 + n * 91).slice(-7)}`,
+    registered: repeated ? REPEAT_WINNER.registered : registered,
     authorityName: `${BUYERS[index % 5]}`,
     price,
-    report:
-      index % 4 === 3
+    report: repeated
+      ? { ...YEAR_2025, turnover: 1185026, employees: 140 }
+      : index % 4 === 3
         ? undefined
         : {
             ...YEAR_2025,
@@ -268,3 +290,42 @@ export const FIXTURE_ROWS: AwardRow[] = [
   PERSON_BUYER,
   ...Array.from({ length: 53 }, (_, index) => generated(index)),
 ];
+
+/**
+ * What the register file says about a few companies beyond the row's own
+ * report: more years, with profit and equity (made up). A company not listed
+ * here has only the reports its rows carry, and none when its rows carry none.
+ */
+export const FIXTURE_REPORTS: Record<string, PanelReport[]> = {
+  '40103999001': [
+    {
+      periodStart: '2025-01-01',
+      periodEnd: '2025-12-31',
+      turnover: 1185026,
+      profit: 96000,
+      equity: 410000,
+      employees: 140,
+    },
+    {
+      periodStart: '2024-01-01',
+      periodEnd: '2024-12-31',
+      turnover: 980400,
+      profit: 71200,
+      equity: 314000,
+      employees: 128,
+    },
+    {
+      periodStart: '2023-01-01',
+      periodEnd: '2023-12-31',
+      turnover: 702000,
+      profit: -12800,
+      equity: 242800,
+      employees: 97,
+    },
+  ],
+};
+
+/** The companies the fixture says were removed from the register, with the day. */
+export const FIXTURE_TERMINATED: Record<string, string> = {
+  '40103888999': '2026-12-01',
+};

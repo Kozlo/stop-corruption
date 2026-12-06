@@ -141,7 +141,8 @@ export const en = {
       ageMonths: '{months} mo. old',
       ageYears: '{years} y old',
       ageYearsMonths: '{years} y {months} mo. old',
-      turnover: 'Winner’s turnover',
+      turnover: 'Turnover',
+      turnoverLabel: 'Winner’s turnover',
       reportMonths: '{months} mo.',
       employees: {
         one: '{count} employee',
@@ -155,6 +156,41 @@ export const en = {
     empty: {
       title: 'No contracts match',
       description: 'Try fewer filters, or a different name.',
+    },
+    panel: {
+      winner: {
+        number: 'Registration number',
+        registered: 'Registered',
+        removed: 'Removed from the register',
+        contracts: 'Contracts in the list',
+        buyers: 'Buyers',
+        reportsTitle: 'Annual reports',
+        reportsCaption: 'Annual reports, newest first',
+        noReports: 'The register’s open data holds no annual report for this company.',
+        period: 'Year',
+        turnover: 'Turnover',
+        profit: 'Profit or loss',
+        equity: 'Equity',
+        employees: 'Employees',
+        empty: 'The list holds no contracts for number {id}.',
+        metaTitle: 'Contracts won by {name}',
+        metaDescription:
+          'Public procurement contracts won by {name} (number {id}), with the annual reports in the open data of the Register of Enterprises.',
+      },
+      buyer: {
+        number: 'Registration number',
+        contracts: 'Contracts in the list',
+        winners: 'Different winners',
+        oneTender: 'Contracts with one tender',
+        oneTenderValue: '{share}, {single} of {stated}',
+        oneTenderNone: 'No contract states a number of tenders.',
+        oneTenderNote:
+          'This share counts every kind of procedure in the list. The Procurement Monitoring Bureau’s own indicator leaves out, among others, direct awards and framework agreements, so its figure for the same buyer is lower.',
+        empty: 'The list holds no contracts for number {id}.',
+        metaTitle: 'Contracts awarded by {name}',
+        metaDescription:
+          'Public procurement contracts awarded by {name} (number {id}): who won, for how much and how many bidders applied.',
+      },
     },
     pagination: {
       label: 'Pages of contracts',
