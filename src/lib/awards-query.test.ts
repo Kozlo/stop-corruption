@@ -125,6 +125,9 @@ describe('parseAwardsQuery', () => {
     expect(parseAwardsQuery({ winnerId: '01019012345' }).winnerId).toBeUndefined();
     expect(parseAwardsQuery({ winnerId: '32123456789' }).winnerId).toBeUndefined();
     expect(parseAwardsQuery({ authorityId: '01019012345' }).authorityId).toBeUndefined();
+    expect(parseAwardsQuery({ authorityId: '010190-12345' }).authorityId).toBeUndefined();
+    expect(parseAwardsQuery({ authorityId: '320000-12345' }).authorityId).toBeUndefined();
+    expect(parseAwardsQuery({ authorityId: 'EU-12345' }).authorityId).toBe('EU-12345');
   });
 
   it('keeps the two ids in the address it writes', () => {

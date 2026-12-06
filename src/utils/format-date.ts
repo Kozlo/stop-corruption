@@ -25,18 +25,27 @@ const EURO_OPTIONS = {
 export const formatEuros = ({ amount, locale }: { amount: number; locale: string }): string =>
   new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, EURO_OPTIONS).format(amount);
 
-/** How many times as large, with one decimal below 10 and none from 10 up: `2.5`, `12`. */
+/** How many times as large, with one decimal below 10 and none from 10 up: `2.5`, `12`. The digits follow the rounded value, so 9.96 is `10`. */
 export const formatTimes = ({ times, locale }: { times: number; locale: string }): string => {
-  const digits = times < 10 ? 1 : 0;
+  const rounded = Math.round(times * 10) / 10;
+  const digits = rounded < 10 ? 1 : 0;
   return new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  }).format(times);
+  }).format(rounded);
 };
 
-/** A share between 0 and 1 as a whole percent in the language's own way: `38 %`, `38%`. */
-export const formatPercent = ({ share, locale }: { share: number; locale: string }): string =>
-  new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, {
+/**
+ * A share between 0 and 1 as a whole percent in the language's own way: `38 %`, `38%`. Only
+ * all of it reads 100% and only none of it reads 0%: a share in between stays within 1 to 99.
+ */
+export const formatPercent = ({ share, locale }: { share: number; locale: string }): string => {
+  const whole =
+    share <= 0 || share >= 1
+      ? share
+      : Math.min(0.99, Math.max(0.01, Math.round(share * 100) / 100));
+  return new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, {
     style: 'percent',
     maximumFractionDigits: 0,
-  }).format(share);
+  }).format(whole);
+};

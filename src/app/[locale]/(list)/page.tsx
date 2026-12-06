@@ -7,7 +7,6 @@ import { parseAwardsQuery } from '@/lib/awards-query';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { isLocale } from '@/lib/i18n/locales';
 import { buildPageMetadata } from '@/lib/page-metadata';
-import { formatMessage } from '@/utils/format-message';
 import { getAwardsPage } from '@/services/awards';
 import { getBuyerPanel, getWinnerPanel } from '@/services/awards-panels';
 import { getLastImportedDay } from '@/services/import-status';
@@ -22,38 +21,13 @@ const panelsOf = async ({ query }: { query: AwardsQuery }) => {
   return { winner, buyer };
 };
 
-// The list of one winner or one buyer is a view of the list, not a page of its own: it names
-// the company or the buyer, and asks search engines not to index it (the sitemap lists only
-// the list itself). `searchParams` is read here as in the page, so the metadata streams in
-// with the rest of the request-time content.
-export const generateMetadata = async ({
-  params,
-  searchParams,
-}: PageProps<'/[locale]'>): Promise<Metadata> => {
+// The metadata is the list's own for every address, and reads no `searchParams`: reading them
+// here takes the title and the description out of the prerendered shell. The address of one
+// winner or one buyer has the list's canonical address, and `robots.txt` keeps crawlers off it.
+export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Promise<Metadata> => {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [{ awards }, raw] = await Promise.all([getDictionary(locale), searchParams]);
-  const query = parseAwardsQuery(raw);
-  if (query.winnerId !== undefined || query.authorityId !== undefined) {
-    const { winner, buyer } = await panelsOf({ query });
-    const named = winner
-      ? {
-          name: winner.name ?? winner.companyId,
-          id: winner.companyId,
-          text: awards.panel.winner,
-        }
-      : buyer
-        ? { name: buyer.name ?? buyer.authorityId, id: buyer.authorityId, text: awards.panel.buyer }
-        : null;
-    if (named !== null) {
-      const values = { name: named.name, id: named.id };
-      return {
-        title: formatMessage({ template: named.text.metaTitle, values }),
-        description: formatMessage({ template: named.text.metaDescription, values }),
-        robots: { index: false, follow: true },
-      };
-    }
-  }
+  const { awards } = await getDictionary(locale);
   return buildPageMetadata({
     locale,
     path: '',

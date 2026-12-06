@@ -44,7 +44,7 @@ const AGE_INTERVALS: Record<AgeLimit, string> = {
  * no such report exists). It is joined sideways (`left join lateral`), one
  * lookup per row on the table's key (`company_id`, `period_end`).
  *
- * A row is comparable when it has a price, `parties = 1` (a group's price is
+ * A row is comparable when it has a price above 0, `parties = 1` (a group's price is
  * the whole group's), is not a framework agreement (it has no price of its
  * own), has a report with a turnover of 0 or more (a negative one is shown, never compared), and that report ended no more than
  * `REPORT_MAX_AGE_MONTHS` months before `decided`. Only a comparable row is
@@ -72,7 +72,7 @@ const report = new QueryBuilder()
   .limit(1)
   .as('report');
 
-const COMPARABLE = sql`(${awards.price} is not null and ${awards.parties} = 1 and not ${awards.framework} and ${report.turnover} >= 0 and ${report.periodEnd} >= ${awards.decided} - make_interval(months => ${REPORT_MAX_AGE_MONTHS}))`;
+const COMPARABLE = sql`(${awards.price} > 0 and ${awards.parties} = 1 and not ${awards.framework} and ${report.turnover} >= 0 and ${report.periodEnd} >= ${awards.decided} - make_interval(months => ${REPORT_MAX_AGE_MONTHS}))`;
 
 /** Price divided by turnover; a turnover of 0 counts as the largest share. Only for comparable rows. */
 const SHARE = sql`case when ${COMPARABLE} then (case when ${report.turnover} = 0 then 1e30 else ${awards.price} / ${report.turnover} end) end`;
@@ -110,11 +110,11 @@ const youngerThan = (age: AgeLimit | undefined): SQL | undefined =>
     ? undefined
     : sql`${companies.registered} > ${awards.decided} - ${AGE_INTERVALS[age]}::interval`;
 
-/** Comparable, with a price above 0, and the price at least the limit's part of the turnover (multiplied, never divided). */
+/** Comparable, and the price at least the limit's part of the turnover (multiplied, never divided). */
 const atLeastShare = (share: ShareLimit | undefined): SQL | undefined =>
   share === undefined
     ? undefined
-    : sql`(${COMPARABLE} and ${awards.price} > 0 and ${awards.price} * ${SHARE_FACTORS[share].price} >= ${report.turnover} * ${SHARE_FACTORS[share].turnover})`;
+    : sql`(${COMPARABLE} and ${awards.price} * ${SHARE_FACTORS[share].price} >= ${report.turnover} * ${SHARE_FACTORS[share].turnover})`;
 
 /** One winner's or one buyer's contracts, by exact id (an unset filter leaves every row in). */
 const exactly = ({ column, id }: { column: AnyColumn; id: string | undefined }): SQL | undefined =>

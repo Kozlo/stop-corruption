@@ -171,9 +171,6 @@ export const lv: Dictionary = {
         equity: 'Pašu kapitāls',
         employees: 'Darbinieki',
         empty: 'Sarakstā nav līgumu ar numuru {id}.',
-        metaTitle: 'Līgumi, ko ieguvis {name}',
-        metaDescription:
-          'Publiskie iepirkumi, kuros uzvarējis {name} (numurs {id}), ar gada pārskatiem no Uzņēmumu reģistra atvērtajiem datiem.',
       },
       buyer: {
         number: 'Reģistrācijas numurs',
@@ -185,9 +182,6 @@ export const lv: Dictionary = {
         oneTenderNote:
           'Šī daļa ietver visu veidu procedūras, kas ir sarakstā. Iepirkumu uzraudzības biroja paša rādītājs neiekļauj, cita starpā, tiešās piešķiršanas un ietvarlīgumus, tāpēc tā skaitlis par to pašu pasūtītāju ir zemāks.',
         empty: 'Sarakstā nav līgumu ar numuru {id}.',
-        metaTitle: 'Līgumi, ko piešķīris {name}',
-        metaDescription:
-          'Publiskie iepirkumi, ko piešķīris {name} (numurs {id}): kas uzvarēja, par cik un cik pretendentu pieteicās.',
       },
     },
     pagination: {
