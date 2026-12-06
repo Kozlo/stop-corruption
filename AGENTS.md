@@ -99,6 +99,19 @@ snapshots, and a component with nothing to get wrong has no test. A component wh
 reads the router is tested with `vi.mock('next/navigation', ...)` and nothing else mocked.
 Stories-as-tests do not exist here, the browser checks are in `e2e/`.
 
+**SQL is tested against a real Postgres.** `src/test-support/test-database.ts`
+gives a test the app's own `Database` (Neon's HTTP driver, as `getDb` builds it)
+over PGlite, an in-memory Postgres, with the migrations in `drizzle/` applied by
+Drizzle's migrator: `openTestDatabase({ client: new PGlite({ extensions: { pg_trgm } }) })`
+(the test creates PGlite, a dev dependency a file outside a test may not import;
+`migrations: n` stops after the first `n`, and `applyMigrations` applies the rest,
+to test a migration on rows that exist). `db.batch` runs in one PGlite transaction.
+A store that writes SQL takes the database as an argument (`databaseStore({ db })`,
+`reportsStore({ db })`) so a test can pass this one. Examples:
+`src/lib/schema.test.ts`, `src/services/reports-store.test.ts`. A new instance takes
+about half a second: open one per file in `beforeAll` and `reset()` between tests.
+It proves the SQL, not Neon's server (its version, limits, timeouts).
+
 ## How a page is built
 
 1. A folder under `src/app/[locale]/<name>/` with a `page.tsx`. It reads
@@ -127,7 +140,7 @@ Stories-as-tests do not exist here, the browser checks are in `e2e/`.
 `02-guides/migrating-to-cache-components.md`). Every page is prerendered at build time
 as a static shell, and what depends on the request or on data that is not cached streams in
 behind a `Suspense` boundary. `yarn build:check` prints `◐` for `/[locale]` (`/lv`, `/en`,
-`/ru`) and for `/[locale]/[...rest]`, `ƒ` for `/api/import` and `/unknown-address`, `○` for
+`/ru`) and for `/[locale]/[...rest]`, `ƒ` for `/api/import`, `/api/reports` and `/unknown-address`, `○` for
 robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no shell.
 
 - **The list page** (`(list)/page.tsx`) awaits `searchParams` below the boundary that

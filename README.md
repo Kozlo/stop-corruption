@@ -177,6 +177,20 @@ together.
   Register of Enterprises, looked up for new winners at import, retried at the
   end of every run for any winner with none (and weekly for one the register
   did not hold yet).
+- **Annual reports** of the winners (turnover, profit, equity, employees, for
+  financial years that ended in 2020 or later) come from the same datastore:
+  the Register of Enterprises' annual-report tables (`27fcc5ec-…`, one row per
+  report, joined on the statement to the income statements `d5fd17ef-…` and
+  the balance sheets `50ef4f26-…`). Only the company's own report (`UGP`) is
+  taken, never a group's (`UKGP`); a figure given in thousands is multiplied by
+  1,000, and a statement in another currency or scale is left out. A report is
+  keyed by the day its financial year ended (not always 31 December). A
+  company in the register is asked again 30 days after it was last asked
+  (`companies.reports_checked_at`), and its rows in `company_reports` are then
+  replaced whole, so a report the register withdrew disappears. The daily
+  import does up to 1,000 companies at the end of a run while 30 seconds of its
+  five minutes are left; a lookup that fails is logged and never fails the
+  import.
 - **Search** ignores case and Latvian diacritics: the import stores each name a
   second time normalized (`src/utils/search-text.ts`), and the typed text is
   normalized the same way.
@@ -189,8 +203,9 @@ together.
 one day; `?from=…&to=…` a range of at most 62 days, oldest first. An unchanged
 day costs one request (ETag). A day that is not published yet is recorded as
 `missing`, not as empty. The answer lists each day's status (`imported`,
-`unchanged`, `missing`, `failed`, `skipped` when the run's time ran out) and
-how many registration dates were filled. `import_days` in the database is the
+`unchanged`, `missing`, `failed`, `skipped` when the run's time ran out),
+how many registration dates were filled (`healed`) and how many companies'
+annual reports were asked for (`reportsChecked`). `import_days` in the database is the
 record of what was imported.
 
 When it stops, two things say so. The page shows "data up to" and a warning
@@ -209,7 +224,9 @@ No agent writes to the database. The order:
 
 1. Apply the migrations through Neon's **direct** address (the host without
    `-pooler`): `DATABASE_URL='<direct address>' yarn drizzle-kit migrate`.
-   `0000` enables `pg_trgm`, `0001` makes the tables.
+   `0000` enables `pg_trgm`, `0001` makes the tables, `0002` adds
+   `company_reports`, `companies.reports_checked_at` and `awards.parties`
+   (with a one-time fill of `parties` added by hand at the end of the file).
 2. Set `CRON_SECRET` (at least 16 characters) in the Vercel project.
 3. Merge, so production has the import (preview deployments are behind
    Vercel's sign-in, which `curl` cannot pass without a bypass secret).
@@ -224,6 +241,23 @@ No agent writes to the database. The order:
 
    A `skipped` or `failed` day: repeat the same range (imported days answer
    `unchanged` at once).
+
+5. Apply `0002` (the annual reports; it also fills `awards.parties` for the
+   rows already there) **before** the code that needs it is deployed: from
+   then on the import writes `parties` and reads `reports_checked_at`, and
+   fails on a database without them. Then fill the reports once, against
+   production, repeating the call until `left` is 0 (each call asks in batches
+   of 200 companies for up to 200 seconds, and answers
+   `{ "checked": …, "reports": …, "left": … }`; a status 500 with an `error`
+   means a lookup or a save failed: what was saved before it stays, call
+   again):
+
+   ```bash
+   curl -H "Authorization: Bearer $CRON_SECRET" "https://stop-corruption.vercel.app/api/reports"
+   ```
+
+   It is not in `vercel.json`: the daily import keeps the reports current after
+   the first fill.
 
 ## What it leaves out, and why
 

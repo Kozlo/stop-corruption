@@ -30,6 +30,42 @@ export const REGISTER_RESOURCE_ID = '25e80bf3-f107-4ab4-89ef-251b5b9374e9';
 
 export const REGISTER_TIMEOUT_MS = 15_000;
 
+/** The register's annual reports: one row per report (`id`, the period, the scale, the currency). */
+export const REPORTS_RESOURCE_ID = '27fcc5ec-c63b-4bfd-bb08-01f073a52d04';
+
+/** Income statements, by the report's `id` (`statement_id`): `net_turnover`, `net_income`. */
+export const INCOME_STATEMENTS_RESOURCE_ID = 'd5fd17ef-d32e-40cb-8399-82b780095af0';
+
+/** Balance sheets, by the report's `id` (`statement_id`): `equity`. */
+export const BALANCE_SHEETS_RESOURCE_ID = '50ef4f26-f410-4007-b296-22043ca3dc43';
+
+/** The company's own annual report. `UKGP` is a group's (larger) and is never taken. */
+export const REPORT_SOURCE_TYPE = 'UGP';
+
+/** Reports for financial years that ended on or after this day; since then every one is in euros. */
+export const REPORTS_FROM = '2020-01-01';
+
+/** The only currency taken; a statement in any other is left out. */
+export const REPORT_CURRENCY = 'EUR';
+
+/** What a figure is multiplied by for each `rounded_to_nearest`; any other scale is left out. */
+export const REPORT_SCALES: Readonly<Record<string, number>> = { ONES: 1, THOUSANDS: 1000 };
+
+/** Ids per reports query: 200 answered in under a second with about 1,000 rows (2026-12-06). */
+export const REPORTS_BATCH_SIZE = 200;
+
+/** Companies whose reports the daily import asks for at the end of one run. */
+export const REPORTS_RUN_LIMIT = 1000;
+
+/** The import asks for reports only while at least this much of the route's time is left. */
+export const REPORTS_MIN_LEFT_MS = 30_000;
+
+/** A company's reports are asked for again after this many days. */
+export const REPORTS_STALE_DAYS = 30;
+
+/** Rows per `INSERT` of reports: 9 columns each stay far below Postgres's 65,535 parameters. */
+export const REPORT_INSERT_CHUNK = 1000;
+
 /** Ids per register query (the datastore's own limit is not documented). */
 export const REGISTER_BATCH_SIZE = 200;
 

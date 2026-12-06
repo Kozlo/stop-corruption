@@ -36,6 +36,7 @@ const row = (n: number): AwardRecord => ({
   eisUrl: null,
   lowestOffer: null,
   highestOffer: null,
+  parties: 1,
 });
 
 describe('the awards upsert', () => {

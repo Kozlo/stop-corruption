@@ -2,6 +2,7 @@ import { readDayFile } from '@/test-support/iub-fixtures';
 import type {
   AwardRecord,
   CompanyRecord,
+  CompanyReport,
   DayFeed,
   DayRecord,
   FeedResponse,
@@ -10,24 +11,69 @@ import type {
   Register,
   RegisterEntry,
   Replacement,
+  ReportSource,
+  ReportsStore,
 } from '@/types/import';
 
 type StoredRow = AwardRecord & { current: boolean };
 
 /**
+ * The reports' part of the database, kept in memory: `checked` holds each
+ * company's check time (set to `now()` by a save), `reports` its reports.
+ */
+const memoryReports = ({
+  companies,
+  now,
+}: {
+  companies: Map<string, CompanyRecord>;
+  now: () => number;
+}) => {
+  const checked = new Map<string, number>();
+  const reports = new Map<string, CompanyReport[]>();
+  const due = (checkedBefore: Date) =>
+    [...companies.values()]
+      .filter((company) => company.source === 'datastore')
+      .map((company) => ({ id: company.companyId, at: checked.get(company.companyId) ?? null }))
+      .filter(({ at }) => at === null || at < checkedBefore.getTime())
+      .sort((a, b) => (a.at ?? -Infinity) - (b.at ?? -Infinity) || a.id.localeCompare(b.id))
+      .map(({ id }) => id);
+  const saves: string[][] = [];
+  const store: ReportsStore = {
+    reportsDue: ({ limit, checkedBefore }) => Promise.resolve(due(checkedBefore).slice(0, limit)),
+    countReportsDue: ({ checkedBefore }) => Promise.resolve(due(checkedBefore).length),
+    saveReports: ({ ids, reports: found }) => {
+      saves.push(ids);
+      for (const id of ids) {
+        reports.set(
+          id,
+          found.filter((report) => report.companyId === id)
+        );
+        checked.set(id, now());
+      }
+      return Promise.resolve();
+    },
+  };
+  return { store, checked, reports, saves };
+};
+
+/**
  * The database as the import sees it, kept in memory, with the rules the SQL
  * has: a new row is current unless a replacement names its notice, a row that
  * exists keeps its `current` when it is written again, the rows of replaced
- * notices become not current. The SQL itself is checked as text.
+ * notices become not current. The SQL itself is checked as text in
+ * `import-store.test.ts`, and against a real Postgres (`test-database.ts`)
+ * in `import-store-database.test.ts` and `reports-store.test.ts`.
  */
-export const memoryStore = () => {
+export const memoryStore = ({ now = () => 0 }: { now?: () => number } = {}) => {
   const rows = new Map<string, StoredRow>();
   const stale = new Set<string>();
   const links: Replacement[] = [];
   const days = new Map<string, DayRecord>();
   const companies = new Map<string, CompanyRecord>();
   const writes = { saveDay: 0, saveCompanies: 0 };
+  const reported = memoryReports({ companies, now });
   const store: ImportStore = {
+    ...reported.store,
     readDay: ({ day }) => {
       const record = days.get(day);
       return Promise.resolve(record ? { status: record.status, etag: record.etag } : null);
@@ -88,7 +134,7 @@ export const memoryStore = () => {
   };
   const currentOf = (noticeId: string) =>
     [...rows.values()].filter((row) => row.noticeId === noticeId).map((row) => row.current);
-  return { store, rows, links, days, companies, writes, currentOf, stale };
+  return { store, rows, links, days, companies, writes, currentOf, stale, reported };
 };
 
 export const feedOf = (
@@ -120,6 +166,32 @@ export const registerOf = (entries: RegisterEntry[]): Register & { asked: string
   };
 };
 
+/** The register's annual reports, from a list; records each batch of ids it was asked for. */
+export const reportsOf = (reports: CompanyReport[]): ReportSource & { asked: string[][] } => {
+  const asked: string[][] = [];
+  return {
+    asked,
+    lookup: ({ ids }) => {
+      asked.push(ids);
+      return Promise.resolve(reports.filter((report) => ids.includes(report.companyId)));
+    },
+  };
+};
+
+/** A report of a made-up company, any field replaced by `overrides`. */
+export const reportOf = (overrides: Partial<CompanyReport> = {}): CompanyReport => ({
+  companyId: '40000000001',
+  periodEnd: '2024-12-31',
+  periodStart: '2024-01-01',
+  turnover: 125000,
+  profit: 8000,
+  equity: 40000,
+  employees: 7,
+  statementId: 1001,
+  filed: '2025-05-20',
+  ...overrides,
+});
+
 export const notices = ({
   name,
   etag = '"e1"',
@@ -136,10 +208,12 @@ export const depsOf = ({
   store,
   feed,
   register = registerOf([]),
+  reports = reportsOf([]),
   now = () => 0,
 }: {
   store: ImportStore;
   feed: DayFeed;
   register?: Register;
+  reports?: ReportSource;
   now?: () => number;
-}): ImportDeps => ({ store, feed, register, now });
+}): ImportDeps => ({ store, feed, register, reports, now });

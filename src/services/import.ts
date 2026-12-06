@@ -6,6 +6,8 @@ import {
   IMPORT_BUDGET_MS,
   IMPORT_ROUTE_LIMIT_MS,
   REGISTER_BATCH_SIZE,
+  REPORTS_MIN_LEFT_MS,
+  REPORTS_RUN_LIMIT,
 } from '@/constants/import';
 import type {
   CompanyRecord,
@@ -18,6 +20,8 @@ import type {
 } from '@/types/import';
 import { extractDay } from '@/utils/extract-awards';
 import { datastoreRegister } from '@/services/register-lookup';
+import { datastoreReports } from '@/services/report-lookup';
+import { refreshReports } from '@/services/company-reports';
 import { databaseStore } from '@/services/import-store';
 import { iubFeed } from '@/services/iub-feed';
 
@@ -216,14 +220,17 @@ const liveDeps = (): ImportDeps => ({
   store: databaseStore(),
   feed: iubFeed,
   register: datastoreRegister,
+  reports: datastoreReports,
   now: Date.now,
 });
 
 /**
  * The days in the order given (oldest first), one at a time, then the
- * register lookups that are owed. A day that would start after the time
- * budget is reported `skipped`, for the next run; the lookups are left out
- * when too little of the route's time remains (the next run does them).
+ * register lookups that are owed, then the annual reports of up to
+ * `REPORTS_RUN_LIMIT` due companies while `REPORTS_MIN_LEFT_MS` of the route's
+ * time is left. A day that would start after the time budget is reported
+ * `skipped`, for the next run; the lookups are left out when too little of the
+ * route's time remains (the next run does them). Neither lookup fails the run.
  */
 export const runImport = async ({
   days,
@@ -240,5 +247,10 @@ export const runImport = async ({
   }
   const left = IMPORT_ROUTE_LIMIT_MS - (deps.now() - started);
   const healed = left < HEAL_MIN_LEFT_MS ? 0 : await healCompanies({ deps });
-  return { days: reports, healed };
+  const { checked } = await refreshReports({
+    deps,
+    limit: REPORTS_RUN_LIMIT,
+    until: started + IMPORT_ROUTE_LIMIT_MS - REPORTS_MIN_LEFT_MS,
+  });
+  return { days: reports, healed, reportsChecked: checked };
 };

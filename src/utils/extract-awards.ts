@@ -102,6 +102,7 @@ const buildRow = ({ context, party, index }: { context: Context; party: Party; i
     eisUrl: contract.url,
     lowestOffer: lot.tenderingProcess.tenderValueLowest,
     highestOffer: lot.tenderingProcess.tenderValueHighest,
+    parties: winner.winnerBusinessParties.length,
   };
   return row;
 };
