@@ -104,6 +104,14 @@ export const awards = pgTable(
     index('awards_decided_idx').on(table.decided.desc().nullsLast(), table.id.desc()).where(LISTED),
     index('awards_price_idx').on(table.price.desc().nullsLast(), table.id.desc()).where(LISTED),
     index('awards_offers_idx').on(table.offers.desc().nullsLast(), table.id.desc()).where(LISTED),
+    // One company's and one buyer's contracts (the list's `winnerId` and
+    // `authorityId` filters and their panels), newest first.
+    index('awards_winner_company_idx')
+      .on(table.winnerCompanyId, table.decided.desc().nullsLast(), table.id.desc())
+      .where(LISTED),
+    index('awards_authority_id_idx')
+      .on(table.authorityId, table.decided.desc().nullsLast(), table.id.desc())
+      .where(LISTED),
     // The import marks a notice's rows replaced by notice id.
     index('awards_notice_id_idx').on(table.noticeId),
   ]
