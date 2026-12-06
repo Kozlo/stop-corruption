@@ -16,7 +16,7 @@ import { readReports } from '@/utils/read-reports';
 /** The envelope only: each record is read on its own, so one odd statement cannot sink the batch. */
 const responseSchema = z.object({
   success: z.literal(true),
-  result: z.object({ records: z.array(z.unknown()) }),
+  result: z.object({ records: z.array(z.unknown()), records_truncated: z.boolean().nullish() }),
 });
 
 /**
@@ -44,7 +44,7 @@ export const reportsSql = ({ ids }: { ids: string[] }): string | null => {
 /**
  * One query for the ids. A company with no report is missing from the answer
  * ("asked, has none"). A statement that cannot be read is left out and counted
- * in the log. Throws when the datastore fails or answers in another shape.
+ * in the log. Throws when the datastore fails, answers in another shape, or cuts its answer.
  */
 const lookup: ReportSource['lookup'] = async ({ ids }) => {
   const statement = reportsSql({ ids });
@@ -52,7 +52,11 @@ const lookup: ReportSource['lookup'] = async ({ ids }) => {
   const url = `${REGISTER_SQL_URL}?${new URLSearchParams({ sql: statement })}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(REGISTER_TIMEOUT_MS) });
   if (!response.ok) throw new Error(`The register's reports answered HTTP ${response.status}`);
-  const { records } = responseSchema.parse(await response.json()).result;
+  const { records, records_truncated: truncated } = responseSchema.parse(
+    await response.json()
+  ).result;
+  // A cut answer would pass for a complete one: companies beyond the cut would lose their reports.
+  if (truncated === true) throw new Error("The register's reports answer was cut (truncated)");
   const { reports, leftOut } = readReports({ records });
   if (leftOut > 0) console.warn(`${leftOut} annual report statement(s) left out, unreadable`);
   return reports;

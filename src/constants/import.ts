@@ -63,6 +63,15 @@ export const REPORTS_MIN_LEFT_MS = 30_000;
 /** A company's reports are asked for again after this many days. */
 export const REPORTS_STALE_DAYS = 30;
 
+/** A figure of this size or more, in euros, does not fit `numeric(16, 2)`: its statement is left out. */
+export const MAX_REPORT_FIGURE = 1e14;
+
+/** The largest value of an `integer` column: more employees than this leaves the statement out. */
+export const MAX_EMPLOYEES = 2_147_483_647;
+
+/** The longest a failure is told in a log line or an answer. */
+export const MAX_ERROR_LENGTH = 300;
+
 /** Rows per `INSERT` of reports: 9 columns each stay far below Postgres's 65,535 parameters. */
 export const REPORT_INSERT_CHUNK = 1000;
 

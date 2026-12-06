@@ -111,6 +111,15 @@ describe('lookup', () => {
     expect(await datastoreReports.lookup({ ids: ['40000000001'] })).toEqual([]);
   });
 
+  it('throws on an answer the datastore says is cut, so that nothing of it is saved', async () => {
+    stubFetch({
+      body: { success: true, result: { records: [record({})], records_truncated: true } },
+    });
+    await expect(datastoreReports.lookup({ ids: ['40000000001'] })).rejects.toThrow(
+      /cut|truncated/i
+    );
+  });
+
   it('makes no request for ids that are not 11 digits', async () => {
     const fetchMock = stubFetch({ body: { success: true, result: { records: [] } } });
     expect(await datastoreReports.lookup({ ids: ['1; drop table x'] })).toEqual([]);
