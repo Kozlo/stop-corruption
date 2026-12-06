@@ -30,31 +30,37 @@ const staleBefore = ({ now }: { now: number }) => new Date(now - REPORTS_STALE_D
  * A batch whose save failed, company by company: each saved on its own. A
  * company whose own save fails is marked as checked (its stored reports stay as
  * they were, and it is not asked for again until it is due) and its id logged,
- * so one statement the database refuses cannot hold the queue.
+ * so one statement the database refuses cannot hold the queue. It is a request
+ * per company, so it stops when `deps.now()` reaches `until`: the companies
+ * not reached stay due.
  */
 const saveOneByOne = async ({
   deps,
   ids,
   reports,
+  until,
 }: {
   deps: ReportsDeps;
   ids: string[];
   reports: CompanyReport[];
-}): Promise<number> => {
-  let saved = 0;
+  until: number;
+}): Promise<{ checked: number; reports: number }> => {
+  const done = { checked: 0, reports: 0 };
   for (const id of ids) {
+    if (deps.now() >= until) break;
     const own = reports.filter((report) => report.companyId === id);
     try {
       await deps.store.saveReports({ ids: [id], reports: own });
-      saved += own.length;
+      done.reports += own.length;
     } catch (error) {
       console.warn(
         `Annual reports of ${id} could not be saved, marked checked: ${describe(error)}`
       );
       await deps.store.markReportsChecked({ ids: [id] });
     }
+    done.checked += 1;
   }
-  return saved;
+  return done;
 };
 
 /**
@@ -65,10 +71,12 @@ const checkBatch = async ({
   deps,
   limit,
   checkedBefore,
+  until,
 }: {
   deps: ReportsDeps;
   limit: number;
   checkedBefore: Date;
+  until: number;
 }) => {
   const ids = await deps.store.reportsDue({ limit, checkedBefore });
   if (ids.length === 0) return null;
@@ -78,7 +86,7 @@ const checkBatch = async ({
     return { checked: ids.length, reports: reports.length };
   } catch (error) {
     console.warn(`Annual reports of a batch could not be saved, one by one: ${describe(error)}`);
-    return { checked: ids.length, reports: await saveOneByOne({ deps, ids, reports }) };
+    return saveOneByOne({ deps, ids, reports, until });
   }
 };
 
@@ -104,7 +112,7 @@ export const refreshReports = async ({
   try {
     while (run.checked < limit && deps.now() < until) {
       const size = Math.min(REPORTS_BATCH_SIZE, limit - run.checked);
-      const batch = await checkBatch({ deps, limit: size, checkedBefore });
+      const batch = await checkBatch({ deps, limit: size, checkedBefore, until });
       if (batch === null) break;
       run.checked += batch.checked;
       run.reports += batch.reports;

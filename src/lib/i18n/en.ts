@@ -202,7 +202,7 @@ export const en = {
     description: 'Where each figure comes from, what each mark means and what it does not mean.',
     what: {
       title: 'What this is',
-      body: 'Every public procurement contract award published by the Procurement Monitoring Bureau since 25 October 2023, one row per winner, joined to the Register of Enterprises’ open data. Updated every night.',
+      body: 'Every public procurement contract award published by the Procurement Monitoring Bureau since 25 October 2023, one row per winner of each lot, joined to the Register of Enterprises’ open data. Updated every night.',
       links:
         'A winner’s name and a buyer’s name in the list are links to that company’s or that buyer’s contracts. Above the list stands a panel: for a company, its facts from the register and its annual reports; for a buyer, the number of its contracts, the number of different winners and the share of contracts with one tender.',
     },
