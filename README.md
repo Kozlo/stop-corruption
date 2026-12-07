@@ -337,8 +337,9 @@ No agent writes to the database. The order:
    request, oldest first, against `https://pretkorupciju.lv` (`--site` for
    another; plain `http:` only for `localhost`, `127.0.0.1` and `[::1]`, so
    the secret is never sent unencrypted), and prints one line per request: the range, the days imported,
-   the rows written and how long it took. A request takes up to five minutes,
-   so the whole walk takes some hours. The import stops starting days after
+   the rows written and how long it took. A request can take up to five
+   minutes, but in the walk of 7 December 2026 the last four requests took 4
+   to 9 seconds each: expect minutes, not hours. The import stops starting days after
    200 seconds and answers the rest `skipped`: the walk goes on from the first
    day that is `skipped` or `failed`, after a pause of 15 seconds when that day
    failed. A day that fails three times in a row is stepped over, with a line
