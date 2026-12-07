@@ -7,13 +7,17 @@
 //
 // A range of at most 31 days per request, oldest first. The import stops
 // starting days after 200 seconds and reports the rest `skipped`; the walk goes
-// on from the first day that is `skipped` or `failed`. A day that fails three
-// times in a row is stepped over, listed at the end, and the exit code is 1.
-// A request with no import's answer (no answer, a time-out, another status)
-// says nothing about a day: three in a row stop the walk with code 2 and the
-// day to start again from (`--from`). A wrong secret (401), a refused range
-// (400) or a redirect (3xx: `--site` is not the address the site answers on;
-// `https://www.…` redirects) stops it at once, also with code 2.
+// on from the first day that is `skipped` or `failed`, after a pause of 15
+// seconds when that day failed. A day that fails three times in a row is
+// stepped over, with a line at once (the import's error text when it gave one),
+// and the exit code is 1. Three days stepped over in a row, with no day read in
+// between, are an outage: the walk stops with code 2 and `--from` the first of
+// them. A request with no import's answer (no answer, a time-out, another
+// status) says nothing about a day: three in a row stop the walk with code 2
+// and the day to start again from (`--from`). A wrong secret (401), a refused
+// range (400) or a redirect (3xx: `--site` is not the address the site answers
+// on; `https://www.…` redirects) stops it at once, also with code 2. The days
+// stepped over are listed before every exit, whatever its code.
 // `--dry-run` prints the ranges and asks nothing.
 //
 // Plain Node, no package. The decisions are in `src/utils/reimport-walk.ts`,
@@ -30,8 +34,11 @@ import {
   isDay,
   nextRange,
   nextState,
+  pauseBeforeNext,
   readAnswer,
   startWalk,
+  steppedOverLine,
+  steppedOverList,
   stopReason,
   yesterdayInRiga,
 } from '../src/utils/reimport-walk.ts';
@@ -39,7 +46,7 @@ import {
 /** Longer than the route's 300 seconds, so the site, not this script, ends a request. */
 const REQUEST_TIMEOUT_MS = 330_000;
 
-/** A pause after a request that failed outright, so a site that is down is not asked at once again. */
+/** A pause after a request that failed outright, or before a failed day is asked again, so a site that is down is not asked at once again. */
 const RETRY_PAUSE_MS = 15_000;
 
 const usage = (message) => {
@@ -98,6 +105,16 @@ const dryRun = ({ from, end, site }) => {
   console.log(`${ranges.length} requests to ${site.origin}, if every day is read at the first try`);
 };
 
+const printSteppedOver = ({ steppedOver }) => {
+  for (const line of steppedOverList({ steppedOver })) console.log(line);
+};
+
+/** Lists the days stepped over so far, then stops with code 2. */
+const stopWalk = ({ message, steppedOver }) => {
+  printSteppedOver({ steppedOver });
+  usage(`stopped: ${message}`);
+};
+
 const walk = async ({ from, end, site, secret }) => {
   let state = startWalk({ from, end });
   let range = nextRange({ state });
@@ -106,11 +123,16 @@ const walk = async ({ from, end, site, secret }) => {
     const answer = readAnswer(await ask({ url: importUrl({ site, range }), secret }));
     const seconds = Math.round((Date.now() - started) / 1000);
     console.log(describeRequest({ range, answer, seconds }));
-    if (answer.kind === 'fatal') usage(`stopped: ${answer.message}`);
-    state = nextState({ state, range, answer });
+    if (answer.kind === 'fatal')
+      stopWalk({ message: answer.message, steppedOver: state.steppedOver });
+    const after = nextState({ state, range, answer });
+    const steppedLine = steppedOverLine({ before: state, after, answer });
+    if (steppedLine !== null) console.log(steppedLine);
+    const pause = pauseBeforeNext({ before: state, after, answer });
+    state = after;
     const stop = stopReason({ state });
-    if (stop !== null) usage(`stopped: ${stop}`);
-    if (answer.kind === 'error') await new Promise((done) => setTimeout(done, RETRY_PAUSE_MS));
+    if (stop !== null) stopWalk({ message: stop, steppedOver: state.steppedOver });
+    if (pause) await new Promise((done) => setTimeout(done, RETRY_PAUSE_MS));
     range = nextRange({ state });
   }
   return state.steppedOver;
@@ -131,9 +153,8 @@ const main = async () => {
     console.log(`Done: every day from ${from} to ${end} was read again.`);
     return;
   }
-  console.log(`Done, except ${steppedOver.length} day(s) that failed three times in a row:`);
-  for (const day of steppedOver) console.log(`  ${day}`);
-  console.log(`Read one again with: /api/import?date=<day>&force=1`);
+  console.log(`Done from ${from} to ${end}, except:`);
+  printSteppedOver({ steppedOver });
   process.exitCode = 1;
 };
 

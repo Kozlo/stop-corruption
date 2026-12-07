@@ -331,9 +331,14 @@ No agent writes to the database. The order:
    the rows written and how long it took. A request takes up to five minutes,
    so the whole walk takes some hours. The import stops starting days after
    200 seconds and answers the rest `skipped`: the walk goes on from the first
-   day that is `skipped` or `failed`. A day that fails three times in a row is
-   stepped over and listed at the end, and the exit code is then 1 (read such
-   a day again with `?date=…&force=1`). A request the site does not answer (no
+   day that is `skipped` or `failed`, after a pause of 15 seconds when that day
+   failed. A day that fails three times in a row is stepped over, with a line
+   at once that names it and gives the import's error for it, and the exit
+   code is then 1 (read such a day again with `?date=…&force=1`). Three days
+   stepped over in a row, with no day read in between, are an outage of the
+   feed or the database: the walk stops with code 2 and says to start again
+   with `--from` the first of them. Whatever the exit, the days stepped over
+   are listed before it. A request the site does not answer (no
    answer, a time-out, a status other than the import's) counts against no
    day: three in a row stop the walk with code 2 and say from which day to
    start again (`--from`). A refused secret (401) or range (400), or a
