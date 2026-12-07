@@ -1,5 +1,5 @@
 /** The pages that search engines may list, as paths below the locale (`''` is the home page, the list). */
-export const PUBLIC_PATHS = [''];
+export const PUBLIC_PATHS = ['', '/about'];
 
 /** The project's source, for the footer. */
 export const REPO_URL = 'https://github.com/Kozlo/stop-corruption';

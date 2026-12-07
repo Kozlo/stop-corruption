@@ -1,7 +1,15 @@
 import 'server-only';
-import { AWARDS_PAGE_SIZE } from '@/constants/awards';
-import { FIXTURE_ROWS } from '@/services/awards-fixture-rows';
-import type { AgeLimit, AwardRow, AwardsPage, AwardsQuery } from '@/types/award';
+import { AWARDS_PAGE_SIZE, PANEL_REPORTS_SHOWN, SHARE_FACTORS } from '@/constants/awards';
+import { FIXTURE_REPORTS, FIXTURE_ROWS, FIXTURE_TERMINATED } from '@/services/awards-fixture-rows';
+import type {
+  AgeLimit,
+  AwardRow,
+  AwardsPage,
+  AwardsQuery,
+  BuyerFacts,
+  PanelReport,
+  WinnerFacts,
+} from '@/types/award';
 import { toSearchText } from '@/utils/search-text';
 
 const AGE_DAYS: Record<AgeLimit, number> = { '6m': 183, '1y': 365, '2y': 730 };
@@ -23,6 +31,27 @@ const within = ({
   return (min === undefined || value >= min) && (max === undefined || value <= max);
 };
 
+/** The share filter, as `atLeastShare` in `awards.ts` has it: comparable, a price above 0, and the multiplied comparison. */
+const matchesShare = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean => {
+  if (query.share === undefined) return true;
+  const factors = SHARE_FACTORS[query.share];
+  return (
+    row.comparable &&
+    row.price !== null &&
+    row.turnover !== null &&
+    row.price > 0 &&
+    row.price * factors.price >= row.turnover * factors.turnover
+  );
+};
+
+/** The two exact filters: one winner, one buyer. */
+const matchesIds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  (query.winnerId === undefined || row.winnerCompanyId === query.winnerId) &&
+  (query.authorityId === undefined || row.authorityId === query.authorityId);
+
+const youngEnough = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  query.age === undefined || (row.ageDays !== null && row.ageDays < AGE_DAYS[query.age]);
+
 const matches = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
   includes({ value: row.authorityName, text: query.authority }) &&
   includes({ value: row.winnerName, text: query.winner }) &&
@@ -30,7 +59,9 @@ const matches = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean
   within({ value: row.offers, min: query.offersMin, max: query.offersMax }) &&
   within({ value: row.decided, min: query.from, max: query.to }) &&
   (query.buyerKind === undefined || row.buyerKind === query.buyerKind) &&
-  (query.age === undefined || (row.ageDays !== null && row.ageDays < AGE_DAYS[query.age]));
+  matchesShare({ row, query }) &&
+  matchesIds({ row, query }) &&
+  youngEnough({ row, query });
 
 const SORT_VALUES: Record<AwardsQuery['sort'], (row: AwardRow) => number | string | null> = {
   decided: (row) => row.decided,
@@ -39,6 +70,12 @@ const SORT_VALUES: Record<AwardsQuery['sort'], (row: AwardRow) => number | strin
   winner: (row) => row.winnerName,
   authority: (row) => row.authorityName,
   registered: (row) => row.registered,
+  turnover: (row) => row.turnover,
+  // The same as `SHARE` in `awards.ts`: a turnover of 0 is the largest share.
+  share: (row) => {
+    if (!row.comparable || row.price === null || row.turnover === null) return null;
+    return row.turnover === 0 ? 1e30 : row.price / row.turnover;
+  },
 };
 
 const compare = ({ first, second }: { first: number | string; second: number | string }): number =>
@@ -71,5 +108,68 @@ export const listFixtureAwards = ({ query }: { query: AwardsQuery }): AwardsPage
     page,
     pageCount,
     pageSize: AWARDS_PAGE_SIZE,
+  };
+};
+
+/** The newest row first, as the real panels read the name (decision day, then id). */
+const newestFirst = (rows: AwardRow[]): AwardRow[] =>
+  [...rows].sort(
+    (first, second) =>
+      (second.decided ?? '').localeCompare(first.decided ?? '') || second.id.localeCompare(first.id)
+  );
+
+const distinct = (values: Array<string | null>): number =>
+  new Set(values.filter((value) => value !== null)).size;
+
+/** The reports the rows carry, then the fixture's own (which win for the same year), newest first. */
+const reportsOf = ({ rows, winnerId }: { rows: AwardRow[]; winnerId: string }): PanelReport[] => {
+  const byEnd = new Map<string, PanelReport>();
+  for (const row of rows) {
+    if (row.reportPeriodStart === null || row.reportPeriodEnd === null) continue;
+    byEnd.set(row.reportPeriodEnd, {
+      periodStart: row.reportPeriodStart,
+      periodEnd: row.reportPeriodEnd,
+      turnover: row.turnover,
+      profit: null,
+      equity: null,
+      employees: row.employees,
+    });
+  }
+  for (const report of FIXTURE_REPORTS[winnerId] ?? []) byEnd.set(report.periodEnd, report);
+  return [...byEnd.values()]
+    .sort((first, second) => second.periodEnd.localeCompare(first.periodEnd))
+    .slice(0, PANEL_REPORTS_SHOWN);
+};
+
+/** What `loadWinnerPanel` answers when the browser checks run, from the made-up rows. */
+export const fixtureWinnerPanel = ({ winnerId }: { winnerId: string }): WinnerFacts => {
+  const rows = newestFirst(FIXTURE_ROWS.filter((row) => row.winnerCompanyId === winnerId));
+  return {
+    companyId: winnerId,
+    name: rows.find((row) => row.winnerName !== null)?.winnerName ?? null,
+    registered: rows[0]?.registered ?? null,
+    terminated: FIXTURE_TERMINATED[winnerId] ?? null,
+    reports: reportsOf({ rows, winnerId }),
+    contracts: rows.length,
+    buyers: distinct(rows.map((row) => row.authorityId)),
+  };
+};
+
+/** What `loadBuyerPanel` answers when the browser checks run. */
+export const fixtureBuyerPanel = ({ authorityId }: { authorityId: string }): BuyerFacts => {
+  const rows = newestFirst(FIXTURE_ROWS.filter((row) => row.authorityId === authorityId));
+  const stated = rows.filter((row) => row.offers !== null);
+  return {
+    authorityId,
+    name: rows.find((row) => row.authorityName !== null)?.authorityName ?? null,
+    contracts: rows.length,
+    // The fixture's person row has a name, to prove the page never shows it; the real data has none.
+    winners: distinct(
+      rows.map((row) =>
+        row.winnerKind === 'person' ? null : (row.winnerCompanyId ?? row.winnerName)
+      )
+    ),
+    withOffers: stated.length,
+    singleOffer: stated.filter((row) => row.offers === 1).length,
   };
 };

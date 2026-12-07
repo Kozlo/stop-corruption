@@ -1,15 +1,33 @@
 import 'server-only';
-import { and, count, eq, gte, ilike, lte, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  lt,
+  lte,
+  sql,
+  type AnyColumn,
+  type SQL,
+} from 'drizzle-orm';
+import { QueryBuilder } from 'drizzle-orm/pg-core';
 import { cacheLife, cacheTag } from 'next/cache';
-import { AWARDS_CACHE_TAG, AWARDS_PAGE_SIZE } from '@/constants/awards';
+import {
+  AWARDS_CACHE_TAG,
+  AWARDS_PAGE_SIZE,
+  REPORT_MAX_AGE_MONTHS,
+  SHARE_FACTORS,
+} from '@/constants/awards';
 import { getDb, type Database } from '@/lib/db';
-import { awards, companies } from '@/lib/schema';
-import type { AgeLimit, AwardSort, AwardsPage, AwardsQuery } from '@/types/award';
+import { awards, companies, companyReports } from '@/lib/schema';
+import type { AgeLimit, AwardSort, AwardsPage, AwardsQuery, ShareLimit } from '@/types/award';
 import { escapeLike } from '@/utils/escape-like';
 import { toSearchText } from '@/utils/search-text';
 
 /** The same condition as the indexes' `WHERE`, so the planner can use them. */
-const LISTED = sql`${awards.current} and not ${awards.cancelled}`;
+export const LISTED = sql`${awards.current} and not ${awards.cancelled}`;
 
 const AGE_INTERVALS: Record<AgeLimit, string> = {
   '6m': '6 months',
@@ -17,7 +35,51 @@ const AGE_INTERVALS: Record<AgeLimit, string> = {
   '2y': '2 years',
 };
 
-const SORT_COLUMNS: Record<AwardSort, AnyColumn> = {
+/*
+ * The winner's turnover beside the price: one definition, used by the row, the
+ * filter and the sort.
+ *
+ * The report of a row is the winner's row in `company_reports` with the latest
+ * `period_end` before the row's `decided` day (none when `decided` is null or
+ * no such report exists). It is joined sideways (`left join lateral`), one
+ * lookup per row on the table's key (`company_id`, `period_end`).
+ *
+ * A row is comparable when it has a price above 0, `parties = 1` (a group's price is
+ * the whole group's), is not a framework agreement (it has no price of its
+ * own), has a report with a turnover of 0 or more (a negative one is shown, never compared), and that report ended no more than
+ * `REPORT_MAX_AGE_MONTHS` months before `decided`. Only a comparable row is
+ * marked, matched by the `share` filter, or ordered by the `share` sort.
+ *
+ * What the page and the count do: the page query always joins the report (it
+ * shows it, and the join runs for the 25 rows kept, or as many as the sort
+ * needs). The count query joins reports only when the `share` filter is set.
+ */
+const report = new QueryBuilder()
+  .select({
+    periodStart: companyReports.periodStart,
+    periodEnd: companyReports.periodEnd,
+    turnover: companyReports.turnover,
+    employees: companyReports.employees,
+  })
+  .from(companyReports)
+  .where(
+    and(
+      eq(companyReports.companyId, awards.winnerCompanyId),
+      lt(companyReports.periodEnd, awards.decided)
+    )
+  )
+  .orderBy(desc(companyReports.periodEnd))
+  .limit(1)
+  .as('report');
+
+const COMPARABLE = sql`(${awards.price} > 0 and ${awards.parties} = 1 and not ${awards.framework} and ${report.turnover} >= 0 and ${report.periodEnd} >= ${awards.decided} - make_interval(months => ${REPORT_MAX_AGE_MONTHS}))`;
+
+/** Price divided by turnover; a turnover of 0 counts as the largest share. Only for comparable rows. */
+const SHARE = sql`case when ${COMPARABLE} then (case when ${report.turnover} = 0 then 1e30 else ${awards.price} / ${report.turnover} end) end`;
+
+const SORT_COLUMNS: Record<AwardSort, AnyColumn | SQL> = {
+  turnover: report.turnover,
+  share: SHARE,
   decided: awards.decided,
   price: awards.price,
   offers: awards.offers,
@@ -48,6 +110,16 @@ const youngerThan = (age: AgeLimit | undefined): SQL | undefined =>
     ? undefined
     : sql`${companies.registered} > ${awards.decided} - ${AGE_INTERVALS[age]}::interval`;
 
+/** Comparable, and the price at least the limit's part of the turnover (multiplied, never divided). */
+const atLeastShare = (share: ShareLimit | undefined): SQL | undefined =>
+  share === undefined
+    ? undefined
+    : sql`(${COMPARABLE} and ${awards.price} * ${SHARE_FACTORS[share].price} >= ${report.turnover} * ${SHARE_FACTORS[share].turnover})`;
+
+/** One winner's or one buyer's contracts, by exact id (an unset filter leaves every row in). */
+const exactly = ({ column, id }: { column: AnyColumn; id: string | undefined }): SQL | undefined =>
+  id === undefined ? undefined : eq(column, id);
+
 /** The rows a query asks for: only current, not cancelled awards, then each filter set. */
 export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
   and(
@@ -61,7 +133,10 @@ export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
     atLeast({ column: awards.decided, value: query.from }),
     atMost({ column: awards.decided, value: query.to }),
     isBuyerKind(query.buyerKind),
-    youngerThan(query.age)
+    youngerThan(query.age),
+    atLeastShare(query.share),
+    exactly({ column: awards.winnerCompanyId, id: query.winnerId }),
+    exactly({ column: awards.authorityId, id: query.authorityId })
   );
 
 /** The sort column, then `id` to break ties; a row with no value comes last either way. */
@@ -92,9 +167,17 @@ const ROW = {
   offers: awards.offers,
   decided: awards.decided,
   eisUrl: awards.eisUrl,
+  parties: awards.parties,
+  reportPeriodStart: report.periodStart,
+  reportPeriodEnd: report.periodEnd,
+  turnover: report.turnover,
+  employees: report.employees,
+  // No report makes the test unknown (null), which is not comparable.
+  comparable: sql<boolean>`coalesce(${COMPARABLE}, false)`.mapWith(Boolean),
 };
 
 const joinCompanies = eq(companies.companyId, awards.winnerCompanyId);
+const joinReport = sql`true`;
 
 /** One page of rows, `page` counted from 1. */
 export const selectAwardsPage = ({
@@ -110,18 +193,24 @@ export const selectAwardsPage = ({
     .select(ROW)
     .from(awards)
     .leftJoin(companies, joinCompanies)
+    .leftJoinLateral(report, joinReport)
     .where(awardsFilter(query))
     .orderBy(...awardsOrder(query))
     .limit(AWARDS_PAGE_SIZE)
     .offset((page - 1) * AWARDS_PAGE_SIZE);
 
 /** How many rows the query finds in all. */
-export const countAwards = ({ db, query }: { db: Database; query: AwardsQuery }) =>
-  db
+export const countAwards = ({ db, query }: { db: Database; query: AwardsQuery }) => {
+  const counting = db
     .select({ total: count() })
     .from(awards)
     .leftJoin(companies, joinCompanies)
-    .where(awardsFilter(query));
+    .$dynamic();
+  // The reports are looked up only when the filter needs them.
+  return (
+    query.share === undefined ? counting : counting.leftJoinLateral(report, joinReport)
+  ).where(awardsFilter(query));
+};
 
 const pageCountOf = (total: number): number => Math.max(1, Math.ceil(total / AWARDS_PAGE_SIZE));
 

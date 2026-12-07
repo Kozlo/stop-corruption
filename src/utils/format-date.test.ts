@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatEuros } from '@/utils/format-date';
+import { formatDate, formatEuros, formatPercent, formatTimes } from '@/utils/format-date';
 
 describe('formatDate', () => {
   it('writes the day in the language, without a shift', () => {
@@ -23,5 +23,25 @@ describe('formatEuros', () => {
     expect(spaced(formatEuros({ amount: 8200, locale: 'lv' }))).toBe('8 200 €');
     expect(spaced(formatEuros({ amount: 8200, locale: 'ru' }))).toBe('8 200 €');
     expect(formatEuros({ amount: 8200, locale: 'en' })).toBe('€8,200');
+  });
+});
+
+describe('formatTimes', () => {
+  it('chooses its digits after rounding', () => {
+    expect(formatTimes({ times: 9.96, locale: 'en' })).toBe('10');
+    expect(formatTimes({ times: 9.94, locale: 'en' })).toBe('9.9');
+    expect(formatTimes({ times: 2.5, locale: 'en' })).toBe('2.5');
+    expect(formatTimes({ times: 12.4, locale: 'en' })).toBe('12');
+    expect(formatTimes({ times: 2.5, locale: 'lv' })).toBe('2,5');
+  });
+});
+
+describe('formatPercent', () => {
+  it('never reads 100% unless it is all, nor 0% unless it is none', () => {
+    expect(formatPercent({ share: 199 / 200, locale: 'en' })).toBe('99%');
+    expect(formatPercent({ share: 1 / 300, locale: 'en' })).toBe('1%');
+    expect(formatPercent({ share: 1, locale: 'en' })).toBe('100%');
+    expect(formatPercent({ share: 0, locale: 'en' })).toBe('0%');
+    expect(formatPercent({ share: 0.38, locale: 'en' })).toBe('38%');
   });
 });

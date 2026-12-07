@@ -15,6 +15,15 @@ describe('AwardsSort', () => {
     expect((field as HTMLInputElement).value).toBe('price-asc');
   });
 
+  it('offers the share of the turnover in one direction only, and shows it as the current order', () => {
+    const { container } = render(
+      <AwardsSort text={en.awards.sort} query={{ ...query, sort: 'share', direction: 'desc' }} />
+    );
+    expect((container.querySelector('[name="order"]') as HTMLInputElement).value).toBe(
+      'share-desc'
+    );
+  });
+
   it('has a submit button with the translated label', () => {
     render(<AwardsSort text={en.awards.sort} query={query} />);
     const button = screen.getByRole('button', { name: en.awards.sort.apply });

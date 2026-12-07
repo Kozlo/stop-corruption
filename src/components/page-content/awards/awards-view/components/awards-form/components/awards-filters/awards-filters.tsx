@@ -1,5 +1,5 @@
 import { Button, FilterPanel, Grid, Select, TextField } from '@nativefirst/ui';
-import { AGE_LIMITS, BUYER_KINDS } from '@/constants/awards';
+import { AGE_LIMITS, BUYER_KINDS, SHARE_LIMITS } from '@/constants/awards';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardsQuery } from '@/types/award';
 
@@ -9,6 +9,7 @@ const ACTIVE_FIELDS = [
   'priceMin',
   'priceMax',
   'age',
+  'share',
   'offersMin',
   'offersMax',
   'from',
@@ -74,6 +75,11 @@ export const AwardsFilters = ({
       </>
     }
   >
+    {/* Not fields of the form: kept so that changing another filter keeps the winner or the buyer. Clear drops them. */}
+    {query.winnerId !== undefined && <input type="hidden" name="winnerId" value={query.winnerId} />}
+    {query.authorityId !== undefined && (
+      <input type="hidden" name="authorityId" value={query.authorityId} />
+    )}
     <TextField
       label={labels.authority}
       name="authority"
@@ -103,6 +109,13 @@ export const AwardsFilters = ({
       placeholder={labels.anyAge}
       defaultValue={query.age}
       options={AGE_LIMITS.map((value) => ({ value, label: labels.ages[value] }))}
+    />
+    <Select
+      label={labels.share}
+      name="share"
+      placeholder={labels.anyShare}
+      defaultValue={query.share}
+      options={SHARE_LIMITS.map((value) => ({ value, label: labels.shares[value] }))}
     />
   </FilterPanel>
 );

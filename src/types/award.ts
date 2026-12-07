@@ -2,11 +2,12 @@ import type {
   AGE_LIMITS,
   AWARD_SORTS,
   BUYER_KINDS,
+  SHARE_LIMITS,
   SORT_DIRECTIONS,
   WINNER_KINDS,
 } from '@/constants/awards';
 
-/** 'decided' | 'price' | 'offers' | 'winner' | 'authority' | 'registered' */
+/** 'decided' | 'price' | 'offers' | 'winner' | 'authority' | 'registered' | 'turnover' | 'share' */
 export type AwardSort = (typeof AWARD_SORTS)[number];
 
 /** 'asc' | 'desc' */
@@ -17,6 +18,9 @@ export type BuyerKind = (typeof BUYER_KINDS)[number];
 
 /** '6m' | '1y' | '2y' */
 export type AgeLimit = (typeof AGE_LIMITS)[number];
+
+/** 'half' | 'whole' | 'double' */
+export type ShareLimit = (typeof SHARE_LIMITS)[number];
 
 /** 'company' | 'foreign' | 'person' */
 export type WinnerKind = (typeof WINNER_KINDS)[number];
@@ -38,6 +42,12 @@ export interface AwardsQuery {
   buyerKind?: BuyerKind | undefined;
   /** The winner was registered less than this before the decision day. */
   age?: AgeLimit | undefined;
+  /** Only rows whose price can be set against the winner's turnover (see `awards.ts`) and is at least this much of it. */
+  share?: ShareLimit | undefined;
+  /** Only this winner's contracts: a Latvian company's 11-digit number. Not a field of the form (kept as a hidden input). */
+  winnerId?: string | undefined;
+  /** Only this buyer's contracts: its registration number as stored. Not a field of the form either. */
+  authorityId?: string | undefined;
   sort: AwardSort;
   direction: SortDirection;
   /** From 1. */
@@ -64,6 +74,16 @@ export interface AwardRow {
   /** yyyy-mm-dd */
   decided: string | null;
   eisUrl: string | null;
+  /** How many parties the winner has; above 1 the price is the whole group's. */
+  parties: number;
+  /** The winner's last annual report that ended before the decision day; all null when there is none. */
+  reportPeriodStart: string | null; // yyyy-mm-dd
+  reportPeriodEnd: string | null;
+  /** Euros, in that report. */
+  turnover: number | null;
+  employees: number | null;
+  /** The price can be set against the turnover (see `awards.ts`). */
+  comparable: boolean;
 }
 
 export interface AwardsPage {
@@ -73,4 +93,45 @@ export interface AwardsPage {
   page: number;
   pageCount: number;
   pageSize: number;
+}
+
+/** One annual report in the panel of a company; euros. */
+export interface PanelReport {
+  periodStart: string; // yyyy-mm-dd
+  periodEnd: string;
+  turnover: number | null;
+  profit: number | null;
+  equity: number | null;
+  employees: number | null;
+}
+
+/** What the register and the list say about one winner (see `awards-panels.ts`). */
+export interface WinnerFacts {
+  companyId: string;
+  /** As the company's latest award states it; null when the list holds none. */
+  name: string | null;
+  /** yyyy-mm-dd; null when the company is not in the register's file or has no date. */
+  registered: string | null;
+  /** yyyy-mm-dd: the day the company was removed from the register, when it was. */
+  terminated: string | null;
+  /** Newest first, at most five. */
+  reports: PanelReport[];
+  /** How many rows the list holds for this winner. */
+  contracts: number;
+  /** From how many buyers (those with a number: a buyer who is a private person is not counted). */
+  buyers: number;
+}
+
+/** What the list says about one buyer (see `awards-panels.ts`). */
+export interface BuyerFacts {
+  authorityId: string;
+  /** As the buyer's latest award states it; null when the list holds none. */
+  name: string | null;
+  contracts: number;
+  /** Distinct winners with a number or a name (a private person is never counted). */
+  winners: number;
+  /** Contracts with a number of tenders stated. */
+  withOffers: number;
+  /** Of those, the ones with exactly one tender. */
+  singleOffer: number;
 }

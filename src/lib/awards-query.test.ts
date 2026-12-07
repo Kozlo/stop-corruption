@@ -15,6 +15,9 @@ const DEFAULTS: AwardsQuery = {
   to: undefined,
   buyerKind: undefined,
   age: undefined,
+  share: undefined,
+  winnerId: undefined,
+  authorityId: undefined,
   sort: 'decided',
   direction: 'desc',
   page: 1,
@@ -31,6 +34,7 @@ const FULL = {
   to: '2025-12-31',
   buyerKind: 'project',
   age: '1y',
+  share: 'whole',
   sort: 'price',
   direction: 'asc',
   page: '3',
@@ -53,6 +57,7 @@ describe('parseAwardsQuery', () => {
       to: '2025-12-31',
       buyerKind: 'project',
       age: '1y',
+      share: 'whole',
       sort: 'price',
       direction: 'asc',
       page: 3,
@@ -69,6 +74,7 @@ describe('parseAwardsQuery', () => {
       to: '31/12/2025',
       buyerKind: 'private',
       age: '3y',
+      share: 'triple',
       sort: 'random',
       direction: 'up',
       page: '0',
@@ -88,6 +94,47 @@ describe('parseAwardsQuery', () => {
     expect(parseAwardsQuery({ order: 'nonsense' })).toMatchObject({
       sort: 'decided',
       direction: 'desc',
+    });
+  });
+
+  it('reads the share filter, and reads the share sort from the sort select', () => {
+    expect(parseAwardsQuery({ share: 'double' }).share).toBe('double');
+    expect(parseAwardsQuery({ order: 'share-desc' })).toMatchObject({
+      sort: 'share',
+      direction: 'desc',
+    });
+    expect(parseAwardsQuery({ order: 'turnover-asc' })).toMatchObject({
+      sort: 'turnover',
+      direction: 'asc',
+    });
+  });
+
+  it('reads the two exact ids, and ignores one that is not an id', () => {
+    expect(parseAwardsQuery({ winnerId: '40000000001' }).winnerId).toBe('40000000001');
+    expect(parseAwardsQuery({ authorityId: '90000000001' }).authorityId).toBe('90000000001');
+    expect(parseAwardsQuery({ authorityId: 'EU-123A' }).authorityId).toBe('EU-123A');
+    for (const bad of ['4000000000', '400000000011', 'abc', '4000000000a', '', ' 40000000001']) {
+      expect(parseAwardsQuery({ winnerId: bad }).winnerId).toBeUndefined();
+    }
+    for (const bad of ['', 'a b', 'x'.repeat(21), "1'; drop table awards", '%']) {
+      expect(parseAwardsQuery({ authorityId: bad }).authorityId).toBeUndefined();
+    }
+  });
+
+  it('never takes a personal code as a winner or a buyer id', () => {
+    expect(parseAwardsQuery({ winnerId: '01019012345' }).winnerId).toBeUndefined();
+    expect(parseAwardsQuery({ winnerId: '32123456789' }).winnerId).toBeUndefined();
+    expect(parseAwardsQuery({ authorityId: '01019012345' }).authorityId).toBeUndefined();
+    expect(parseAwardsQuery({ authorityId: '010190-12345' }).authorityId).toBeUndefined();
+    expect(parseAwardsQuery({ authorityId: '320000-12345' }).authorityId).toBeUndefined();
+    expect(parseAwardsQuery({ authorityId: 'EU-12345' }).authorityId).toBe('EU-12345');
+  });
+
+  it('keeps the two ids in the address it writes', () => {
+    const query = parseAwardsQuery({ winnerId: '40000000001', authorityId: '90000000001' });
+    expect(awardsQueryToParams(query)).toMatchObject({
+      winnerId: '40000000001',
+      authorityId: '90000000001',
     });
   });
 

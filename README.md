@@ -177,6 +177,38 @@ together.
   Register of Enterprises, looked up for new winners at import, retried at the
   end of every run for any winner with none (and weekly for one the register
   did not hold yet).
+- **Annual reports** of the winners (turnover, profit, equity, employees, for
+  financial years that ended in 2020 or later) come from the same datastore:
+  the Register of Enterprises' annual-report tables (`27fcc5ec-…`, one row per
+  report, joined on the statement to the income statements `d5fd17ef-…` and
+  the balance sheets `50ef4f26-…`). Only the company's own report (`UGP`) is
+  taken, never a group's (`UKGP`); a figure given in thousands is multiplied by
+  1,000, and a statement in another currency or scale is left out. A report is
+  keyed by the day its financial year ended (not always 31 December). A
+  company in the register is asked again 30 days after it was last asked
+  (`companies.reports_checked_at`), and its rows in `company_reports` are then
+  replaced whole when the register has statements for it, so a period the
+  register withdrew disappears. A company the answer has no statement for at
+  all keeps the rows it has (and is marked as checked): a report that the
+  register withdraws stays here until the company has another. A statement
+  whose days are not real days, whose figure is 1e14 euros or more, or whose
+  head count is negative or above 2,147,483,647 is left out and counted in the
+  log; an answer the datastore says it cut is an error and saves nothing. When
+  the save of a batch fails, its companies are saved one by one, and one that
+  still fails is marked as checked with its rows as they were and its id
+  logged, so one statement cannot hold the queue. The daily import does up to
+  1,000 companies at the end of a run while 30 seconds of its five minutes are
+  left; a lookup that fails is logged and never fails the import.
+- **The winner's turnover beside the price** (the list's column, filter and
+  sort). A row's report is the winner's last report that ended before the
+  decision day. A row is "comparable" when it has a price, one party (a group's
+  price is the whole group's), is not a framework agreement, and has a report
+  with a turnover of 0 or more that ended at most 24 months before the
+  decision. Only a comparable row gets the badge ("contract 2.0×", or "no
+  turnover"), matches the filter `share` (at least half, the whole or twice the
+  turnover, a multiplication, never a division) or is ordered by the sort
+  `share`. A badge is a lead, not a finding: it sets two numbers side by side.
+  The definition is written once, in `src/services/awards.ts`.
 - **Search** ignores case and Latvian diacritics: the import stores each name a
   second time normalized (`src/utils/search-text.ts`), and the typed text is
   normalized the same way.
@@ -189,8 +221,10 @@ together.
 one day; `?from=…&to=…` a range of at most 62 days, oldest first. An unchanged
 day costs one request (ETag). A day that is not published yet is recorded as
 `missing`, not as empty. The answer lists each day's status (`imported`,
-`unchanged`, `missing`, `failed`, `skipped` when the run's time ran out) and
-how many registration dates were filled. `import_days` in the database is the
+`unchanged`, `missing`, `failed`, `skipped` when the run's time ran out),
+how many registration dates were filled (`healed`) and how many companies'
+annual reports were asked for (`reportsChecked`) and, when that pass ended
+with an error, a short text (`reportsError`, otherwise `null`). `import_days` in the database is the
 record of what was imported.
 
 When it stops, two things say so. The page shows "data up to" and a warning
@@ -209,7 +243,10 @@ No agent writes to the database. The order:
 
 1. Apply the migrations through Neon's **direct** address (the host without
    `-pooler`): `DATABASE_URL='<direct address>' yarn drizzle-kit migrate`.
-   `0000` enables `pg_trgm`, `0001` makes the tables.
+   `0000` enables `pg_trgm`, `0001` makes the tables, `0002` adds
+   `company_reports`, `companies.reports_checked_at` and `awards.parties`
+   (with a one-time fill of `parties` added by hand at the end of the file),
+   `0003` adds two indexes for the views of one company and one buyer.
 2. Set `CRON_SECRET` (at least 16 characters) in the Vercel project.
 3. Merge, so production has the import (preview deployments are behind
    Vercel's sign-in, which `curl` cannot pass without a bypass secret).
@@ -224,6 +261,39 @@ No agent writes to the database. The order:
 
    A `skipped` or `failed` day: repeat the same range (imported days answer
    `unchanged` at once).
+
+5. Then fill the reports once, against production, repeating the call until
+   `left` is 0 (each call asks in batches of 200 companies for up to 200
+   seconds, and answers `{ "checked": …, "reports": …, "left": … }`; a status
+   500 with an `error` means a lookup failed or its answer was cut, or the last
+   count failed (`left` is then `null`): what was saved before it stays, call
+   again):
+
+   ```bash
+   curl -H "Authorization: Bearer $CRON_SECRET" "https://stop-corruption.vercel.app/api/reports"
+   ```
+
+   It is not in `vercel.json`: the daily import keeps the reports current after
+   the first fill.
+
+6. If the nightly import (03:00 UTC) ran between step 1 and the deployment of
+   the code of step 3, it wrote `parties` as 1 for the groups of that day, and
+   the day is not read again while unchanged. Run the migration's `UPDATE`
+   once more, through the direct address (it can be run any number of times):
+
+   ```sql
+   UPDATE "awards" SET "parties" = "counted"."n"
+   FROM (
+     SELECT regexp_replace("id", ':[0-9]+$', '') AS "winner_key", count(*)::int AS "n"
+     FROM "awards" GROUP BY 1 HAVING count(*) > 1
+   ) AS "counted"
+   WHERE regexp_replace("awards"."id", ':[0-9]+$', '') = "counted"."winner_key";
+   ```
+
+The code needs `0002`, so apply it before the merge (step 1). On a database
+without it every day of the import fails (it writes `awards.parties`) and the
+cron answers 500, with nothing lost; the reports pass would fail on
+`reports_checked_at`, but it is caught and logged.
 
 ## What it leaves out, and why
 
@@ -247,8 +317,20 @@ No agent writes to the database. The order:
 - Before the page has loaded its scripts, the filter form is a plain `GET` and
   sends its empty fields (`?authority=&winner=...`) and the sort as `order`,
   which the server reads too.
+- The list's table is as wide as its headers and longest badges allow. In
+  Latvian and English it fits a window of 1280 pixels; in Russian it is wider
+  (1346 pixels in a frame of 1166, measured on the fixture rows) and scrolls
+  inside its frame.
 - Prices of a consortium's contract are shown once per party, and a contract
-  over several lots once per lot: the list never adds prices up.
+  over several lots once per lot: the list never adds prices up. The panels
+  above the view of one company or one buyer count the same rows, so their
+  "contracts" are rows of the list (one per party and per lot, like the list's
+  own count), and the buyer's share of one-tender contracts is a share of those
+  rows. The panels do not follow the list's other filters.
+- The company panel has no link to the register's own search: no stable
+  address by registration number was found. Search engines are kept off the
+  per-company and per-buyer addresses by `robots.txt` (`winnerId=` and
+  `authorityId=` in the query), and those addresses have the list's own title.
 - After choosing a language from the menu with the keyboard, focus is on the
   page body: it is lost in the navigation.
 

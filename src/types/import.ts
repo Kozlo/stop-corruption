@@ -25,6 +25,8 @@ export interface AwardRecord {
   eisUrl: string | null;
   lowestOffer: number | null;
   highestOffer: number | null;
+  /** How many parties the winner has; above 1 the price is the group's. */
+  parties: number;
 }
 
 /** `oldNoticeId` is in `newNoticeId`'s `clonedFrom` chain. */
@@ -94,8 +96,45 @@ export interface Register {
   lookup: (args: { ids: string[] }) => Promise<RegisterEntry[]>;
 }
 
+/** One annual report, as `company_reports` holds it: euros, days as `yyyy-mm-dd`. */
+export interface CompanyReport {
+  companyId: string;
+  periodEnd: string;
+  periodStart: string;
+  turnover: number | null;
+  profit: number | null;
+  equity: number | null;
+  employees: number | null;
+  statementId: number;
+  filed: string | null;
+}
+
+/** The register's annual reports; a company with none is missing from the answer. */
+export interface ReportSource {
+  lookup: (args: { ids: string[] }) => Promise<CompanyReport[]>;
+}
+
+/** The database, as keeping the reports current needs it. */
+export interface ReportsStore {
+  /**
+   * Companies in the register (`source = 'datastore'`) whose reports were never
+   * asked for or were asked for before `checkedBefore`: never asked first, then
+   * the longest unasked. At most `limit`.
+   */
+  reportsDue: (args: { limit: number; checkedBefore: Date }) => Promise<string[]>;
+  countReportsDue: (args: { checkedBefore: Date }) => Promise<number>;
+  /**
+   * One transaction: the reports of each company that `reports` has statements
+   * for are replaced by them (a company with none keeps what it has), and every
+   * company's check time is set to now.
+   */
+  saveReports: (args: { ids: string[]; reports: CompanyReport[] }) => Promise<void>;
+  /** Sets these companies' check time to now and touches nothing else. */
+  markReportsChecked: (args: { ids: string[] }) => Promise<void>;
+}
+
 /** The database, as the import needs it. */
-export interface ImportStore {
+export interface ImportStore extends ReportsStore {
   readDay: (args: { day: string }) => Promise<StoredDay | null>;
   /** One transaction: the replacements, the rows (current unless a replacement names their notice), the old notices' rows set to not current, the day. */
   saveDay: (args: {
@@ -117,7 +156,24 @@ export interface ImportDeps {
   store: ImportStore;
   feed: DayFeed;
   register: Register;
+  reports: ReportSource;
   now: () => number;
+}
+
+export interface ReportsDeps {
+  store: ReportsStore;
+  reports: ReportSource;
+  now: () => number;
+}
+
+/** What one pass over the due companies did. */
+export interface ReportsRun {
+  /** Companies whose reports were asked for and saved. */
+  checked: number;
+  /** Reports saved for them. */
+  reports: number;
+  /** Why the pass stopped early, when it did: nothing more was written. */
+  error: string | null;
 }
 
 export type DayOutcome = 'imported' | 'unchanged' | 'missing' | 'failed' | 'skipped';
@@ -126,6 +182,10 @@ export interface ImportReport {
   days: DayReport[];
   /** Companies looked up at the end of the run, for winners of any day. */
   healed: number;
+  /** Companies whose annual reports were asked for at the end of the run. */
+  reportsChecked: number;
+  /** Why that pass ended with an error (a short text), or null. */
+  reportsError: string | null;
 }
 
 export interface DayReport {
