@@ -13,6 +13,9 @@ the decisions).
 
 An agent working here reads [`AGENTS.md`](./AGENTS.md) first.
 
+Why the site shows what it shows, which red flags have a test behind them, and
+who else does this kind of work: [`docs/RESEARCH.md`](./docs/RESEARCH.md).
+
 ## What it is made of
 
 | Part               | What                                                                                                                                             |
