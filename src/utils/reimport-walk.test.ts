@@ -8,6 +8,7 @@ import {
   nextState,
   readAnswer,
   startWalk,
+  stopReason,
   yesterdayInRiga,
   type WalkAnswer,
   type WalkDay,
@@ -107,9 +108,8 @@ describe('the next step', () => {
     expect(state).toMatchObject({ start: '2024-01-02', strike: null, steppedOver: ['2024-01-01'] });
   });
 
-  it('counts a failed request, a day left out of the answer and a skipped first day as failures', () => {
+  it('counts a day left out of the answer and a skipped first day as failures', () => {
     const answers: WalkAnswer[] = [
-      { kind: 'error', message: 'status 504' },
       days([['2024-01-02', 'imported']]),
       days([['2024-01-01', 'skipped']]),
     ];
@@ -131,6 +131,54 @@ describe('the next step', () => {
   });
 });
 
+describe('a request the site does not answer', () => {
+  const error: WalkAnswer = { kind: 'error', message: 'status 503' };
+
+  it('never counts against a day: the same range is asked again', () => {
+    const state = { ...STATE, strike: { day: '2024-01-01', count: 2 } };
+    expect(nextState({ state, range: RANGE, answer: error })).toEqual({ ...state, errors: 1 });
+  });
+
+  it('stops the walk the third time in a row, naming the day to start again from', () => {
+    let state = STATE;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      state = nextState({ state, range: RANGE, answer: error });
+      expect(stopReason({ state })).toBeNull();
+    }
+    state = nextState({ state, range: RANGE, answer: error });
+    expect(state.steppedOver).toEqual([]);
+    expect(stopReason({ state })).toBe(
+      'the site did not answer 3 times in a row; start again with --from 2024-01-01'
+    );
+  });
+
+  it('starts the count again after an answer with days, whatever they say', () => {
+    const answers = [
+      days([
+        ['2024-01-01', 'imported'],
+        ['2024-01-02', 'imported'],
+        ['2024-01-03', 'imported'],
+      ]),
+      days([
+        ['2024-01-01', 'imported'],
+        ['2024-01-02', 'skipped'],
+      ]),
+      days([['2024-01-01', 'failed']]),
+    ];
+    // With a strike of 2, the failed day is stepped over: that path resets the count too.
+    for (const strike of [null, { day: '2024-01-01', count: 2 }]) {
+      for (const answer of answers) {
+        const state = { ...STATE, errors: 2, strike };
+        const after = nextState({ state, range: RANGE, answer });
+        expect(after.errors).toBe(0);
+        expect(
+          stopReason({ state: nextState({ state: after, range: RANGE, answer: error }) })
+        ).toBeNull();
+      }
+    }
+  });
+});
+
 describe('reading an answer', () => {
   const body = JSON.stringify({ days: [{ day: '2024-01-01', status: 'imported', rows: 3 }] });
 
@@ -143,6 +191,15 @@ describe('reading an answer', () => {
   it('stops for a wrong secret or a refused range', () => {
     expect(readAnswer({ status: 401, body: '' }).kind).toBe('fatal');
     expect(readAnswer({ status: 400, body: '{"error":"x"}' }).kind).toBe('fatal');
+  });
+
+  it('stops for a redirect, naming its status and --site', () => {
+    for (const status of [301, 302, 307, 308]) {
+      expect(readAnswer({ status, body: '' })).toEqual({
+        kind: 'fatal',
+        message: `${status}: the site redirects; give --site the address it answers on`,
+      });
+    }
   });
 
   it('tries again for no answer, another status, or a body that is not the report', () => {

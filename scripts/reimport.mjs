@@ -9,7 +9,11 @@
 // starting days after 200 seconds and reports the rest `skipped`; the walk goes
 // on from the first day that is `skipped` or `failed`. A day that fails three
 // times in a row is stepped over, listed at the end, and the exit code is 1.
-// A wrong secret (401) or a refused range (400) stops the walk with code 2.
+// A request with no import's answer (no answer, a time-out, another status)
+// says nothing about a day: three in a row stop the walk with code 2 and the
+// day to start again from (`--from`). A wrong secret (401), a refused range
+// (400) or a redirect (3xx: `--site` is not the address the site answers on;
+// `https://www.…` redirects) stops it at once, also with code 2.
 // `--dry-run` prints the ranges and asks nothing.
 //
 // Plain Node, no package. The decisions are in `src/utils/reimport-walk.ts`,
@@ -28,6 +32,7 @@ import {
   nextState,
   readAnswer,
   startWalk,
+  stopReason,
   yesterdayInRiga,
 } from '../src/utils/reimport-walk.ts';
 
@@ -102,8 +107,10 @@ const walk = async ({ from, end, site, secret }) => {
     const seconds = Math.round((Date.now() - started) / 1000);
     console.log(describeRequest({ range, answer, seconds }));
     if (answer.kind === 'fatal') usage(`stopped: ${answer.message}`);
-    if (answer.kind === 'error') await new Promise((done) => setTimeout(done, RETRY_PAUSE_MS));
     state = nextState({ state, range, answer });
+    const stop = stopReason({ state });
+    if (stop !== null) usage(`stopped: ${stop}`);
+    if (answer.kind === 'error') await new Promise((done) => setTimeout(done, RETRY_PAUSE_MS));
     range = nextRange({ state });
   }
   return state.steppedOver;

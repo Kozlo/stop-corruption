@@ -14,6 +14,9 @@ export const WALK_RANGE_DAYS = 31;
 /** A day that fails this many times in a row is stepped over and listed at the end. */
 export const WALK_TRIES = 3;
 
+/** Requests the site does not answer, in a row, before the walk stops. */
+export const WALK_ERRORS = 3;
+
 const DAY_MS = 86_400_000;
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -55,6 +58,8 @@ export interface WalkState {
   strike: { day: string; count: number } | null;
   /** Days that failed `WALK_TRIES` times in a row and were stepped over. */
   steppedOver: string[];
+  /** Requests in a row that came back with no import's answer (`error`); a `days` answer resets it. */
+  errors: number;
 }
 
 export interface WalkDay {
@@ -66,7 +71,9 @@ export interface WalkDay {
 /**
  * What a request came back with: the days of the import's answer (status 200,
  * or 500 when a day failed), an error worth trying again (no answer, a time-out,
- * another status), or one that no retry mends (401: the secret; 400: the range).
+ * another status), or one that no retry mends (401: the secret; 400: the range;
+ * a redirect, which `node:https` does not follow: `--site` is not the address
+ * the site answers on).
  */
 export type WalkAnswer =
   | { kind: 'days'; days: WalkDay[] }
@@ -78,6 +85,7 @@ export const startWalk = ({ from, end }: { from: string; end: string }): WalkSta
   end,
   strike: null,
   steppedOver: [],
+  errors: 0,
 });
 
 /** The next range to ask for, at most `WALK_RANGE_DAYS` days; null when the walk is done. */
@@ -120,10 +128,20 @@ const parseJson = ({ body }: { body: string }): unknown => {
   }
 };
 
+/** A status no retry mends, as the message the walk stops with; null for any other. */
+const refusal = ({ status, body }: { status: number; body: string }): string | null => {
+  if (status === 401) return '401: the site refused CRON_SECRET';
+  if (status === 400) return `400: ${body.slice(0, 200)}`;
+  if (status >= 300 && status < 400) {
+    return `${status}: the site redirects; give --site the address it answers on`;
+  }
+  return null;
+};
+
 /** The import's answer, read from the response's status and text. */
 export const readAnswer = ({ status, body }: { status: number; body: string }): WalkAnswer => {
-  if (status === 401) return { kind: 'fatal', message: '401: the site refused CRON_SECRET' };
-  if (status === 400) return { kind: 'fatal', message: `400: ${body.slice(0, 200)}` };
+  const refused = refusal({ status, body });
+  if (refused !== null) return { kind: 'fatal', message: refused };
   const parsed = parseJson({ body });
   const listed = isRecord(parsed) && Array.isArray(parsed.days) ? parsed.days.map(toDay) : null;
   if ((status !== 200 && status !== 500) || listed === null || listed.includes(null)) {
@@ -136,9 +154,8 @@ export const readAnswer = ({ status, body }: { status: number; body: string }): 
 const DONE = new Set(['imported', 'unchanged', 'missing']);
 
 /** The first day of the range the answer does not report done, and its status (null when absent). */
-const firstOpen = ({ range, answer }: { range: WalkRange; answer: WalkAnswer }) => {
-  if (answer.kind !== 'days') return { day: range.from, status: null };
-  const status = new Map(answer.days.map((entry) => [entry.day, entry.status]));
+const firstOpen = ({ range, days }: { range: WalkRange; days: WalkDay[] }) => {
+  const status = new Map(days.map((entry) => [entry.day, entry.status]));
   for (let day = range.from; day <= range.to; day = addDays({ day, days: 1 })) {
     const stated = status.get(day) ?? null;
     if (stated === null || !DONE.has(stated)) return { day, status: stated };
@@ -150,8 +167,10 @@ const firstOpen = ({ range, answer }: { range: WalkRange; answer: WalkAnswer }) 
  * Where the walk goes on after one answer. Every day of the range done: the day
  * after it. Otherwise from the first day that is not: a `skipped` day (the
  * import's time ran out) is asked again next; a `failed` one, a day missing from
- * the answer, a failed request, or a range whose very first day was skipped
- * counts as a failure of that day, and the third in a row steps over it.
+ * the answer, or a range whose very first day was skipped counts as a failure
+ * of that day, and the third in a row steps over it. A request with no
+ * import's answer (`error`) says nothing about a day: it only counts toward
+ * `WALK_ERRORS` (`stopReason`), and the same range is asked again.
  * Not for a `fatal` answer: the walk stops there.
  */
 export const nextState = ({
@@ -163,20 +182,32 @@ export const nextState = ({
   range: WalkRange;
   answer: WalkAnswer;
 }): WalkState => {
-  const open = firstOpen({ range, answer });
-  if (open === null) return { ...state, start: addDays({ day: range.to, days: 1 }), strike: null };
+  if (answer.kind !== 'days') return { ...state, errors: state.errors + 1 };
+  const open = firstOpen({ range, days: answer.days });
+  if (open === null) {
+    return { ...state, start: addDays({ day: range.to, days: 1 }), strike: null, errors: 0 };
+  }
   const failed = open.status !== 'skipped' || open.day === range.from;
   const sameDay = state.strike?.day === open.day ? state.strike : null;
-  if (!failed) return { ...state, start: open.day, strike: sameDay };
+  if (!failed) return { ...state, start: open.day, strike: sameDay, errors: 0 };
   const count = (sameDay?.count ?? 0) + 1;
-  if (count < WALK_TRIES) return { ...state, start: open.day, strike: { day: open.day, count } };
+  if (count < WALK_TRIES) {
+    return { ...state, start: open.day, strike: { day: open.day, count }, errors: 0 };
+  }
   return {
     ...state,
     start: addDays({ day: open.day, days: 1 }),
     strike: null,
     steppedOver: [...state.steppedOver, open.day],
+    errors: 0,
   };
 };
+
+/** Why the walk stops here, when the site has not answered `WALK_ERRORS` times in a row; else null. */
+export const stopReason = ({ state }: { state: WalkState }): string | null =>
+  state.errors < WALK_ERRORS
+    ? null
+    : `the site did not answer ${WALK_ERRORS} times in a row; start again with --from ${state.start}`;
 
 /** One line for a request: the range, what was read, and how long it took. */
 export const describeRequest = ({
