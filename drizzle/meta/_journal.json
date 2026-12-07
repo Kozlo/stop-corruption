@@ -29,6 +29,13 @@
       "when": 1796581742761,
       "tag": "0003_exact-id-indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796628396344,
+      "tag": "0004_procedure-and-term",
+      "breakpoints": true
     }
   ]
 }

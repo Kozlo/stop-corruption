@@ -80,6 +80,26 @@ export const awards = pgTable(
     highestOffer: numeric('highest_offer', { precision: 14, scale: 2, mode: 'number' }),
     /** How many parties the winner has: above 1 it is a group, and `price` is the group's, not this party's. */
     parties: integer('parties').notNull().default(1),
+    // The procedure's side facts, as the notice states them. Null when it does
+    // not, and on a row imported before they were read, until its day is read again.
+    /** `open`, `restricted`, `neg-w-call`, `neg-wo-call`, `comp-dial`, … */
+    procedureType: text('procedure_type'),
+    /** `pil-over`, `pil-under`, `law-9`, `mk_104`, … */
+    legalBasis: text('legal_basis'),
+    /** Why there was no call for competition, as coded (`directAwardJustificationCode`). */
+    directReason: text('direct_reason'),
+    /** `supplies`, `services`, `works`. */
+    nature: text('nature'),
+    /** The main CPV code, as stated (`39298000-7`). */
+    cpv: text('cpv'),
+    /** Whether price was the lot's only award criterion. */
+    priceOnly: boolean('price_only'),
+    /** The lot's framework kind: `none`, `fa-wo-rc`, `fa-w-rc`, `fa-mix`. */
+    lotFramework: text('lot_framework'),
+    /** The contract's days: concluded, runs from, runs to. */
+    concluded: date('concluded', { mode: 'string' }),
+    contractStart: date('contract_start', { mode: 'string' }),
+    contractEnd: date('contract_end', { mode: 'string' }),
   },
   (table) => [
     // A private person is never stored by name or code, whatever the import does.
