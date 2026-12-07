@@ -1,3 +1,5 @@
+import { isLongTerm, yearPart } from '@/utils/contract-term';
+
 const DAY = 86_400_000;
 const MONTH_DAYS = 30.4375;
 
@@ -25,19 +27,26 @@ export const isUnusualPeriod = (months: number | null): boolean =>
 
 /**
  * What the badge of a row says, or `null` for no badge: only a comparable row
- * with a price above 0 has one. A turnover of 0 is `none`; a price at least
- * the turnover is `times`, the price divided by the turnover.
+ * with a price above 0 has one. A turnover of 0 is `none`; one year's part of
+ * the price (`yearPart`: the whole price unless the contract runs longer than
+ * 366 days) at least the turnover is `times`, that part divided by the
+ * turnover. `perYear` says the part is not the whole price.
  */
 export const turnoverFlag = ({
   comparable,
   price,
   turnover,
+  termDays,
 }: {
   comparable: boolean;
   price: number | null;
   turnover: number | null;
-}): { kind: 'none' } | { kind: 'times'; times: number } | null => {
-  if (!comparable || price === null || turnover === null || turnover < 0 || price <= 0) return null;
+  termDays: number | null;
+}): { kind: 'none' } | { kind: 'times'; times: number; perYear: boolean } | null => {
+  const part = yearPart({ price, termDays });
+  if (!comparable || part === null || turnover === null || turnover < 0 || part <= 0) return null;
   if (turnover === 0) return { kind: 'none' };
-  return price >= turnover ? { kind: 'times', times: price / turnover } : null;
+  return part >= turnover
+    ? { kind: 'times', times: part / turnover, perYear: isLongTerm({ termDays }) }
+    : null;
 };

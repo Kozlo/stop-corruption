@@ -17,12 +17,24 @@ import { cacheLife, cacheTag } from 'next/cache';
 import {
   AWARDS_CACHE_TAG,
   AWARDS_PAGE_SIZE,
+  DAYS_PER_YEAR,
+  DIRECT_PROCEDURE_TYPE,
+  NO_LOT_FRAMEWORK,
   REPORT_MAX_AGE_MONTHS,
   SHARE_FACTORS,
+  VOLUNTARY_NOTICE_SUFFIX,
+  YEAR_TERM_MAX_DAYS,
 } from '@/constants/awards';
 import { getDb, type Database } from '@/lib/db';
 import { awards, companies, companyReports } from '@/lib/schema';
-import type { AgeLimit, AwardSort, AwardsPage, AwardsQuery, ShareLimit } from '@/types/award';
+import type {
+  AgeLimit,
+  AwardSort,
+  AwardsPage,
+  AwardsQuery,
+  ProcedureKind,
+  ShareLimit,
+} from '@/types/award';
 import { escapeLike } from '@/utils/escape-like';
 import { toSearchText } from '@/utils/search-text';
 
@@ -50,6 +62,14 @@ const AGE_INTERVALS: Record<AgeLimit, string> = {
  * `REPORT_MAX_AGE_MONTHS` months before `decided`. Only a comparable row is
  * marked, matched by the `share` filter, or ordered by the `share` sort.
  *
+ * What is set against the turnover is one year's part of the price
+ * (`YEAR_PRICE`): the price itself when the contract's term (`TERM_DAYS`, the
+ * end less the start, or else less the conclusion) is not stated or is at most
+ * 366 days, else `price * 365.25 / term`. The badge, the filter and the sort
+ * use it; whether a row is comparable does not depend on the term. The filter
+ * multiplies both sides and never divides. `contract-term.ts` in `src/utils`
+ * is the same rule in TypeScript, for the row's badge and the browser checks.
+ *
  * What the page and the count do: the page query always joins the report (it
  * shows it, and the join runs for the 25 rows kept, or as many as the sort
  * needs). The count query joins reports only when the `share` filter is set.
@@ -74,8 +94,36 @@ const report = new QueryBuilder()
 
 const COMPARABLE = sql`(${awards.price} > 0 and ${awards.parties} = 1 and not ${awards.framework} and ${report.turnover} >= 0 and ${report.periodEnd} >= ${awards.decided} - make_interval(months => ${REPORT_MAX_AGE_MONTHS}))`;
 
-/** Price divided by turnover; a turnover of 0 counts as the largest share. Only for comparable rows. */
-const SHARE = sql`case when ${COMPARABLE} then (case when ${report.turnover} = 0 then 1e30 else ${awards.price} / ${report.turnover} end) end`;
+/** `date - date` is a whole number of days; null when the end, or both the start and the conclusion, are unknown. */
+export const TERM_DAYS = sql`(${awards.contractEnd} - coalesce(${awards.contractStart}, ${awards.concluded}))`;
+
+/** A term above this is long: the comparison takes one year's part. A null term is not long. */
+const LONG_TERM = sql`${TERM_DAYS} > ${YEAR_TERM_MAX_DAYS}`;
+
+/** One year's part of the price (numeric, never rounded): the whole price unless the term is long. */
+export const YEAR_PRICE = sql`(case when ${LONG_TERM} then ${awards.price} * ${DAYS_PER_YEAR} / ${TERM_DAYS} else ${awards.price} end)`;
+
+/** One year's part of the price divided by turnover; a turnover of 0 counts as the largest share. Only for comparable rows. */
+const SHARE = sql`case when ${COMPARABLE} then (case when ${report.turnover} = 0 then 1e30 else ${YEAR_PRICE} / ${report.turnover} end) end`;
+
+/*
+ * The kind of procedure and the mark "one tender in a competition", the
+ * Procurement Monitoring Bureau's own definition of its single-tender
+ * indicator: voluntary notices, direct awards and framework agreements are
+ * left out (a lot with no result has no row). `procedure-kind.ts` in
+ * `src/utils` is the same rule in TypeScript. A row imported before the
+ * procedure type was kept has null there: `unstated`, never marked.
+ */
+const DIRECT = sql`(${awards.procedureType} = ${DIRECT_PROCEDURE_TYPE} or ${awards.noticeType} like ${`%${VOLUNTARY_NOTICE_SUFFIX}`})`;
+
+/** 'competition' | 'direct' | 'unstated', as `procedureKind` in `src/utils/procedure-kind.ts`. */
+export const PROCEDURE_KIND = sql<ProcedureKind>`(case when ${DIRECT} then 'direct' when ${awards.procedureType} is not null then 'competition' else 'unstated' end)`;
+
+/** A competition that is not a framework: the rows a buyer's single-tender share is counted over. */
+export const COUNTED_COMPETITION = sql`(${awards.procedureType} is not null and not ${DIRECT} and not ${awards.framework} and coalesce(${awards.lotFramework}, ${NO_LOT_FRAMEWORK}) = ${NO_LOT_FRAMEWORK})`;
+
+/** The mark: a counted competition with exactly one tender. Null (not true) when a fact is unknown. */
+export const ONE_TENDER = sql`(${awards.offers} = 1 and ${COUNTED_COMPETITION})`;
 
 const SORT_COLUMNS: Record<AwardSort, AnyColumn | SQL> = {
   turnover: report.turnover,
@@ -110,11 +158,22 @@ const youngerThan = (age: AgeLimit | undefined): SQL | undefined =>
     ? undefined
     : sql`${companies.registered} > ${awards.decided} - ${AGE_INTERVALS[age]}::interval`;
 
-/** Comparable, and the price at least the limit's part of the turnover (multiplied, never divided). */
-const atLeastShare = (share: ShareLimit | undefined): SQL | undefined =>
-  share === undefined
-    ? undefined
-    : sql`(${COMPARABLE} and ${awards.price} * ${SHARE_FACTORS[share].price} >= ${report.turnover} * ${SHARE_FACTORS[share].turnover})`;
+/**
+ * Comparable, and one year's part of the price at least the limit's part of
+ * the turnover, multiplied and never divided: for a long term both sides of
+ * `price * 365.25 / term >= turnover` are multiplied by the term.
+ */
+const atLeastShare = (share: ShareLimit | undefined): SQL | undefined => {
+  if (share === undefined) return undefined;
+  const factors = SHARE_FACTORS[share];
+  return sql`(${COMPARABLE} and case when ${LONG_TERM} then ${awards.price} * ${DAYS_PER_YEAR} * ${factors.price} >= ${report.turnover} * ${factors.turnover} * ${TERM_DAYS} else ${awards.price} * ${factors.price} >= ${report.turnover} * ${factors.turnover} end)`;
+};
+
+const isProcedureKind = (kind: ProcedureKind | undefined): SQL | undefined =>
+  kind === undefined ? undefined : sql`${PROCEDURE_KIND} = ${kind}`;
+
+const hasOneTender = (single: boolean | undefined): SQL | undefined =>
+  single === true ? ONE_TENDER : undefined;
 
 /** One winner's or one buyer's contracts, by exact id (an unset filter leaves every row in). */
 const exactly = ({ column, id }: { column: AnyColumn; id: string | undefined }): SQL | undefined =>
@@ -135,6 +194,8 @@ export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
     isBuyerKind(query.buyerKind),
     youngerThan(query.age),
     atLeastShare(query.share),
+    isProcedureKind(query.procedure),
+    hasOneTender(query.single),
     exactly({ column: awards.winnerCompanyId, id: query.winnerId }),
     exactly({ column: awards.authorityId, id: query.authorityId })
   );
@@ -174,6 +235,11 @@ const ROW = {
   employees: report.employees,
   // No report makes the test unknown (null), which is not comparable.
   comparable: sql<boolean>`coalesce(${COMPARABLE}, false)`.mapWith(Boolean),
+  procedureKind: PROCEDURE_KIND,
+  // An unknown number of tenders makes the mark unknown (null): not marked.
+  oneTender: sql<boolean>`coalesce(${ONE_TENDER}, false)`.mapWith(Boolean),
+  // (A new `sql`: `mapWith` sets the decoder on the object it is called on.)
+  termDays: sql`${TERM_DAYS}`.mapWith((days: number | string): number | null => Number(days)),
 };
 
 const joinCompanies = eq(companies.companyId, awards.winnerCompanyId);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isComparable } from '@/services/awards-fixture-rows';
+import { isComparable } from '@/services/awards-fixture-row';
 
 const REPORT = { start: '2025-01-01', end: '2025-12-31', turnover: 1000, employees: 5 };
 const ROW = {

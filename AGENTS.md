@@ -222,7 +222,11 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   `report` join and `COMPARABLE` in `src/services/awards.ts`; the row, the
   `share` filter and the `share` sort all use it, and `awards-fixture*.ts`
   repeats the rule for the browser checks. `awards-database.test.ts` runs the
-  list's SQL on the test database (`src/test-support/test-database.ts`). The
+  list's SQL on the test database (`src/test-support/test-database.ts`). A
+  definition with a TypeScript twin in `src/utils` (one year's part of the price
+  and the term, `contract-term.ts`; the kind of procedure and the mark "one
+  tender", `procedure-kind.ts`) changes in both places, and
+  `awards-definitions-database.test.ts` fails until they agree. The
   price and the turnover cells are one component (`figure-cell`, with `kind`): the table's
   `components/` folder was full at five entries.
 - **An environment variable.** Add it to the zod schema in `src/lib/env.ts` and

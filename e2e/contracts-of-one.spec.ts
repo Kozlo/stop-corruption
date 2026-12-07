@@ -52,7 +52,7 @@ test('on the list of one winner every other filter and sort still works, and Cle
   // Clear goes to the list itself.
   await page.getByRole('link', { name: 'Clear' }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByText('69 contracts')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Clear' })).toBeVisible();
 });
 
@@ -76,7 +76,7 @@ test('a number that never won says the list holds no contracts, and a malformed 
   await expect(page.getByRole('heading', { name: 'No contracts match' })).toBeVisible();
 
   await page.goto('/en?winnerId=not-a-number&authorityId=a%20b');
-  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByText('69 contracts')).toBeVisible();
   await expect(page.getByText('The list holds no contracts for number')).toHaveCount(0);
 });
 

@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { AWARDS_CACHE_TAG, PANEL_REPORTS_SHOWN } from '@/constants/awards';
 import { getDb, type Database } from '@/lib/db';
 import { companies, companyReports, awards } from '@/lib/schema';
-import { LISTED } from '@/services/awards';
+import { COUNTED_COMPETITION, LISTED, ONE_TENDER } from '@/services/awards';
 import type { BuyerFacts, WinnerFacts } from '@/types/award';
 
 /*
@@ -70,10 +70,12 @@ const NO_BUYER = { name: null, contracts: 0, winners: 0, withOffers: 0, singleOf
 /**
  * One buyer: how many rows the list holds for the number, how many distinct
  * winners (a winner is its number, or its name when it has none, as a foreign
- * company has; a private person has neither and is not counted), and how many
- * of the contracts state a number of tenders and how many of those state one.
- * Every kind of procedure is counted: the Procurement Monitoring Bureau's own
- * indicator leaves out direct awards and frameworks, so its figure is lower.
+ * company has; a private person has neither and is not counted), and, of its
+ * competitions that are not a framework (`COUNTED_COMPETITION`), how many
+ * state a number of tenders and how many of those state one (`ONE_TENDER`, the
+ * row's mark). That is the Procurement Monitoring Bureau's own definition:
+ * direct awards, voluntary notices, frameworks and rows whose notice states no
+ * procedure type are left out, so the share and the mark count the same rows.
  */
 export const loadBuyerPanel = async ({
   db,
@@ -90,8 +92,11 @@ export const loadBuyerPanel = async ({
           Number
         ),
       name: latest({ column: awards.authorityName }),
-      withOffers: sql<number>`count(*) filter (where ${awards.offers} is not null)`.mapWith(Number),
-      singleOffer: sql<number>`count(*) filter (where ${awards.offers} = 1)`.mapWith(Number),
+      withOffers:
+        sql<number>`count(*) filter (where ${COUNTED_COMPETITION} and ${awards.offers} is not null)`.mapWith(
+          Number
+        ),
+      singleOffer: sql<number>`count(*) filter (where ${ONE_TENDER})`.mapWith(Number),
     })
     .from(awards)
     .where(and(LISTED, eq(awards.authorityId, authorityId)));

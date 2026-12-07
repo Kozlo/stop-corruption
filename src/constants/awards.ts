@@ -43,6 +43,32 @@ export const SHARE_FACTORS: Record<
 /** A price is set against a turnover only if the report ended no more than this many months before the decision. */
 export const REPORT_MAX_AGE_MONTHS = 24;
 
+/**
+ * A contract that runs longer than this many days is set against the turnover
+ * by one year's part of its price (`price * DAYS_PER_YEAR / term`); a shorter
+ * one, one of 0 days and one with no stated term, by the whole price.
+ */
+export const YEAR_TERM_MAX_DAYS = 366;
+
+export const DAYS_PER_YEAR = 365.25;
+
+/**
+ * The kind of procedure, from the notice type and the procedure type:
+ * `direct` without a call for competition (`neg-wo-call`, or a voluntary
+ * `*-exante` notice), `competition` when another procedure type is stated,
+ * `unstated` when none is (and on a row imported before the type was read).
+ */
+export const PROCEDURE_KINDS = ['competition', 'direct', 'unstated'] as const;
+
+/** The procedure type of a negotiated procedure without a call for competition. */
+export const DIRECT_PROCEDURE_TYPE = 'neg-wo-call';
+
+/** The end of a voluntary (ex ante) notice type: `pil-exante`, `sps-exante`, `adjil-exante`. */
+export const VOLUNTARY_NOTICE_SUFFIX = '-exante';
+
+/** The lot's framework kind that says it is not a framework agreement (null says nothing either). */
+export const NO_LOT_FRAMEWORK = 'none';
+
 export const WINNER_KINDS = ['company', 'foreign', 'person'] as const;
 
 export const AWARDS_PAGE_SIZE = 25;

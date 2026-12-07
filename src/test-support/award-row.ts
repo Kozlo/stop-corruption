@@ -22,5 +22,8 @@ export const makeAwardRow = (overrides: Partial<AwardRow> = {}): AwardRow => ({
   turnover: null,
   employees: null,
   comparable: false,
+  procedureKind: 'competition',
+  oneTender: false,
+  termDays: null,
   ...overrides,
 });
