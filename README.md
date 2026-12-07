@@ -351,16 +351,20 @@ No agent writes to the database. The order:
    redirect (give `--site` the address the site answers on: `https://www.…`
    redirects), stops it at once, also with code 2. It can be stopped and
    started again at any time (`--from` the day it had reached): reading a day
-   twice changes nothing. Until it has run, old
-   rows have no kind of procedure and no term, and the site treats them as it
-   does today.
+   twice changes nothing. Until it has run, old rows have no kind of
+   procedure and no term, and only the turnover comparison is as it was (an
+   old row is compared by its whole price). Every old row reads "procedure not
+   stated", none has the one-tender mark, the filter for competitions finds
+   none of them, and a buyer's panel counts no competition. So run the walk
+   straight after the deployment.
 
 The code needs `0002`, so apply it before the merge (step 1). On a database
 without it every day of the import fails (it writes `awards.parties`) and the
 cron answers 500, with nothing lost; the reports pass would fail on
-`reports_checked_at`, but it is caught and logged. The same holds for `0004`:
-the import writes its columns, so on a database without them every day fails
-until it is applied.
+`reports_checked_at`, but it is caught and logged. Apply `0004` before the
+merge too, and here more than the import is at stake: the list itself reads
+its columns, so on a database without them every list page and every buyer's
+panel fails (and every day of the import), until it is applied.
 
 ## What it leaves out, and why
 
