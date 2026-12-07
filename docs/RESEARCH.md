@@ -35,17 +35,17 @@ and give the number of tenders, so most of the 73 are out of reach here.
 
 The flags with a test behind them:
 
-| Flag                                                                                     | Evidence                                                                                                         | On this site                                                                                                    |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| One tender in a competitive procedure                                                    | Goes with higher prices in all five countries of an IMF working paper (2022). The EU scoreboard's main indicator | The number of tenders is shown. The kind of procedure is not kept yet, so the two cannot be told apart. Planned |
-| No published call, or a procedure that is not open                                       | Higher prices in four of the five countries, lower in one                                                        | Needs the kind of procedure. Planned with the one above                                                         |
-| A short time to submit a tender; a very short or very long time to decide                | Part of the same index                                                                                           | Needs the call's dates, which the site does not import. Planned                                                 |
-| Prices bunched just under a legal threshold                                              | Czech and EU studies (summaries)                                                                                 | Needs only prices and the thresholds in force. Planned                                                          |
-| One supplier's share of a buyer's spending                                               | Part of the index; the Open Contracting guide gives 40% as an example                                            | The site never adds prices up (section 3). A definition is needed first                                         |
-| A company under a year old                                                               | Sweden and Hungary: such firms were 2 to 3 points more often single bidders                                      | Shown                                                                                                           |
-| Owners who are party donors or officials                                                 | Czech and Lithuanian studies of party donors (summaries)                                                         | Not built: it needs data about persons (section 6)                                                              |
-| Bidders that share an owner, an address or a director; cover bids; a winner that rotates | Used by competition authorities. Latvia's construction cartel of 2021 fits the pattern                           | Needs every bidder, not only the winner. Planned as research first                                              |
-| Contract size against the winner's turnover                                              | None found                                                                                                       | Shown as context                                                                                                |
+| Flag                                                                                     | Evidence                                                                                                         | On this site                                                                                                                                 |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| One tender in a competitive procedure                                                    | Goes with higher prices in all five countries of an IMF working paper (2022). The EU scoreboard's main indicator | Built: a mark and a filter, by the Procurement Monitoring Bureau's definition (a competition, not a framework agreement, exactly one tender) |
+| No published call, or a procedure that is not open                                       | Higher prices in four of the five countries, lower in one                                                        | Built: each row says "without a call" where it is so, and the list filters by kind of procedure                                              |
+| A short time to submit a tender; a very short or very long time to decide                | Part of the same index                                                                                           | Needs the call's dates, which the site does not import. Planned                                                                              |
+| Prices bunched just under a legal threshold                                              | Czech and EU studies (summaries)                                                                                 | Needs only prices and the thresholds in force. Planned                                                                                       |
+| One supplier's share of a buyer's spending                                               | Part of the index; the Open Contracting guide gives 40% as an example                                            | The site never adds prices up (section 3). A definition is needed first                                                                      |
+| A company under a year old                                                               | Sweden and Hungary: such firms were 2 to 3 points more often single bidders                                      | Shown                                                                                                                                        |
+| Owners who are party donors or officials                                                 | Czech and Lithuanian studies of party donors (summaries)                                                         | Not built: it needs data about persons (section 6)                                                                                           |
+| Bidders that share an owner, an address or a director; cover bids; a winner that rotates | Used by competition authorities. Latvia's construction cartel of 2021 fits the pattern                           | Needs every bidder, not only the winner. Planned as research first                                                                           |
+| Contract size against the winner's turnover                                              | None found                                                                                                       | Shown as context                                                                                                                             |
 
 What the tests say about flags in general:
 
@@ -73,23 +73,26 @@ What the tests say about flags in general:
 Measured on every award of September to November 2026 (7,264 rows; 6,931
 with a Latvian company; 2,117 companies), before anything was built:
 
-| Signal                                                      | Rows                   | What was done                                                                |
-| ----------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------- |
-| Price at least the winner's turnover the year before        | 97 of 5,218 comparable | Built. A group's contract and a contract over several years overstate it     |
-| Price at least half, and at least twice, the turnover       | 197 and 47             | The filter's other two steps                                                 |
-| A turnover of exactly 0                                     | 11                     | Its own mark                                                                 |
-| No employees, price from EUR 50,000                         | 7                      | Too few for a mark; the number of employees is shown                         |
-| Negative equity                                             | 246 (3.7%)             | Shown in the company's table of reports, not as a mark                       |
-| A loss in the year                                          | 1,241 (18.9%)          | Not a signal                                                                 |
-| Insolvency, liquidation or suspension in force at the award | 0, 0 and 0             | The law excludes such bidders, and the data agrees. Not built                |
-| A company on the register's sanctions-risk list             | 0                      | The list has 69 entries, most of them persons. Not built                     |
-| Registered under a year before the decision                 | 48 (0.7%)              | Already shown. It never coincided with a single tender in these three months |
-| Several winners of one buyer at one legal address           | 183                    | Company data only, and weak alone: shared office addresses. Not built        |
+| Signal                                                      | Rows                   | What was done                                                                                                                              |
+| ----------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Price at least the winner's turnover the year before        | 97 of 5,218 comparable | Built. A group's contract overstates it. Since 7 December 2026 a contract longer than 380 days is compared by one year's part of its price |
+| Price at least half, and at least twice, the turnover       | 197 and 47             | The filter's other two steps                                                                                                               |
+| A turnover of exactly 0                                     | 11                     | Its own mark                                                                                                                               |
+| No employees, price from EUR 50,000                         | 7                      | Too few for a mark; the number of employees is shown                                                                                       |
+| Negative equity                                             | 246 (3.7%)             | Shown in the company's table of reports, not as a mark                                                                                     |
+| A loss in the year                                          | 1,241 (18.9%)          | Not a signal                                                                                                                               |
+| Insolvency, liquidation or suspension in force at the award | 0, 0 and 0             | The law excludes such bidders, and the data agrees. Not built                                                                              |
+| A company on the register's sanctions-risk list             | 0                      | The list has 69 entries, most of them persons. Not built                                                                                   |
+| Registered under a year before the decision                 | 48 (0.7%)              | Already shown. It never coincided with a single tender in these three months                                                               |
+| Several winners of one buyer at one legal address           | 183                    | Company data only, and weak alone: shared office addresses. Not built                                                                      |
 
 Two facts about tenders from the same three months: in open competitions 23%
 of awards had one tender; in negotiated procedures without a published call
-84% did, by design. That is why the filter "at most one tender" needs the
-kind of procedure before it means much.
+84% did, by design. That is why the filter "at most one tender" needed the
+kind of procedure before it meant much. Since 7 December 2026 the list keeps
+it: after the whole history was read again, 79,461 of 84,655 rows were a
+competition, 3,053 a procedure without a call and 2,141 stated none, and
+15,369 rows carried the mark "one tender".
 
 Why the site adds no prices up: a framework agreement has no price, a
 group's price is repeated for each of its members, and a contract over
@@ -181,7 +184,7 @@ tailored to auditors.
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | A page per company and per buyer                             | Built                                                                                             |
 | A method page; a line saying how fresh the data is           | Built                                                                                             |
-| Tell an open competition with one tender from a direct award | Planned                                                                                           |
+| Tell an open competition with one tender from a direct award | Built, with the contract's term: one year of a long contract is set against the turnover          |
 | The call's dates beside the award                            | Planned, after measuring how many awards can be joined to their call                              |
 | Prices just under a threshold                                | Planned                                                                                           |
 | One winner's share of a buyer's contracts                    | Waits for a definition of a sum                                                                   |
