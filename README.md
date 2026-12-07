@@ -225,8 +225,9 @@ together.
   until its day is read again). A row is marked "one tender" when it is a
   competition with exactly one tender and not a framework agreement (the
   Procurement Monitoring Bureau's own definition of its indicator); the buyer's
-  single-tender share counts the same rows. In `src/services/awards.ts` and
-  `src/utils/procedure-kind.ts`.
+  single-tender share counts the lots of the same rows, each lot once (a lot
+  won by a group has a row for each party). In `src/services/awards.ts`,
+  `src/services/awards-panels.ts` and `src/utils/procedure-kind.ts`.
 - **Search** ignores case and Latvian diacritics: the import stores each name a
   second time normalized (`src/utils/search-text.ts`), and the typed text is
   normalized the same way.

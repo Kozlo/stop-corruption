@@ -148,8 +148,46 @@ describe('the buyer’s counts', () => {
       ]);
     const panel = await loadBuyerPanel({ db: database(), authorityId: BUYER });
     expect(panel).toMatchObject({ contracts: 8, withOffers: 2, singleOffer: 1 });
-    // The share and the mark count the same rows.
+    // The share and the mark count the same rows (each row here is its own lot).
     expect(await total({ authorityId: BUYER, single: true })).toBe(panel.singleOffer);
+  });
+
+  it('count a lot once, however many winning parties share it', async () => {
+    const NOTICE = '00000000-0000-0000-0000-0000000000aa';
+    const row = ({
+      n,
+      lot,
+      party,
+      offers,
+    }: {
+      n: number;
+      lot: number;
+      party: number;
+      offers: number;
+    }) => ({
+      ...award({
+        n,
+        authorityId: BUYER,
+        procedureType: 'open',
+        offers,
+        parties: lot === 1 ? 3 : 1,
+      }),
+      id: `${NOTICE}:LOT-000${lot}:CON-000${lot}:TEN-000${lot}:${party}`,
+      noticeId: NOTICE,
+    });
+    await database()
+      .insert(awards)
+      .values([
+        // A group of three won the first lot, which drew one tender; the second drew five.
+        row({ n: 1, lot: 1, party: 0, offers: 1 }),
+        row({ n: 2, lot: 1, party: 1, offers: 1 }),
+        row({ n: 3, lot: 1, party: 2, offers: 1 }),
+        row({ n: 4, lot: 2, party: 0, offers: 5 }),
+      ]);
+    const panel = await loadBuyerPanel({ db: database(), authorityId: BUYER });
+    expect(panel).toMatchObject({ contracts: 4, withOffers: 2, singleOffer: 1 });
+    // The mark and the filter stay per row: each of the group's three rows is marked.
+    expect(await total({ authorityId: BUYER, single: true })).toBe(3);
   });
 
   it('count nothing for a buyer whose rows were imported before the facts were read', async () => {
