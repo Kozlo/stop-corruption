@@ -250,7 +250,7 @@ export const en = {
       },
       procedure: {
         title: 'The kind of procedure',
-        body: 'Each row says how the contract was awarded, from the procedure type stated in the notice. “Competition”: a call for tenders was published (an open or restricted procedure, a negotiated procedure with a call, a competitive dialogue); the list shows nothing extra for it. “Without a call”: a negotiated procedure without a call for competition, or the voluntary notice of such an award; the law lists the cases where a buyer may do this, for example when only one supplier can deliver, or in an emergency. “Procedure not stated”: the notice gives no procedure type.',
+        body: 'Each row says how the contract was awarded, from the procedure type stated in the notice. “Competition”: a call for tenders was published (an open or restricted procedure, a negotiated procedure with a call, a competitive dialogue); the list shows nothing extra for it. “Without a call”: a negotiated procedure without a call for competition, the voluntary notice of such an award, or a notice that states a reason for awarding without a call; the law lists the cases where a buyer may do this, for example when only one supplier can deliver, or in an emergency. “Procedure not stated”: the notice gives no procedure type.',
         unstated:
           'Notices of buyers that spend project money under Cabinet Regulation No. 104, and of utilities procurements under guidelines, state no procedure type. Their rows are shown as “procedure not stated”, never as a competition.',
       },

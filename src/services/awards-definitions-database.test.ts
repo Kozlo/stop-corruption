@@ -29,6 +29,7 @@ afterAll(async () => {
 
 const NOTICE_TYPES = ['pil-award', 'pil-exante', 'mk-result', 'sps-iv-result', 'adjil-exante'];
 const PROCEDURE_TYPES = [null, 'open', 'neg-wo-call', 'restricted', 'neg-w-call'];
+const DIRECT_REASONS = [null, 'match'];
 const LOT_FRAMEWORKS = [null, 'none', 'fa-wo-rc', 'fa-mix'];
 const OFFERS = [null, 1, 2];
 // [concluded, start, end]: no term, 0 days, 366, 367, five years, a start that wins, and a year with a start only.
@@ -44,20 +45,23 @@ const TERMS = [
 ] as const;
 
 /**
- * Every combination of the facts the kind and the mark read (5 x 5 x 4 x 3 x
- * 2 = 600 rows), each with one of the terms in turn and a price or none.
+ * Every combination of the facts the kind and the mark read (5 x 5 x 2 x 4 x 3
+ * x 2 = 1,200 rows), each with one of the terms in turn and a price or none.
  */
 const rows = NOTICE_TYPES.flatMap((noticeType) =>
   PROCEDURE_TYPES.flatMap((procedureType) =>
-    LOT_FRAMEWORKS.flatMap((lotFramework) =>
-      OFFERS.flatMap((offers) =>
-        [false, true].map((framework) => ({
-          noticeType,
-          procedureType,
-          lotFramework,
-          offers,
-          framework,
-        }))
+    DIRECT_REASONS.flatMap((directReason) =>
+      LOT_FRAMEWORKS.flatMap((lotFramework) =>
+        OFFERS.flatMap((offers) =>
+          [false, true].map((framework) => ({
+            noticeType,
+            procedureType,
+            directReason,
+            lotFramework,
+            offers,
+            framework,
+          }))
+        )
       )
     )
   )

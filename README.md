@@ -217,7 +217,9 @@ together.
 - **The kind of procedure and one tender in a competition** (the filters
   `procedure=competition|direct|unstated` and `single=1`, and the buyer's
   panel). `direct` is a procedure without a call for competition
-  (`neg-wo-call`) or a voluntary notice (`*-exante`); `competition` any other
+  (`neg-wo-call`), a voluntary notice (`*-exante`), or a notice that states a
+  reason for awarding without a call (`direct_reason`, whatever the procedure
+  type says: some state `open` and a reason); `competition` any other
   stated procedure type; `unstated` none (every `mk-result` and
   `sps-iv-result`, and every row imported before the procedure type was kept,
   until its day is read again). A row is marked "one tender" when it is a

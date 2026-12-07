@@ -53,9 +53,10 @@ export const YEAR_TERM_MAX_DAYS = 366;
 export const DAYS_PER_YEAR = 365.25;
 
 /**
- * The kind of procedure, from the notice type and the procedure type:
- * `direct` without a call for competition (`neg-wo-call`, or a voluntary
- * `*-exante` notice), `competition` when another procedure type is stated,
+ * The kind of procedure, from the notice type, the procedure type and the
+ * stated reason for a direct award: `direct` without a call for competition
+ * (`neg-wo-call`, a voluntary `*-exante` notice, or a notice that states a
+ * reason for awarding without a call), `competition` when another procedure type is stated,
  * `unstated` when none is (and on a row imported before the type was read).
  */
 export const PROCEDURE_KINDS = ['competition', 'direct', 'unstated'] as const;
