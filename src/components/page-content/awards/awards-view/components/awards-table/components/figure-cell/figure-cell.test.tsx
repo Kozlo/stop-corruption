@@ -207,7 +207,7 @@ describe('FigureCell, the number of tenders', () => {
 
   it('writes the lines in Latvian and in Russian', () => {
     expect(offers({ changes: { offers: 1, procedureKind: 'direct' }, locale: 'lv' })).toBe(
-      '1bez konkursa'
+      '1bez izsludināšanas'
     );
     expect(offers({ changes: { offers: 1, oneTender: true }, locale: 'ru' })).toBe(
       '1один участник в конкурсе'

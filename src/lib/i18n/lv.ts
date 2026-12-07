@@ -92,7 +92,7 @@ export const lv: Dictionary = {
       anyProcedure: 'Jebkurš',
       procedures: {
         competition: 'Konkurss',
-        direct: 'Bez konkursa',
+        direct: 'Bez izsludināšanas',
         unstated: 'Nav norādīts',
       },
       single: 'Tikai konkursi ar vienu pretendentu',
@@ -161,7 +161,7 @@ export const lv: Dictionary = {
       turnoverTimesYear: 'līgums gadā {times}×',
       turnoverTimesYearRest: ' pret apgrozījumu (salīdzināta viena līguma gada daļa)',
       // Under the number of tenders: the ordinary competition adds nothing, these are what the eye should find.
-      procedureDirect: 'bez konkursa',
+      procedureDirect: 'bez izsludināšanas',
       procedureUnstated: 'procedūra nav norādīta',
       oneTender: 'viens pretendents',
       oneTenderRest: ' konkursā',
@@ -248,13 +248,13 @@ export const lv: Dictionary = {
       },
       procedure: {
         title: 'Procedūras veids',
-        body: 'Katra rinda norāda, kā līgums piešķirts, pēc paziņojumā norādītā procedūras veida. “Konkurss”: tika publicēts paziņojums par līgumu (atklāts vai slēgts konkurss, sarunu procedūra ar paziņojumu, konkursa dialogs); sarakstā tam nekas papildus netiek rādīts. “Bez konkursa”: sarunu procedūra bez paziņojuma par līgumu vai šāda piešķiršanas gadījuma brīvprātīgais paziņojums; likums uzskaita gadījumus, kad pasūtītājs to drīkst darīt, piemēram, ja darbu var izpildīt tikai viens piegādātājs vai steidzamības dēļ. “Procedūra nav norādīta”: paziņojumā procedūras veida nav.',
+        body: 'Katra rinda norāda, kā līgums piešķirts, pēc paziņojumā norādītā procedūras veida. “Konkurss”: tika publicēts paziņojums par līgumu (atklāts vai slēgts konkurss, sarunu procedūra ar paziņojumu, konkursa dialogs); sarakstā tam nekas papildus netiek rādīts. “Bez izsludināšanas”: sarunu procedūra bez paziņojuma par līgumu vai šāda piešķiršanas gadījuma brīvprātīgais paziņojums; likums uzskaita gadījumus, kad pasūtītājs to drīkst darīt, piemēram, ja darbu var izpildīt tikai viens piegādātājs vai steidzamības dēļ. “Procedūra nav norādīta”: paziņojumā procedūras veida nav.',
         unstated:
           'Procedūras veidu nenorāda paziņojumi par projektu līdzekļu iepirkumiem pēc MK noteikumiem Nr. 104 un par sabiedrisko pakalpojumu sniedzēju iepirkumiem pēc vadlīnijām. Šo iepirkumu rindas tiek rādītas kā “procedūra nav norādīta”, nekad kā konkurss.',
       },
       tenders: {
         title: 'Pretendentu skaits',
-        body: 'Tāds, kādu norādījis pasūtītājs. Konkursu, kurā bija viens pretendents, atzīmē ar “viens pretendents”. Iepirkumu pētījumos viens pretendents konkursā tiek uzskatīts par iemeslu paskatīties tuvāk; šeit lietotā definīcija ir paša Iepirkumu uzraudzības biroja, un tā neiekļauj brīvprātīgos paziņojumus, tiešās piešķiršanas, ietvarlīgumus un daļas bez rezultāta. Viens pretendents ir iemesls paskatīties un nekas vairāk: mazā tirgū var būt viens piegādātājs, kas darbu var izpildīt. Procedūra bez konkursa ir likumīga likumā uzskaitītajos gadījumos, tāpēc viens pretendents tajā netiek atzīmēts.',
+        body: 'Tāds, kādu norādījis pasūtītājs. Konkursu, kurā bija viens pretendents, atzīmē ar “viens pretendents”. Iepirkumu pētījumos viens pretendents konkursā tiek uzskatīts par iemeslu paskatīties tuvāk; šeit lietotā definīcija ir paša Iepirkumu uzraudzības biroja, un tā neiekļauj brīvprātīgos paziņojumus, tiešās piešķiršanas, ietvarlīgumus un daļas bez rezultāta. Viens pretendents ir iemesls paskatīties un nekas vairāk: mazā tirgū var būt viens piegādātājs, kas darbu var izpildīt. Procedūra bez izsludināšanas ir likumīga likumā uzskaitītajos gadījumos, tāpēc viens pretendents tajā netiek atzīmēts.',
         panel:
           'Pasūtītāja panelis skaita tikai konkursus, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — rindas, kurām tiek piešķirta atzīme; tiešās piešķiršanas, ietvarlīgumi un rindas bez procedūras veida tā daļā nav iekļauti.',
       },
