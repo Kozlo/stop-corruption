@@ -17,6 +17,12 @@ export const WALK_TRIES = 3;
 /** Requests the site does not answer, in a row, before the walk stops. */
 export const WALK_ERRORS = 3;
 
+/**
+ * Days stepped over in a row, with no day read in between, before the walk
+ * stops: that many is an outage of the feed or the database, not bad files.
+ */
+export const WALK_STEPPED_IN_ROW = 3;
+
 const DAY_MS = 86_400_000;
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -58,6 +64,8 @@ export interface WalkState {
   strike: { day: string; count: number } | null;
   /** Days that failed `WALK_TRIES` times in a row and were stepped over. */
   steppedOver: string[];
+  /** The days stepped over since an answer last reported a day done (`WALK_STEPPED_IN_ROW`). */
+  overInRow: string[];
   /** Requests in a row that came back with no import's answer (`error`); a `days` answer resets it. */
   errors: number;
 }
@@ -66,6 +74,8 @@ export interface WalkDay {
   day: string;
   status: string;
   rows: number;
+  /** The import's error text for the day, when its answer gives one. */
+  error?: string;
 }
 
 /**
@@ -85,6 +95,7 @@ export const startWalk = ({ from, end }: { from: string; end: string }): WalkSta
   end,
   strike: null,
   steppedOver: [],
+  overInRow: [],
   errors: 0,
 });
 
@@ -117,6 +128,7 @@ const toDay = (entry: unknown): WalkDay | null => {
     day: entry.day,
     status: entry.status,
     rows: typeof entry.rows === 'number' ? entry.rows : 0,
+    ...(typeof entry.error === 'string' ? { error: entry.error } : {}),
   };
 };
 
@@ -163,12 +175,17 @@ const firstOpen = ({ range, days }: { range: WalkRange; days: WalkDay[] }) => {
   return null;
 };
 
+/** `overInRow` once an answer with days is in: emptied when the answer reports any day done. */
+const overInRowAfter = ({ state, days }: { state: WalkState; days: WalkDay[] }): string[] =>
+  days.some((entry) => DONE.has(entry.status)) ? [] : state.overInRow;
+
 /**
  * Where the walk goes on after one answer. Every day of the range done: the day
  * after it. Otherwise from the first day that is not: a `skipped` day (the
  * import's time ran out) is asked again next; a `failed` one, a day missing from
  * the answer, or a range whose very first day was skipped counts as a failure
- * of that day, and the third in a row steps over it. A request with no
+ * of that day, and the third in a row steps over it. An answer that reports
+ * any day done empties `overInRow`; a day stepped over is added to it. A request with no
  * import's answer (`error`) says nothing about a day: it only counts toward
  * `WALK_ERRORS` (`stopReason`), and the same range is asked again.
  * Not for a `fatal` answer: the walk stops there.
@@ -183,31 +200,87 @@ export const nextState = ({
   answer: WalkAnswer;
 }): WalkState => {
   if (answer.kind !== 'days') return { ...state, errors: state.errors + 1 };
+  const read = { ...state, overInRow: overInRowAfter({ state, days: answer.days }), errors: 0 };
   const open = firstOpen({ range, days: answer.days });
-  if (open === null) {
-    return { ...state, start: addDays({ day: range.to, days: 1 }), strike: null, errors: 0 };
-  }
+  if (open === null) return { ...read, start: addDays({ day: range.to, days: 1 }), strike: null };
   const failed = open.status !== 'skipped' || open.day === range.from;
   const sameDay = state.strike?.day === open.day ? state.strike : null;
-  if (!failed) return { ...state, start: open.day, strike: sameDay, errors: 0 };
+  if (!failed) return { ...read, start: open.day, strike: sameDay };
   const count = (sameDay?.count ?? 0) + 1;
-  if (count < WALK_TRIES) {
-    return { ...state, start: open.day, strike: { day: open.day, count }, errors: 0 };
-  }
+  if (count < WALK_TRIES) return { ...read, start: open.day, strike: { day: open.day, count } };
   return {
-    ...state,
+    ...read,
     start: addDays({ day: open.day, days: 1 }),
     strike: null,
     steppedOver: [...state.steppedOver, open.day],
-    errors: 0,
+    overInRow: [...read.overInRow, open.day],
   };
 };
 
-/** Why the walk stops here, when the site has not answered `WALK_ERRORS` times in a row; else null. */
-export const stopReason = ({ state }: { state: WalkState }): string | null =>
-  state.errors < WALK_ERRORS
-    ? null
-    : `the site did not answer ${WALK_ERRORS} times in a row; start again with --from ${state.start}`;
+/**
+ * Why the walk stops here: the site has not answered `WALK_ERRORS` times in a
+ * row, or `WALK_STEPPED_IN_ROW` days in a row were stepped over (`--from` the
+ * first of them); else null.
+ */
+export const stopReason = ({ state }: { state: WalkState }): string | null => {
+  if (state.errors >= WALK_ERRORS) {
+    return `the site did not answer ${WALK_ERRORS} times in a row; start again with --from ${state.start}`;
+  }
+  const [first] = state.overInRow;
+  if (first === undefined || state.overInRow.length < WALK_STEPPED_IN_ROW) return null;
+  return (
+    `${state.overInRow.length} days in a row were stepped over with no day read in between: ` +
+    `the feed or the database looks down; start again with --from ${first}`
+  );
+};
+
+/**
+ * Whether to pause before the next request: after a request with no import's
+ * answer, and before a range is asked again because its first open day failed
+ * (not after the day is stepped over: the next range starts on another day).
+ */
+export const pauseBeforeNext = ({
+  before,
+  after,
+  answer,
+}: {
+  before: WalkState;
+  after: WalkState;
+  answer: WalkAnswer;
+}): boolean => {
+  if (answer.kind !== 'days') return true;
+  if (after.strike === null) return false;
+  const earlier = before.strike?.day === after.strike.day ? before.strike.count : 0;
+  return after.strike.count > earlier;
+};
+
+/** The line said when the answer made the walk step over a day, with the import's error text; else null. */
+export const steppedOverLine = ({
+  before,
+  after,
+  answer,
+}: {
+  before: WalkState;
+  after: WalkState;
+  answer: WalkAnswer;
+}): string | null => {
+  if (after.steppedOver.length === before.steppedOver.length) return null;
+  const day = after.steppedOver.at(-1) ?? '';
+  const stated =
+    answer.kind === 'days' ? answer.days.find((entry) => entry.day === day) : undefined;
+  const reason = stated?.error ?? 'the answer gave no reason';
+  return `stepped over ${day} after ${WALK_TRIES} failures in a row: ${reason}`;
+};
+
+/** The days stepped over, as the lines printed before the walk ends (whatever its exit); none when none. */
+export const steppedOverList = ({ steppedOver }: { steppedOver: string[] }): string[] =>
+  steppedOver.length === 0
+    ? []
+    : [
+        `${steppedOver.length} day(s) were stepped over after failing ${WALK_TRIES} times in a row:`,
+        ...steppedOver.map((day) => `  ${day}`),
+        'Read one again with: /api/import?date=<day>&force=1',
+      ];
 
 /** One line for a request: the range, what was read, and how long it took. */
 export const describeRequest = ({
