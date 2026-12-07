@@ -36,7 +36,7 @@ export const isLongTerm = ({ termDays }: { termDays: number | null }): boolean =
 
 /**
  * One year's part of the price: the price itself when the term is not stated
- * or is at most 366 days (0 days included), else `price * 365.25 / term`.
+ * or is at most 380 days (`YEAR_TERM_MAX_DAYS`; 0 days included), else `price * 365.25 / term`.
  * Null when there is no price.
  */
 export const yearPart = ({

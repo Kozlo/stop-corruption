@@ -29,7 +29,7 @@ export const isUnusualPeriod = (months: number | null): boolean =>
  * What the badge of a row says, or `null` for no badge: only a comparable row
  * with a price above 0 has one. A turnover of 0 is `none`; one year's part of
  * the price (`yearPart`: the whole price unless the contract runs longer than
- * 366 days) at least the turnover is `times`, that part divided by the
+ * 380 days) at least the turnover is `times`, that part divided by the
  * turnover. `perYear` says the part is not the whole price.
  */
 export const turnoverFlag = ({

@@ -41,16 +41,16 @@ describe('contractTermDays', () => {
 });
 
 describe('yearPart', () => {
-  it('is the whole price for no term, a term of 0, and a term of up to 366 days', () => {
-    for (const termDays of [null, 0, 200, 366]) {
+  it('is the whole price for no term, a term of 0, and a term of up to 380 days', () => {
+    for (const termDays of [null, 0, 200, 366, 380]) {
       expect(yearPart({ price: 1000, termDays })).toBe(1000);
     }
-    expect(isLongTerm({ termDays: 366 })).toBe(false);
+    expect(isLongTerm({ termDays: 380 })).toBe(false);
     expect(isLongTerm({ termDays: null })).toBe(false);
   });
 
-  it('is the price times 365.25 over the term above 366 days', () => {
-    expect(isLongTerm({ termDays: 367 })).toBe(true);
+  it('is the price times 365.25 over the term above 380 days', () => {
+    expect(isLongTerm({ termDays: 381 })).toBe(true);
     expect(yearPart({ price: 1461, termDays: 1461 })).toBe(365.25);
     expect(yearPart({ price: 3000, termDays: 1096 })).toBeCloseTo(999.77, 2);
   });

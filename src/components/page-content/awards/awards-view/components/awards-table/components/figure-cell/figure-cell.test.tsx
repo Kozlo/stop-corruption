@@ -6,6 +6,7 @@ import { lv } from '@/lib/i18n/lv';
 import { ru } from '@/lib/i18n/ru';
 import { makeAwardRow } from '@/test-support/award-row';
 import type { AwardRow } from '@/types/award';
+import { isLongTerm } from '@/utils/contract-term';
 
 const text = en.awards.table;
 
@@ -131,9 +132,19 @@ describe('FigureCell, the price of a contract longer than a year', () => {
   });
 
   it('says nothing for a term of a year or less, or none', () => {
-    expect(price({ changes: { termDays: 366 } })).toBe('€8,200');
+    expect(price({ changes: { termDays: 380 } })).toBe('€8,200');
     expect(price({ changes: { termDays: 0 } })).toBe('€8,200');
     expect(price({ changes: { termDays: null } })).toBe('€8,200');
+  });
+
+  it('shows the term exactly when it is compared by one year’s part, and never as one year', () => {
+    // From 360 to 400 days: the label shows when the term rounds to 13 months or more.
+    for (let termDays = 360; termDays <= 400; termDays += 1) {
+      const shown = price({ changes: { termDays } }) !== '€8,200';
+      expect(shown, `${termDays} days`).toBe(Math.round(termDays / 30.4375) >= 13);
+      expect(shown, `${termDays} days`).toBe(isLongTerm({ termDays }));
+      expect(price({ changes: { termDays } })).not.toMatch(/for (1 year|12 months)/);
+    }
   });
 
   it('uses the plural forms of Latvian and Russian', () => {
@@ -158,7 +169,7 @@ describe('FigureCell, the turnover badge of a long contract', () => {
 
   it('keeps the old wording for a contract compared whole', () => {
     expect(long(null)).toContain('contract 7.5× the turnover');
-    expect(long(366)).toContain('contract 7.5× the turnover');
+    expect(long(380)).toContain('contract 7.5× the turnover');
   });
 
   it('has no badge when one year’s part is below the turnover', () => {

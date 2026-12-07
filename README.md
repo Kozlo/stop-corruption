@@ -209,8 +209,10 @@ together.
   turnover, a multiplication, never a division) or is ordered by the sort
   `share`. What is set against the turnover is one year's part of the price:
   the price itself when the contract's term (its end less its start, or else
-  less its conclusion) is not stated or is at most 366 days, else the price
-  times 365.25 over the term. A badge is a lead, not a finding: it sets two
+  less its conclusion) is not stated or is at most 380 days, else the price
+  times 365.25 over the term (380 days is the longest term that rounds to
+  twelve months, and a one-year contract is often signed some days before it
+  starts: no row says "for 1 year" under its price and is compared by year). A badge is a lead, not a finding: it sets two
   numbers side by side. The definition is written once, in
   `src/services/awards.ts`, and once in TypeScript (`src/utils/contract-term.ts`)
   for the badge and the browser checks; a test holds the two together.
