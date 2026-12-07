@@ -36,6 +36,7 @@ import {
   nextState,
   pauseBeforeNext,
   readAnswer,
+  siteProblem,
   startWalk,
   steppedOverLine,
   steppedOverList,
@@ -63,11 +64,9 @@ const readOptions = () => {
     },
   });
   if (!isDay({ text: values.from })) usage(`--from is a yyyy-mm-dd day, not ${values.from}`);
-  const site = URL.canParse(values.site) ? new URL(values.site) : null;
-  if (site === null || !['http:', 'https:'].includes(site.protocol)) {
-    usage(`--site is an http or https address, not ${values.site}`);
-  }
-  return { from: values.from, site, dryRun: values['dry-run'] };
+  const problem = siteProblem({ text: values.site });
+  if (problem !== null) usage(problem);
+  return { from: values.from, site: new URL(values.site), dryRun: values['dry-run'] };
 };
 
 /** One GET; resolves with the status (0 when there was no answer) and the text. Never rejects. */

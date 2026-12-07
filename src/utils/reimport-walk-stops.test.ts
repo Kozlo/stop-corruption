@@ -5,6 +5,7 @@ import {
   nextState,
   pauseBeforeNext,
   readAnswer,
+  siteProblem,
   startWalk,
   steppedOverLine,
   steppedOverList,
@@ -137,5 +138,36 @@ describe('a day stepped over', () => {
       '  2024-01-09',
       'Read one again with: /api/import?date=<day>&force=1',
     ]);
+  });
+});
+
+describe('the address of the site', () => {
+  it('takes https anywhere, and http only on this machine', () => {
+    for (const text of [
+      'https://pretkorupciju.lv',
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'http://[::1]:3000',
+    ]) {
+      expect(siteProblem({ text })).toBeNull();
+    }
+  });
+
+  it('refuses http elsewhere, saying the secret would go unencrypted', () => {
+    for (const text of [
+      'http://pretkorupciju.lv',
+      'http://10.0.0.5',
+      'http://localhost.example.lv',
+    ]) {
+      expect(siteProblem({ text })).toBe(
+        `--site ${text} is plain http, which would send CRON_SECRET unencrypted; http is only for localhost, 127.0.0.1 and [::1]`
+      );
+    }
+  });
+
+  it('refuses what is no http or https address', () => {
+    for (const text of ['ftp://pretkorupciju.lv', 'pretkorupciju.lv']) {
+      expect(siteProblem({ text })).toBe(`--site is an http or https address, not ${text}`);
+    }
   });
 });

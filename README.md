@@ -327,7 +327,8 @@ No agent writes to the database. The order:
    It asks `/api/import?from=…&to=…&force=1` from 25 October 2023
    (`--from` for another first day) to yesterday in Riga time, 31 days per
    request, oldest first, against `https://pretkorupciju.lv` (`--site` for
-   another), and prints one line per request: the range, the days imported,
+   another; plain `http:` only for `localhost`, `127.0.0.1` and `[::1]`, so
+   the secret is never sent unencrypted), and prints one line per request: the range, the days imported,
    the rows written and how long it took. A request takes up to five minutes,
    so the whole walk takes some hours. The import stops starting days after
    200 seconds and answers the rest `skipped`: the walk goes on from the first

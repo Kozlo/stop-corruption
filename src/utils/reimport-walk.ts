@@ -51,6 +51,24 @@ export const yesterdayInRiga = ({ now }: { now: number }): string => {
   return addDays({ day: today, days: -1 });
 };
 
+/** The hosts `--site` may name over plain `http:`: this machine only (`URL` keeps the brackets of `[::1]`). */
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * Why `--site` is refused, before any request; null when it is fine. The secret
+ * goes in a header, so plain `http:` is taken only for this machine.
+ */
+export const siteProblem = ({ text }: { text: string }): string | null => {
+  const site = URL.canParse(text) ? new URL(text) : null;
+  if (site === null || !['http:', 'https:'].includes(site.protocol)) {
+    return `--site is an http or https address, not ${text}`;
+  }
+  if (site.protocol === 'http:' && !LOCAL_HOSTS.has(site.hostname)) {
+    return `--site ${text} is plain http, which would send CRON_SECRET unencrypted; http is only for localhost, 127.0.0.1 and [::1]`;
+  }
+  return null;
+};
+
 export interface WalkRange {
   from: string;
   to: string;
