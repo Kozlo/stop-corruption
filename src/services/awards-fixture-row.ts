@@ -67,6 +67,8 @@ interface Fields {
   noticeType?: string;
   /** Default `open`, and null for `mk-result`, whose notices state none. */
   procedureType?: string | null;
+  /** The stated reason for awarding without a call; default none. */
+  directReason?: string;
   /** The contract's days. Default: concluded 20 days after the decision, ending 365 days later. */
   contract?: { concluded: string | null; start?: string; end: string | null };
 }
@@ -96,7 +98,11 @@ const procedureFields = (
         ? null
         : 'open'
       : fields.procedureType;
-  const kind = procedureKind({ noticeType, procedureType });
+  const kind = procedureKind({
+    noticeType,
+    procedureType,
+    directReason: fields.directReason ?? null,
+  });
   const concluded = addDays({ day: fields.decided, days: 20 });
   const contract = fields.contract ?? { concluded, end: addDays({ day: concluded, days: 365 }) };
   return {

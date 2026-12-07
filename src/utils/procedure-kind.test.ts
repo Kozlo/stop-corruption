@@ -3,26 +3,48 @@ import { isCountedCompetition, isOneTender, procedureKind } from '@/utils/proced
 
 describe('procedureKind', () => {
   it('is direct for a procedure without a call, whatever the notice type', () => {
-    expect(procedureKind({ noticeType: 'pil-award', procedureType: 'neg-wo-call' })).toBe('direct');
+    expect(
+      procedureKind({ noticeType: 'pil-award', procedureType: 'neg-wo-call', directReason: null })
+    ).toBe('direct');
   });
 
   it('is direct for every voluntary notice, with or without a procedure type', () => {
     for (const noticeType of ['pil-exante', 'sps-exante', 'adjil-exante']) {
-      expect(procedureKind({ noticeType, procedureType: null })).toBe('direct');
-      expect(procedureKind({ noticeType, procedureType: 'open' })).toBe('direct');
+      expect(procedureKind({ noticeType, procedureType: null, directReason: null })).toBe('direct');
+      expect(procedureKind({ noticeType, procedureType: 'open', directReason: null })).toBe(
+        'direct'
+      );
+    }
+  });
+
+  it('is direct when the notice states a reason for awarding without a call, whatever the type', () => {
+    for (const procedureType of ['open', 'restricted', null]) {
+      for (const directReason of ['match', 'no-tenders', 'audits', 'qualification']) {
+        expect(
+          procedureKind({ noticeType: 'pil-concluded-contract', procedureType, directReason })
+        ).toBe('direct');
+      }
     }
   });
 
   it('is competition for any other stated procedure type', () => {
     for (const procedureType of ['open', 'restricted', 'neg-w-call', 'comp-dial', 'other']) {
-      expect(procedureKind({ noticeType: 'pil-award', procedureType })).toBe('competition');
+      expect(procedureKind({ noticeType: 'pil-award', procedureType, directReason: null })).toBe(
+        'competition'
+      );
     }
   });
 
   it('is unstated when the notice states no procedure type', () => {
-    expect(procedureKind({ noticeType: 'mk-result', procedureType: null })).toBe('unstated');
-    expect(procedureKind({ noticeType: 'sps-iv-result', procedureType: null })).toBe('unstated');
-    expect(procedureKind({ noticeType: 'pil-award', procedureType: null })).toBe('unstated');
+    expect(
+      procedureKind({ noticeType: 'mk-result', procedureType: null, directReason: null })
+    ).toBe('unstated');
+    expect(
+      procedureKind({ noticeType: 'sps-iv-result', procedureType: null, directReason: null })
+    ).toBe('unstated');
+    expect(
+      procedureKind({ noticeType: 'pil-award', procedureType: null, directReason: null })
+    ).toBe('unstated');
   });
 });
 

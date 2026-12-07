@@ -113,8 +113,12 @@ const SHARE = sql`case when ${COMPARABLE} then (case when ${report.turnover} = 0
  * left out (a lot with no result has no row). `procedure-kind.ts` in
  * `src/utils` is the same rule in TypeScript. A row imported before the
  * procedure type was kept has null there: `unstated`, never marked.
+ *
+ * Direct: a procedure without a call for competition, a voluntary notice, or a
+ * notice that states a reason for awarding without a call (`direct_reason`),
+ * whatever its procedure type says: some notices state `open` and a reason.
  */
-const DIRECT = sql`(${awards.procedureType} = ${DIRECT_PROCEDURE_TYPE} or ${awards.noticeType} like ${`%${VOLUNTARY_NOTICE_SUFFIX}`})`;
+const DIRECT = sql`(${awards.procedureType} = ${DIRECT_PROCEDURE_TYPE} or ${awards.noticeType} like ${`%${VOLUNTARY_NOTICE_SUFFIX}`} or ${awards.directReason} is not null)`;
 
 /** 'competition' | 'direct' | 'unstated', as `procedureKind` in `src/utils/procedure-kind.ts`. */
 export const PROCEDURE_KIND = sql<ProcedureKind>`(case when ${DIRECT} then 'direct' when ${awards.procedureType} is not null then 'competition' else 'unstated' end)`;

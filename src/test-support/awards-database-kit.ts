@@ -30,6 +30,7 @@ interface Fields {
   noticeType?: string;
   /** The ten side facts default to null, as on a row imported before they were read. */
   procedureType?: string | null;
+  directReason?: string | null;
   lotFramework?: string | null;
   concluded?: string | null;
   contractStart?: string | null;
@@ -49,11 +50,20 @@ const buyerOf = ({ authorityId = null }: Fields) =>
 const factsOf = ({
   offers = null,
   procedureType = null,
+  directReason = null,
   lotFramework = null,
   concluded = null,
   contractStart = null,
   contractEnd = null,
-}: Fields) => ({ offers, procedureType, lotFramework, concluded, contractStart, contractEnd });
+}: Fields) => ({
+  offers,
+  procedureType,
+  directReason,
+  lotFramework,
+  concluded,
+  contractStart,
+  contractEnd,
+});
 
 export const award = (fields: Fields) => ({
   id: `00000000-0000-0000-0000-${String(fields.n).padStart(12, '0')}:1:1:${fields.n}:0`,

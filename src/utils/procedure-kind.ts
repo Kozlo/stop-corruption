@@ -13,19 +13,26 @@ import type { ProcedureKind } from '@/types/award';
  */
 
 /**
- * `direct` for a procedure without a call for competition or a voluntary
- * notice, `competition` for any other stated procedure type, `unstated` when
- * the notice states none (every `mk-result` and `sps-iv-result`, and a row
- * imported before the type was kept).
+ * `direct` for a procedure without a call for competition, a voluntary notice,
+ * or a notice that states a reason for awarding without a call (a direct award
+ * justification, whatever the procedure type says), `competition` for any
+ * other stated procedure type, `unstated` when the notice states none (every
+ * `mk-result` and `sps-iv-result`, and a row imported before the type was kept).
  */
 export const procedureKind = ({
   noticeType,
   procedureType,
+  directReason,
 }: {
   noticeType: string;
   procedureType: string | null;
+  directReason: string | null;
 }): ProcedureKind => {
-  if (procedureType === DIRECT_PROCEDURE_TYPE || noticeType.endsWith(VOLUNTARY_NOTICE_SUFFIX))
+  if (
+    procedureType === DIRECT_PROCEDURE_TYPE ||
+    noticeType.endsWith(VOLUNTARY_NOTICE_SUFFIX) ||
+    directReason !== null
+  )
     return 'direct';
   return procedureType === null ? 'unstated' : 'competition';
 };
