@@ -2,7 +2,8 @@ import { drizzle } from 'drizzle-orm/neon-http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AWARD_SORTS, AWARDS_PAGE_SIZE } from '@/constants/awards';
 import { countAwards, listAwards, selectAwardsPage } from '@/services/awards';
-import type { AwardRow, AwardsQuery } from '@/types/award';
+import { makeAwardRow } from '@/test-support/award-row';
+import type { AwardsQuery } from '@/types/award';
 
 // A database object with no connection: `toSQL()` builds the statement and
 // sends nothing. The tests read the SQL and its parameters.
@@ -208,7 +209,30 @@ describe("the winner's turnover", () => {
     const { where, params } = filterOf({ share: 'double' });
     expect(where).toContain('"awards"."price" * $');
     expect(where).not.toContain('/');
-    expect(params).toEqual([24, 1, 2]);
+    // The report's age, the longest term compared whole, then the long and the short comparison.
+    expect(params).toEqual([24, 366, 365.25, 1, 2, 1, 2]);
+  });
+});
+
+describe('the kind of procedure and the mark', () => {
+  it('filters by the kind, with the kind as a parameter', () => {
+    const { where, params } = filterOf({ procedure: 'direct' });
+    expect(where).toMatch(/^\(.* and \(case when .* end\) = \$3\)$/);
+    expect(params).toEqual(['neg-wo-call', '%-exante', 'direct']);
+  });
+
+  it('filters by the mark only when it is set', () => {
+    expect(filterOf({ single: false })).toEqual({ where: LISTED, params: [] });
+    const { where } = filterOf({ single: true });
+    expect(where).toContain('"awards"."offers" = 1');
+    expect(where).toContain('coalesce("awards"."lot_framework", $');
+  });
+
+  it('counts with either filter and never looks the reports up for them', () => {
+    const query: AwardsQuery = { ...ALL, procedure: 'competition', single: true };
+    const counted = countAwards({ db, query }).toSQL();
+    expect(counted.sql).not.toContain('company_reports');
+    expect(counted.params).toEqual(filterOf(query).params);
   });
 });
 
@@ -235,28 +259,7 @@ describe('the page', () => {
 });
 
 describe('listAwards', () => {
-  const ROW: AwardRow = {
-    id: 'n:l:c:w:0',
-    winnerName: 'SIA Būvnieks',
-    winnerCompanyId: '40003000000',
-    winnerKind: 'company',
-    registered: '2024-01-01',
-    ageDays: 100,
-    authorityName: 'Rīgas valstspilsētas pašvaldība',
-    authorityId: '90011524360',
-    buyerKind: 'public',
-    price: 1234.5,
-    framework: false,
-    offers: 1,
-    decided: '2024-04-10',
-    eisUrl: null,
-    parties: 1,
-    reportPeriodStart: null,
-    reportPeriodEnd: null,
-    turnover: null,
-    employees: null,
-    comparable: false,
-  };
+  const ROW = makeAwardRow({ id: 'n:l:c:w:0' });
 
   type Statement = { toSQL: () => { sql: string; params: unknown[] } };
 

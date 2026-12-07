@@ -16,6 +16,8 @@ const DEFAULTS: AwardsQuery = {
   buyerKind: undefined,
   age: undefined,
   share: undefined,
+  procedure: undefined,
+  single: undefined,
   winnerId: undefined,
   authorityId: undefined,
   sort: 'decided',
@@ -35,6 +37,8 @@ const FULL = {
   buyerKind: 'project',
   age: '1y',
   share: 'whole',
+  procedure: 'direct',
+  single: '1',
   sort: 'price',
   direction: 'asc',
   page: '3',
@@ -58,6 +62,8 @@ describe('parseAwardsQuery', () => {
       buyerKind: 'project',
       age: '1y',
       share: 'whole',
+      procedure: 'direct',
+      single: true,
       sort: 'price',
       direction: 'asc',
       page: 3,
@@ -75,6 +81,8 @@ describe('parseAwardsQuery', () => {
       buyerKind: 'private',
       age: '3y',
       share: 'triple',
+      procedure: 'tender',
+      single: 'yes',
       sort: 'random',
       direction: 'up',
       page: '0',
@@ -107,6 +115,18 @@ describe('parseAwardsQuery', () => {
       sort: 'turnover',
       direction: 'asc',
     });
+  });
+
+  it('reads the kind of procedure and the mark, and ignores any other value', () => {
+    for (const procedure of ['competition', 'direct', 'unstated'] as const) {
+      expect(parseAwardsQuery({ procedure }).procedure).toBe(procedure);
+    }
+    expect(parseAwardsQuery({ procedure: 'Direct' }).procedure).toBeUndefined();
+    expect(parseAwardsQuery({ single: '1' }).single).toBe(true);
+    for (const bad of ['0', 'true', '01', ' 1', 'on']) {
+      expect(parseAwardsQuery({ single: bad }).single).toBeUndefined();
+    }
+    expect(awardsQueryToParams({ ...DEFAULTS, single: false }).single).toBeUndefined();
   });
 
   it('reads the two exact ids, and ignores one that is not an id', () => {

@@ -24,12 +24,41 @@ interface Fields {
   decided?: string | null;
   parties?: number;
   framework?: boolean;
+  offers?: number | null;
+  authorityId?: string | null;
+  /** Default `pil-award`. */
+  noticeType?: string;
+  /** The ten side facts default to null, as on a row imported before they were read. */
+  procedureType?: string | null;
+  lotFramework?: string | null;
+  concluded?: string | null;
+  contractStart?: string | null;
+  contractEnd?: string | null;
 }
+
+// A buyer with a number has a name too (the table's check).
+const buyerOf = ({ authorityId = null }: Fields) =>
+  authorityId === null
+    ? { authorityId, authorityName: null, authoritySearch: null }
+    : {
+        authorityId,
+        authorityName: `Pircējs ${authorityId}`,
+        authoritySearch: `pircejs ${authorityId}`,
+      };
+
+const factsOf = ({
+  offers = null,
+  procedureType = null,
+  lotFramework = null,
+  concluded = null,
+  contractStart = null,
+  contractEnd = null,
+}: Fields) => ({ offers, procedureType, lotFramework, concluded, contractStart, contractEnd });
 
 export const award = (fields: Fields) => ({
   id: `00000000-0000-0000-0000-${String(fields.n).padStart(12, '0')}:1:1:${fields.n}:0`,
   noticeId: '00000000-0000-0000-0000-000000000001',
-  noticeType: 'competition-result',
+  noticeType: fields.noticeType ?? 'pil-award',
   day: '2026-06-01',
   decided: fields.decided === undefined ? '2026-06-01' : fields.decided,
   buyerKind: 'public' as const,
@@ -42,6 +71,8 @@ export const award = (fields: Fields) => ({
   cancelled: false,
   current: true,
   parties: fields.parties ?? 1,
+  ...buyerOf(fields),
+  ...factsOf(fields),
 });
 
 export const report = ({

@@ -207,8 +207,24 @@ together.
   decision. Only a comparable row gets the badge ("contract 2.0×", or "no
   turnover"), matches the filter `share` (at least half, the whole or twice the
   turnover, a multiplication, never a division) or is ordered by the sort
-  `share`. A badge is a lead, not a finding: it sets two numbers side by side.
-  The definition is written once, in `src/services/awards.ts`.
+  `share`. What is set against the turnover is one year's part of the price:
+  the price itself when the contract's term (its end less its start, or else
+  less its conclusion) is not stated or is at most 366 days, else the price
+  times 365.25 over the term. A badge is a lead, not a finding: it sets two
+  numbers side by side. The definition is written once, in
+  `src/services/awards.ts`, and once in TypeScript (`src/utils/contract-term.ts`)
+  for the badge and the browser checks; a test holds the two together.
+- **The kind of procedure and one tender in a competition** (the filters
+  `procedure=competition|direct|unstated` and `single=1`, and the buyer's
+  panel). `direct` is a procedure without a call for competition
+  (`neg-wo-call`) or a voluntary notice (`*-exante`); `competition` any other
+  stated procedure type; `unstated` none (every `mk-result` and
+  `sps-iv-result`, and every row imported before the procedure type was kept,
+  until its day is read again). A row is marked "one tender" when it is a
+  competition with exactly one tender and not a framework agreement (the
+  Procurement Monitoring Bureau's own definition of its indicator); the buyer's
+  single-tender share counts the same rows. In `src/services/awards.ts` and
+  `src/utils/procedure-kind.ts`.
 - **Search** ignores case and Latvian diacritics: the import stores each name a
   second time normalized (`src/utils/search-text.ts`), and the typed text is
   normalized the same way.

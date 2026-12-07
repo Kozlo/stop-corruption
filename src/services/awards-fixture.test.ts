@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { fixtureBuyerPanel, listFixtureAwards } from '@/services/awards-fixture';
+import type { AwardsQuery } from '@/types/award';
+
+// The browser checks' made-up rows answer the new filters, the share and the
+// buyer's counts by the same rules as the SQL (`awards-*-database.test.ts`).
+
+const ALL: AwardsQuery = { authority: '', winner: '', sort: 'decided', direction: 'desc', page: 1 };
+
+const names = (changes: Partial<AwardsQuery>): string[] =>
+  listFixtureAwards({ query: { ...ALL, ...changes, sort: 'winner', direction: 'asc' } }).rows.map(
+    (row) => row.winnerName ?? ''
+  );
+
+const find = (part: string) => {
+  const row = listFixtureAwards({ query: { ...ALL, winner: part } }).rows[0];
+  if (row === undefined) throw new Error(`No fixture row for ${part}`);
+  return row;
+};
+
+describe('the fixture rows of the kind of procedure and the term', () => {
+  it('give each case the kind, the mark and the term it stands for', () => {
+    expect(find('KONKURSA PIEGĀDE')).toMatchObject({
+      procedureKind: 'competition',
+      oneTender: true,
+    });
+    expect(find('TIEŠĀ PASŪTĪJUMA')).toMatchObject({ procedureKind: 'direct', oneTender: false });
+    expect(find('PROJEKTA PIEGĀDE')).toMatchObject({ procedureKind: 'unstated', oneTender: false });
+    expect(find('IETVARA DAĻA')).toMatchObject({ procedureKind: 'competition', oneTender: false });
+    expect(find('PIECGADU APKOPE').termDays).toBe(1826);
+    expect(find('TRĪSGADU APKOPE').termDays).toBe(1096);
+    expect(find('BEZTERMIŅA SERVISS').termDays).toBeNull();
+  });
+
+  it('answer the two new filters', () => {
+    expect(names({ single: true })).toContain(
+      'Sabiedrība ar ierobežotu atbildību "KONKURSA PIEGĀDE"'
+    );
+    expect(names({ single: true }).join()).not.toMatch(/TIEŠĀ|PROJEKTA|IETVARA/);
+    expect(names({ procedure: 'direct' })).toEqual([
+      'Sabiedrība ar ierobežotu atbildību "TIEŠĀ PASŪTĪJUMA SERVISS"',
+    ]);
+    expect(names({ procedure: 'unstated' }).join()).toMatch(/PROJEKTA PIEGĀDE/);
+    const kinds = (['competition', 'direct', 'unstated'] as const).map(
+      (procedure) => listFixtureAwards({ query: { ...ALL, procedure } }).total
+    );
+    expect(kinds.reduce((sum, count) => sum + count, 0)).toBe(
+      listFixtureAwards({ query: ALL }).total
+    );
+  });
+
+  it('compare one year’s part of a long contract, and a contract with no end whole', () => {
+    const double = names({ share: 'double' }).join();
+    expect(double).toMatch(/TRĪSGADU APKOPE/);
+    expect(double).toMatch(/BEZTERMIŅA SERVISS/);
+    expect(names({ share: 'half' }).join()).not.toMatch(/PIECGADU APKOPE/);
+  });
+
+  it('count the sample buyer’s competitions that are not a framework, and the one with one tender', () => {
+    const { authorityId } = find('KONKURSA PIEGĀDE');
+    if (authorityId === null) throw new Error('The sample buyer has no number');
+    expect(fixtureBuyerPanel({ authorityId })).toMatchObject({
+      contracts: 5,
+      withOffers: 2,
+      singleOffer: 1,
+    });
+  });
+});
