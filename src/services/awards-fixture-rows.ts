@@ -1,130 +1,14 @@
 import 'server-only';
-import { REPORT_MAX_AGE_MONTHS } from '@/constants/awards';
-import type { AwardRow, BuyerKind, PanelReport } from '@/types/award';
+import { row, YEAR_2025 } from '@/services/awards-fixture-row';
+import type { AwardRow, PanelReport } from '@/types/award';
 
 /**
  * Made-up rows for the browser checks, which run with no database. Nothing
  * here is real data. The first rows are the cases the page has to show (a
  * young winner, a person, a foreign company, a framework agreement, a company
- * registered after the decision); the rest fill three pages.
+ * registered after the decision); the generated ones fill three pages; the
+ * last seven are the cases of the kind of procedure and the contract's term.
  */
-
-const DAY = 86_400_000;
-
-const daysBetween = ({ from, to }: { from: string; to: string }): number =>
-  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
-
-interface Report {
-  start: string;
-  end: string;
-  turnover: number;
-  employees: number | null;
-}
-
-/** The same rule as `COMPARABLE` in `awards.ts`, written for one row. */
-export const isComparable = ({
-  price,
-  parties,
-  framework,
-  report,
-  decided,
-}: {
-  price: number | null;
-  parties: number;
-  framework: boolean;
-  report: Report | undefined;
-  decided: string;
-}): boolean => {
-  if (price === null || price <= 0 || parties !== 1 || framework || report === undefined)
-    return false;
-  if (report.turnover < 0) return false;
-  const limit = new Date(`${decided}T00:00:00Z`);
-  limit.setUTCMonth(limit.getUTCMonth() - REPORT_MAX_AGE_MONTHS);
-  return report.end >= limit.toISOString().slice(0, 10);
-};
-
-interface Fields {
-  n: number;
-  winnerName: string | null;
-  winnerCompanyId: string | null;
-  winnerKind?: AwardRow['winnerKind'];
-  registered: string | null;
-  authorityName: string | null;
-  buyerKind?: BuyerKind;
-  price: number | null;
-  framework?: boolean;
-  offers: number | null;
-  decided: string;
-  eis?: boolean;
-  parties?: number;
-  report?: Report;
-}
-
-const NO_REPORT = {
-  reportPeriodStart: null,
-  reportPeriodEnd: null,
-  turnover: null,
-  employees: null,
-};
-
-/** The part of a row that comes from the winner's report, and the rule that says whether it can be compared. */
-const reportFields = (
-  fields: Fields
-): Pick<
-  AwardRow,
-  'parties' | 'reportPeriodStart' | 'reportPeriodEnd' | 'turnover' | 'employees' | 'comparable'
-> => {
-  const { report } = fields;
-  const shown =
-    report === undefined
-      ? NO_REPORT
-      : {
-          reportPeriodStart: report.start,
-          reportPeriodEnd: report.end,
-          turnover: report.turnover,
-          employees: report.employees,
-        };
-  const parties = fields.parties ?? 1;
-  const { price, decided } = fields;
-  const framework = fields.framework ?? false;
-  return {
-    ...shown,
-    parties,
-    comparable: isComparable({ price, parties, framework, report, decided }),
-  };
-};
-
-/** One number per buyer name, so that a buyer's rows share it (made up: 4000 and seven digits). */
-const authorityIdOf = (name: string): string => {
-  const sum = Array.from(name).reduce(
-    (total, letter) => (total * 31 + letter.charCodeAt(0)) % 9_000_000,
-    7
-  );
-  return `4000${String(1_000_000 + sum)}`;
-};
-
-const row = (fields: Fields): AwardRow => ({
-  id: `fixture:${fields.n}`,
-  winnerName: fields.winnerName,
-  winnerCompanyId: fields.winnerCompanyId,
-  winnerKind: fields.winnerKind ?? 'company',
-  registered: fields.registered,
-  ageDays:
-    fields.registered === null
-      ? null
-      : daysBetween({ from: fields.registered, to: fields.decided }),
-  authorityName: fields.authorityName,
-  authorityId: fields.authorityName === null ? null : authorityIdOf(fields.authorityName),
-  buyerKind: fields.buyerKind ?? 'public',
-  price: fields.price,
-  framework: fields.framework ?? false,
-  offers: fields.offers,
-  decided: fields.decided,
-  eisUrl: fields.eis === false ? null : `https://example.test/eis/${fields.n}`,
-  ...reportFields(fields),
-});
-
-const YEAR_2025 = { start: '2025-01-01', end: '2025-12-31' };
 
 const SPECIAL: AwardRow[] = [
   row({
@@ -286,10 +170,112 @@ const generated = (index: number): AwardRow => {
   });
 };
 
+/*
+ * The kind of procedure, the mark "one tender in a competition" and the
+ * contract's term. All decided in June 2026, so they open page 2 of the
+ * plain list and leave page 1 as it was; one buyer, "Parauga novada
+ * pašvaldība", has the first five, so its panel counts one competition with
+ * one tender out of two (`?authorityId=` that buyer's number).
+ */
+const SAMPLE_BUYER = 'Parauga novada pašvaldība';
+const SAMPLE_REPORT = { ...YEAR_2025, employees: 12 };
+
+const PROCEDURE_AND_TERM: AwardRow[] = [
+  // A competition with one tender: the mark.
+  row({
+    n: 63,
+    winnerName: 'Sabiedrība ar ierobežotu atbildību "KONKURSA PIEGĀDE"',
+    winnerCompanyId: '40103700063',
+    registered: '2014-02-03',
+    authorityName: SAMPLE_BUYER,
+    price: 48000,
+    report: { ...SAMPLE_REPORT, turnover: 400000 },
+    offers: 1,
+    decided: '2026-06-30',
+  }),
+  // A direct award (negotiated without a call) with one tender: not marked.
+  row({
+    n: 64,
+    winnerName: 'Sabiedrība ar ierobežotu atbildību "TIEŠĀ PASŪTĪJUMA SERVISS"',
+    winnerCompanyId: '40103700064',
+    registered: '2009-10-12',
+    authorityName: SAMPLE_BUYER,
+    price: 36000,
+    report: { ...SAMPLE_REPORT, turnover: 900000 },
+    procedureType: 'neg-wo-call',
+    offers: 1,
+    decided: '2026-06-29',
+  }),
+  // A project-funded buyer's notice (`mk-result`) states no procedure type: unstated.
+  row({
+    n: 65,
+    winnerName: 'Sabiedrība ar ierobežotu atbildību "PROJEKTA PIEGĀDE"',
+    winnerCompanyId: '40103700065',
+    registered: '2017-05-22',
+    authorityName: SAMPLE_BUYER,
+    buyerKind: 'project',
+    price: 12500,
+    offers: 1,
+    decided: '2026-06-28',
+  }),
+  // A lot that is a framework agreement, with one tender: not marked (FIXTURE_LOT_FRAMEWORKS).
+  row({
+    n: 66,
+    winnerName: 'Sabiedrība ar ierobežotu atbildību "IETVARA DAĻA"',
+    winnerCompanyId: '40103700066',
+    registered: '2012-08-14',
+    authorityName: SAMPLE_BUYER,
+    price: 75000,
+    report: { ...SAMPLE_REPORT, turnover: 700000 },
+    offers: 1,
+    decided: '2026-06-27',
+  }),
+  // Five years: the whole price is 2.25 times the turnover, one year's part 0.45 of it.
+  row({
+    n: 67,
+    winnerName: 'Sabiedrība ar ierobežotu atbildību "PIECGADU APKOPE"',
+    winnerCompanyId: '40103700067',
+    registered: '2005-01-17',
+    authorityName: SAMPLE_BUYER,
+    price: 450000,
+    report: { ...SAMPLE_REPORT, turnover: 200000 },
+    offers: 3,
+    decided: '2026-06-26',
+    contract: { concluded: '2026-07-15', end: '2031-07-15' },
+  }),
+  // Three years from a stated start: one year's part is still three times the turnover.
+  row({
+    n: 68,
+    winnerName: 'Sabiedrība ar ierobežotu atbildību "TRĪSGADU APKOPE"',
+    winnerCompanyId: '40103700068',
+    registered: '2008-03-03',
+    authorityName: 'Valmieras dome',
+    price: 900000,
+    report: { ...SAMPLE_REPORT, turnover: 100000 },
+    offers: 2,
+    decided: '2026-06-25',
+    contract: { concluded: '2026-07-10', start: '2026-08-01', end: '2029-08-01' },
+  }),
+  // No stated end: compared by the whole price (about 2.2 times the turnover).
+  row({
+    n: 69,
+    winnerName: 'Sabiedrība ar ierobežotu atbildību "BEZTERMIŅA SERVISS"',
+    winnerCompanyId: '40103700069',
+    registered: '2016-11-30',
+    authorityName: 'Valmieras dome',
+    price: 260000,
+    report: { ...SAMPLE_REPORT, turnover: 120000 },
+    offers: 4,
+    decided: '2026-06-24',
+    contract: { concluded: '2026-07-01', end: null },
+  }),
+];
+
 export const FIXTURE_ROWS: AwardRow[] = [
   ...SPECIAL,
   PERSON_BUYER,
   ...Array.from({ length: 53 }, (_, index) => generated(index)),
+  ...PROCEDURE_AND_TERM,
 ];
 
 /**

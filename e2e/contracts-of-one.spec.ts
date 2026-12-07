@@ -52,7 +52,7 @@ test('on the list of one winner every other filter and sort still works, and Cle
   // Clear goes to the list itself.
   await page.getByRole('link', { name: 'Clear' }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByText('69 contracts')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Clear' })).toBeVisible();
 });
 
@@ -76,11 +76,11 @@ test('a number that never won says the list holds no contracts, and a malformed 
   await expect(page.getByRole('heading', { name: 'No contracts match' })).toBeVisible();
 
   await page.goto('/en?winnerId=not-a-number&authorityId=a%20b');
-  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByText('69 contracts')).toBeVisible();
   await expect(page.getByText('The list holds no contracts for number')).toHaveCount(0);
 });
 
-test('a buyer’s name opens the list of its contracts, with a panel that says how the share is counted', async ({
+test('a buyer’s name opens the list of its contracts, with a panel that says it is counted over competitions', async ({
   page,
 }) => {
   await page.goto('/en');
@@ -91,9 +91,11 @@ test('a buyer’s name opens the list of its contracts, with a panel that says h
   const name = 'Rīgas dome';
   await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   await expect(contractRows(page)).toHaveCount(1);
-  await expect(page.getByText('Contracts with one tender')).toBeVisible();
+  await expect(page.getByText('Competitions with one tender', { exact: true })).toBeVisible();
   await expect(page.getByText('0%, 0 of 1')).toBeVisible();
-  await expect(page.getByText('counts every kind of procedure in the list')).toBeVisible();
+  await expect(
+    page.getByText('counted over competitions that are not framework agreements')
+  ).toBeVisible();
 });
 
 test('a buyer with several contracts counts them, and the count is the list’s own', async ({

@@ -16,6 +16,47 @@ const amount = z
 
 const text = orNull(z.string().transform((value) => value.trim()));
 
+/**
+ * A side fact stated as text: trimmed, and an empty text, another shape or
+ * nothing is null. It accepts any input, so a side fact never costs a notice.
+ */
+const sideText = z
+  .unknown()
+  .optional()
+  .transform((value): string | null => {
+    const trimmed = typeof value === 'string' ? value.trim() : '';
+    return trimmed === '' ? null : trimmed;
+  });
+
+const statesPriceOnly = (entry: unknown): boolean =>
+  typeof entry === 'object' &&
+  entry !== null &&
+  'winnerCriterionOnlyPrice' in entry &&
+  entry.winnerCriterionOnlyPrice === true;
+
+const isPriceCriterion = (entry: unknown): boolean =>
+  typeof entry === 'object' &&
+  entry !== null &&
+  'winnerCriterionType' in entry &&
+  entry.winnerCriterionType === 'price';
+
+/**
+ * Whether price was the lot's only award criterion, from its `criterion` list.
+ * True when an entry says so (`winnerCriterionOnlyPrice`), or when every entry
+ * is a price criterion: a year of notices has about 370 lots whose one
+ * criterion is the price ("Cena") with the flag left false. False when the
+ * list has entries and neither holds; null when it is empty or not a list
+ * (the feed writes `{}` too).
+ */
+const priceOnly = z
+  .unknown()
+  .optional()
+  .transform((value): boolean | null =>
+    Array.isArray(value) && value.length > 0
+      ? value.some(statesPriceOnly) || value.every(isPriceCriterion)
+      : null
+  );
+
 /** A list; the feed writes an empty object where there is nothing (`contracts: {}`). */
 const listOf = <T extends z.ZodType>(item: T) =>
   z
@@ -46,6 +87,10 @@ const contractSchema = z.object({
   frameworkEstimatedValue: amount,
   frameworkMaximumValue: amount,
   winners: listOf(winnerSchema),
+  /** The three days of the contract, as the feed writes them (`dd/mm/yyyy`). */
+  conclusionDate: sideText,
+  durationStartDate: sideText,
+  durationEndDate: sideText,
 });
 
 /** `catch`: a lot's side facts may be an empty list or another shape; they are then not known. */
@@ -59,13 +104,17 @@ const lotSchema = z.object({
       receivedSubmissionsStatistics: z
         .object({ receivedNumberOfOffers: amount })
         .catch({ receivedNumberOfOffers: null }),
+      frameworkAgreement: sideText,
     })
     .catch({
       tenderValueLowest: null,
       tenderValueHighest: null,
       receivedSubmissionsStatistics: { receivedNumberOfOffers: null },
+      frameworkAgreement: null,
     }),
   tenderingTerms: z.object({ isEuFunded: orNull(z.boolean()) }).catch({ isEuFunded: null }),
+  /** Read as whether price was the only criterion (`priceOnly`), not kept as a list. */
+  criterion: priceOnly,
   contracts: listOf(contractSchema),
 });
 
@@ -87,6 +136,14 @@ export const noticeSchema = z.object({
   }),
   lots: listOf(lotSchema),
   clonedFrom: z.unknown().optional(),
+  // The procedure's side facts. The feed writes `[]` where an object is
+  // expected, or nothing: each is then null, and the notice is still read.
+  procedureLegalBasis: sideText,
+  cpvType: sideText,
+  tenderingProcess: z
+    .object({ procedureType: sideText, directAwardJustificationCode: sideText })
+    .catch({ procedureType: null, directAwardJustificationCode: null }),
+  procurementProject: z.object({ mainNatureType: sideText }).catch({ mainNatureType: null }),
 });
 
 /** Just enough to tell whether a notice is an award, before reading the rest of it. */

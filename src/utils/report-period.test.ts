@@ -26,11 +26,31 @@ describe('isUnusualPeriod', () => {
 });
 
 describe('turnoverFlag', () => {
-  const base = { comparable: true, price: 1000, turnover: 500 };
+  const base = { comparable: true, price: 1000, turnover: 500, termDays: null };
 
   it('gives the times for a price above the turnover, and for one equal to it', () => {
-    expect(turnoverFlag(base)).toEqual({ kind: 'times', times: 2 });
-    expect(turnoverFlag({ ...base, turnover: 1000 })).toEqual({ kind: 'times', times: 1 });
+    expect(turnoverFlag(base)).toEqual({ kind: 'times', times: 2, perYear: false });
+    expect(turnoverFlag({ ...base, turnover: 1000 })).toEqual({
+      kind: 'times',
+      times: 1,
+      perYear: false,
+    });
+  });
+
+  it('sets one year’s part of a contract longer than 380 days against the turnover', () => {
+    // 1461 days is four years: one year's part of 4000 is 1000.
+    expect(turnoverFlag({ ...base, price: 4000, termDays: 1461 })).toEqual({
+      kind: 'times',
+      times: 2,
+      perYear: true,
+    });
+    expect(turnoverFlag({ ...base, price: 1900, termDays: 1461 })).toBeNull();
+    expect(turnoverFlag({ ...base, termDays: 380 })).toEqual({
+      kind: 'times',
+      times: 2,
+      perYear: false,
+    });
+    expect(turnoverFlag({ ...base, turnover: 0, termDays: 3000 })).toEqual({ kind: 'none' });
   });
 
   it('gives none for a turnover of 0', () => {

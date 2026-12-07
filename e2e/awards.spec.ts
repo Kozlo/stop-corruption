@@ -7,7 +7,7 @@ test('a filter typed and sent with Enter narrows the list in place and lands in 
   page,
 }) => {
   await page.goto('/en');
-  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByText('69 contracts')).toBeVisible();
   await waitForHydration(page);
   // A value on `window` is lost by a document navigation.
   await page.evaluate(() => Object.assign(window, { stillTheSameDocument: true }));
@@ -178,7 +178,7 @@ test('Clear empties the fields that were typed in', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Clear' }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByText('69 contracts')).toBeVisible();
   await expect(page.getByRole('searchbox', { name: 'Buyer' })).toHaveValue('');
 });
 
@@ -222,7 +222,7 @@ test('the share filter keeps only comparable rows with a contract at least twice
   page,
 }) => {
   await page.goto('/en');
-  await expect(page.getByText('62 contracts')).toBeVisible();
+  await expect(page.getByText('69 contracts')).toBeVisible();
   await waitForHydration(page);
   await page
     .getByLabel('Contract against the winner’s turnover')
@@ -232,9 +232,9 @@ test('the share filter keeps only comparable rows with a contract at least twice
   await expect(page).toHaveURL(/\/en\?share=double$/);
   const rows = rowHeaders(page);
   await expect(rows.first()).toBeVisible();
-  expect(await rows.count()).toBeLessThan(62);
+  expect(await rows.count()).toBeLessThan(69);
   // Every row left is marked; a group, a framework agreement and a row with no report are not among them.
-  const marked = page.getByRole('row').filter({ hasText: /contract \d|no turnover/ });
+  const marked = page.getByRole('row').filter({ hasText: /contract (per year )?\d|no turnover/ });
   await expect(marked).toHaveCount(await rows.count());
   await expect(page.getByText('PROJEKTU BŪVNIEKS')).toHaveCount(0);
   await expect(page.getByText('Komunālie un partneri')).toHaveCount(0);

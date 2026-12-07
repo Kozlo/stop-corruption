@@ -84,7 +84,10 @@ export const LATVIAN_ID_PATTERN = /^\d{11}$/;
 /** An old personal code starts with the day of birth, a new one with 32; companies start at 40. */
 export const FIRST_COMPANY_PREFIX = 40;
 
-/** Rows per `INSERT`: 22 columns each stay far below Postgres's 65,535 parameters. */
+/**
+ * Rows per `INSERT`: each row binds 34 parameters (33 values, and the notice id
+ * in `current`'s subquery), so 500 rows bind 17,000, far below Postgres's 65,535.
+ */
 export const AWARD_INSERT_CHUNK = 500;
 
 export const IMPORT_DEFAULT_DAYS = 7;

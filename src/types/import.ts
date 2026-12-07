@@ -27,6 +27,25 @@ export interface AwardRecord {
   highestOffer: number | null;
   /** How many parties the winner has; above 1 the price is the group's. */
   parties: number;
+  /**
+   * The procedure's side facts, as the notice states them, or null: the
+   * procedure type (`open`, `neg-wo-call`, …), the legal basis (`pil-over`, …),
+   * the reason for a direct award, the kind of contract (`supplies`,
+   * `services`, `works`) and the main CPV code.
+   */
+  procedureType: string | null;
+  legalBasis: string | null;
+  directReason: string | null;
+  nature: string | null;
+  cpv: string | null;
+  /** Whether price was the lot's only award criterion; null when the lot does not say. */
+  priceOnly: boolean | null;
+  /** The lot's framework kind: `none`, `fa-wo-rc`, `fa-w-rc`, `fa-mix`, or null when not stated. */
+  lotFramework: string | null;
+  /** The contract's days, `yyyy-mm-dd`: concluded, runs from, runs to. */
+  concluded: string | null;
+  contractStart: string | null;
+  contractEnd: string | null;
 }
 
 /** `oldNoticeId` is in `newNoticeId`'s `clonedFrom` chain. */

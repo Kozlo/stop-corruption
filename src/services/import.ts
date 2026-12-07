@@ -187,21 +187,39 @@ const recordFailure = async ({
   return { ...reportOf({ day, status: 'failed' }), error: message };
 };
 
+/** The ETag to send: the last import's, unless the day is to be read whatever it holds. */
+const etagToSend = async ({
+  day,
+  deps,
+  force,
+}: {
+  day: string;
+  deps: ImportDeps;
+  force: boolean;
+}) => {
+  if (force) return null;
+  const stored = await deps.store.readDay({ day });
+  return stored?.status === 'imported' ? stored.etag : null;
+};
+
 /**
  * One day: ask for the file with the ETag of the last import (304 leaves it
- * alone), read it, write it, look up new winners. A day that fails is
+ * alone), read it, write it, look up new winners. `force` sends no ETag, so
+ * the file is read and written again even when it has not changed (rows
+ * imported before a column existed get its value). A day that fails is
  * recorded as failed and reported; it never stops the next one.
  */
 export const importDay = async ({
   day,
   deps,
+  force = false,
 }: {
   day: string;
   deps: ImportDeps;
+  force?: boolean;
 }): Promise<DayReport> => {
   try {
-    const stored = await deps.store.readDay({ day });
-    const etag = stored?.status === 'imported' ? stored.etag : null;
+    const etag = await etagToSend({ day, deps, force });
     const response = await deps.feed.fetchDay({ day, etag });
     if (response.kind === 'unchanged') return reportOf({ day, status: 'unchanged' });
     if (response.kind === 'missing') {
@@ -231,19 +249,24 @@ const liveDeps = (): ImportDeps => ({
  * time is left. A day that would start after the time budget is reported
  * `skipped`, for the next run; the lookups are left out when too little of the
  * route's time remains (the next run does them). Neither lookup fails the run.
+ * `force` reads every day again whether or not its file changed (`importDay`).
  */
 export const runImport = async ({
   days,
   deps = liveDeps(),
+  force = false,
 }: {
   days: string[];
   deps?: ImportDeps;
+  force?: boolean;
 }): Promise<ImportReport> => {
   const started = deps.now();
   const reports: DayReport[] = [];
   for (const day of days) {
     const late = deps.now() - started > IMPORT_BUDGET_MS;
-    reports.push(late ? reportOf({ day, status: 'skipped' }) : await importDay({ day, deps }));
+    reports.push(
+      late ? reportOf({ day, status: 'skipped' }) : await importDay({ day, deps, force })
+    );
   }
   const left = IMPORT_ROUTE_LIMIT_MS - (deps.now() - started);
   const healed = left < HEAL_MIN_LEFT_MS ? 0 : await healCompanies({ deps });

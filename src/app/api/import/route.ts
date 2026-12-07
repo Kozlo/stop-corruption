@@ -14,7 +14,9 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
  * The daily import. Vercel's cron sends `Authorization: Bearer <CRON_SECRET>`;
  * without that secret set, or with another, the answer is 401 and nothing is
  * read. No parameters: yesterday (Riga time) and the six days before.
- * `?date=yyyy-mm-dd`, or `?from=&to=` (at most 62 days).
+ * `?date=yyyy-mm-dd`, or `?from=&to=` (at most 62 days). `&force=1` reads
+ * each day again even when its file has not changed (no ETag is sent); any
+ * other value of `force` is the same as none.
  */
 export const GET = async (request: Request): Promise<Response> => {
   const header = request.headers.get('authorization');
@@ -33,7 +35,8 @@ export const GET = async (request: Request): Promise<Response> => {
   // after the tag is expired is still served the old entry while a new one is made. Expired
   // whenever the import started, also when it throws (a day may already be written, and the
   // function may be killed after writing): `finally` expires and the error goes on as before.
-  const report = await runImport({ days: plan.days }).finally(() =>
+  const force = search.get('force') === '1';
+  const report = await runImport({ days: plan.days, force }).finally(() =>
     revalidateTag(AWARDS_CACHE_TAG, 'max')
   );
   const failed = report.days.filter((day) => day.status === 'failed');

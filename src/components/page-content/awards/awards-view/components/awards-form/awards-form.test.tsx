@@ -39,6 +39,14 @@ describe('AwardsForm', () => {
     expect(address).toContain('direction=asc');
   });
 
+  it('sends the kind of procedure and the mark, and drops a single that is not 1', () => {
+    submitWith({ fields: { procedure: 'direct', single: '1' } });
+    expect(router.push).toHaveBeenCalledWith('/lv?procedure=direct&single=1');
+    router.push.mockClear();
+    submitWith({ fields: { procedure: 'other', single: 'on' } });
+    expect(router.push).toHaveBeenCalledWith('/lv');
+  });
+
   it('keeps the form’s own action so a submit before hydration is a plain GET', () => {
     const { container } = render(<AwardsForm basePath="/lv">x</AwardsForm>);
     expect(container.querySelector('form')?.getAttribute('action')).toBe('/lv');

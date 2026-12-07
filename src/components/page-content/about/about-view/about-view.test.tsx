@@ -5,13 +5,13 @@ import { REPO_URL } from '@/constants/app';
 import { en } from '@/lib/i18n/en';
 
 describe('AboutView', () => {
-  it('has one h1, the sections as h2 and the three marks as h3', () => {
+  it('has one h1, the sections as h2 and the four marks as h3', () => {
     render(<AboutView text={en.about} externalLabel="opens in a new tab" />);
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
       en.about.title,
     ]);
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5);
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
   });
 
   it('links to the repository and to its issues, each in a new tab', () => {
