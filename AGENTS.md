@@ -227,8 +227,8 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   and the term, `contract-term.ts`; the kind of procedure and the mark "one
   tender", `procedure-kind.ts`) changes in both places, and
   `awards-definitions-database.test.ts` fails until they agree. The
-  price and the turnover cells are one component (`figure-cell`, with `kind`): the table's
-  `components/` folder was full at five entries.
+  price, the turnover and the tenders cells are one component (`figure-cell`, with `kind`):
+  the table's `components/` folder was full at five entries.
 - **An environment variable.** Add it to the zod schema in `src/lib/env.ts` and
   to `.env.example`, and read it through `env`, never `process.env` elsewhere.
   `src/instrumentation.ts` loads the schema at start, so a wrong value stops the
