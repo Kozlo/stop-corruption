@@ -1,5 +1,5 @@
-import { Button, FilterPanel, Grid, Select, TextField } from '@nativefirst/ui';
-import { AGE_LIMITS, BUYER_KINDS, SHARE_LIMITS } from '@/constants/awards';
+import { Button, Checkbox, FilterPanel, Grid, Select, TextField } from '@nativefirst/ui';
+import { AGE_LIMITS, BUYER_KINDS, PROCEDURE_KINDS, SHARE_LIMITS } from '@/constants/awards';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardsQuery } from '@/types/award';
 
@@ -15,9 +15,37 @@ const ACTIVE_FIELDS = [
   'from',
   'to',
   'buyerKind',
+  'procedure',
+  'single',
 ] as const;
 
-const text = (value: number | string | undefined): string => value?.toString() ?? '';
+const text = (value: boolean | number | string | undefined): string =>
+  value === undefined || value === false ? '' : value.toString();
+
+/** The kind of procedure and the mark "one tender in a competition": in the main fields, not under "More filters", so an active one is seen. */
+const procedureFields = ({
+  labels,
+  query,
+}: {
+  labels: Dictionary['awards']['filters'];
+  query: AwardsQuery;
+}) => (
+  <>
+    <Select
+      label={labels.procedure}
+      name="procedure"
+      placeholder={labels.anyProcedure}
+      defaultValue={query.procedure}
+      options={PROCEDURE_KINDS.map((value) => ({ value, label: labels.procedures[value] }))}
+    />
+    <Checkbox
+      label={labels.single}
+      name="single"
+      value="1"
+      defaultChecked={query.single === true}
+    />
+  </>
+);
 
 /** The fields of the list's GET form: what is in the address is what they show. */
 export const AwardsFilters = ({
@@ -117,5 +145,6 @@ export const AwardsFilters = ({
       defaultValue={query.share}
       options={SHARE_LIMITS.map((value) => ({ value, label: labels.shares[value] }))}
     />
+    {procedureFields({ labels, query })}
   </FilterPanel>
 );

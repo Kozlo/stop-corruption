@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FigureCell } from './figure-cell';
 import { en } from '@/lib/i18n/en';
 import { lv } from '@/lib/i18n/lv';
+import { ru } from '@/lib/i18n/ru';
 import { makeAwardRow } from '@/test-support/award-row';
 import type { AwardRow } from '@/types/award';
 
@@ -109,5 +110,107 @@ describe('FigureCell, the winner’s turnover', () => {
       },
     });
     expect(container.textContent).toBe('—');
+  });
+});
+
+describe('FigureCell, the price of a contract longer than a year', () => {
+  const price = ({ changes, locale = 'en' }: { changes: Partial<AwardRow>; locale?: string }) =>
+    render(
+      <FigureCell
+        kind="price"
+        row={makeAwardRow(changes)}
+        locale={locale}
+        text={{ en, lv, ru }[locale as 'en' | 'lv' | 'ru'].awards.table}
+      />
+    ).container.textContent;
+
+  it('says how long it runs under the price, in whole years or in months', () => {
+    expect(price({ changes: { termDays: 1096 } })).toContain('for 3 years');
+    expect(price({ changes: { termDays: 400 } })).toContain('for 13 months');
+    expect(price({ changes: { termDays: 366 + 365 } })).toContain('for 2 years');
+  });
+
+  it('says nothing for a term of a year or less, or none', () => {
+    expect(price({ changes: { termDays: 366 } })).toBe('€8,200');
+    expect(price({ changes: { termDays: 0 } })).toBe('€8,200');
+    expect(price({ changes: { termDays: null } })).toBe('€8,200');
+  });
+
+  it('uses the plural forms of Latvian and Russian', () => {
+    expect(price({ changes: { termDays: 1096 }, locale: 'lv' })).toContain('uz 3 gadiem');
+    expect(price({ changes: { termDays: 3654 }, locale: 'lv' })).toContain('uz 10 gadiem');
+    expect(price({ changes: { termDays: 1096 }, locale: 'ru' })).toContain('на 3 года');
+    expect(price({ changes: { termDays: 1826 }, locale: 'ru' })).toContain('на 5 лет');
+  });
+});
+
+describe('FigureCell, the turnover badge of a long contract', () => {
+  const long = (termDays: number | null) =>
+    cell({ changes: { price: 150000, termDays } }).textContent;
+
+  it('says one year is compared, in words and for a screen reader', () => {
+    // 150000 over 1096 days is 49,986 a year: 2.5 times 20,000.
+    const shown = long(1096);
+    expect(shown).toContain('contract per year 2.5×');
+    expect(shown).toContain('one year of the contract is compared');
+    expect(shown).not.toContain('contract 7.5×');
+  });
+
+  it('keeps the old wording for a contract compared whole', () => {
+    expect(long(null)).toContain('contract 7.5× the turnover');
+    expect(long(366)).toContain('contract 7.5× the turnover');
+  });
+
+  it('has no badge when one year’s part is below the turnover', () => {
+    expect(cell({ changes: { price: 50000, termDays: 1826 } }).textContent).not.toContain(
+      'contract'
+    );
+  });
+});
+
+describe('FigureCell, the number of tenders', () => {
+  const offers = ({ changes, locale = 'en' }: { changes: Partial<AwardRow>; locale?: string }) =>
+    render(
+      <FigureCell
+        kind="offers"
+        row={makeAwardRow(changes)}
+        locale={locale}
+        text={{ en, lv, ru }[locale as 'en' | 'lv' | 'ru'].awards.table}
+      />
+    ).container.textContent;
+
+  it('is the bare number for an ordinary competition', () => {
+    expect(offers({ changes: { offers: 3 } })).toBe('3');
+  });
+
+  it('is a dash for no number', () => {
+    expect(offers({ changes: { offers: null } })).toBe('—');
+  });
+
+  it('says “without a call” under the number of a direct award, with no mark for its one tender', () => {
+    expect(offers({ changes: { offers: 1, procedureKind: 'direct', oneTender: false } })).toBe(
+      '1without a call'
+    );
+  });
+
+  it('says the procedure is not stated for a row whose notice gives no type', () => {
+    expect(offers({ changes: { offers: 2, procedureKind: 'unstated' } })).toBe(
+      '2procedure not stated'
+    );
+  });
+
+  it('marks one tender in a competition, and a screen reader hears where', () => {
+    expect(offers({ changes: { offers: 1, oneTender: true } })).toBe(
+      '1one tender in a competition'
+    );
+  });
+
+  it('writes the lines in Latvian and in Russian', () => {
+    expect(offers({ changes: { offers: 1, procedureKind: 'direct' }, locale: 'lv' })).toBe(
+      '1bez konkursa'
+    );
+    expect(offers({ changes: { offers: 1, oneTender: true }, locale: 'ru' })).toBe(
+      '1один участник в конкурсе'
+    );
   });
 });

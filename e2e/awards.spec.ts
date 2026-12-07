@@ -234,7 +234,7 @@ test('the share filter keeps only comparable rows with a contract at least twice
   await expect(rows.first()).toBeVisible();
   expect(await rows.count()).toBeLessThan(69);
   // Every row left is marked; a group, a framework agreement and a row with no report are not among them.
-  const marked = page.getByRole('row').filter({ hasText: /contract \d|no turnover/ });
+  const marked = page.getByRole('row').filter({ hasText: /contract (per year )?\d|no turnover/ });
   await expect(marked).toHaveCount(await rows.count());
   await expect(page.getByText('PROJEKTU BŪVNIEKS')).toHaveCount(0);
   await expect(page.getByText('Komunālie un partneri')).toHaveCount(0);

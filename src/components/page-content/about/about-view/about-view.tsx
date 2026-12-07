@@ -47,7 +47,15 @@ export const AboutView = ({
               {text.marks.turnover.title}
             </Heading>
             <Text>{text.marks.turnover.body}</Text>
+            <Text>{text.marks.turnover.term}</Text>
             <Text>{text.marks.turnover.limits}</Text>
+          </Stack>
+          <Stack gap="xs">
+            <Heading level={3} size="sm">
+              {text.marks.procedure.title}
+            </Heading>
+            <Text>{text.marks.procedure.body}</Text>
+            <Text>{text.marks.procedure.unstated}</Text>
           </Stack>
           <Stack gap="xs">
             <Heading level={3} size="sm">
