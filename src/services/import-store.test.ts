@@ -37,6 +37,16 @@ const row = (n: number): AwardRecord => ({
   lowestOffer: null,
   highestOffer: null,
   parties: 1,
+  procedureType: 'open',
+  legalBasis: null,
+  directReason: null,
+  nature: null,
+  cpv: null,
+  priceOnly: true,
+  lotFramework: null,
+  concluded: null,
+  contractStart: null,
+  contractEnd: '2026-12-31',
 });
 
 describe('the awards upsert', () => {
@@ -53,6 +63,20 @@ describe('the awards upsert', () => {
     expect(set).toContain('"winner_search" = excluded."winner_search"');
     expect(set).toContain('"authority_search" = excluded."authority_search"');
     expect(set).toContain('"price" = excluded."price"');
+    for (const name of [
+      'procedure_type',
+      'legal_basis',
+      'direct_reason',
+      'nature',
+      'cpv',
+      'price_only',
+      'lot_framework',
+      'concluded',
+      'contract_start',
+      'contract_end',
+    ]) {
+      expect(set).toContain(`"${name}" = excluded."${name}"`);
+    }
     expect(set).not.toContain('"current"');
     expect(set).not.toMatch(/"id" =/);
   });

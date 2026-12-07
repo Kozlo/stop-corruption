@@ -102,6 +102,37 @@ describe('reading a day again', () => {
     expect(db.writes.saveDay).toBe(writesBefore);
   });
 
+  it('sends no ETag when forced, and writes the day again with the new one', async () => {
+    const db = memoryStore();
+    const first = feedOf({ '2025-12-28': notices({ name: '28-12-2025', etag: '"abc"' }) });
+    await importDay({ day: '2025-12-28', deps: depsOf({ store: db.store, feed: first }) });
+    const writesBefore = db.writes.saveDay;
+
+    const again = feedOf({ '2025-12-28': notices({ name: '28-12-2025', etag: '"def"' }) });
+    const reports = await runImport({
+      days: ['2025-12-28'],
+      deps: depsOf({ store: db.store, feed: again }),
+      force: true,
+    });
+    expect(again.etags).toEqual([null]);
+    expect(reports.days.map((r) => r.status)).toEqual(['imported']);
+    expect(db.writes.saveDay).toBe(writesBefore + 1);
+    expect(db.days.get('2025-12-28')?.etag).toBe('"def"');
+  });
+
+  it('sends the stored ETag when force is false', async () => {
+    const db = memoryStore();
+    const first = feedOf({ '2025-12-28': notices({ name: '28-12-2025', etag: '"abc"' }) });
+    await importDay({ day: '2025-12-28', deps: depsOf({ store: db.store, feed: first }) });
+    const again = feedOf({ '2025-12-28': { kind: 'unchanged' } });
+    await runImport({
+      days: ['2025-12-28'],
+      deps: depsOf({ store: db.store, feed: again }),
+      force: false,
+    });
+    expect(again.etags).toEqual(['"abc"']);
+  });
+
   it('does not send the ETag of a day that was missing or failed', async () => {
     const db = memoryStore();
     await db.store.recordDay({
