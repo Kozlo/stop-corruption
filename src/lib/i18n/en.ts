@@ -93,6 +93,14 @@ export const en = {
       offersMax: 'to',
       from: 'Decision from',
       to: 'to',
+      procedure: 'Kind of procedure',
+      anyProcedure: 'Any',
+      procedures: {
+        competition: 'Competition',
+        direct: 'Without a call',
+        unstated: 'Not stated',
+      },
+      single: 'Only competitions with one tender',
       buyerKind: 'Kind of buyer',
       anyBuyerKind: 'Any',
       submit: 'Show',
@@ -153,6 +161,23 @@ export const en = {
       // The words after the times are read aloud only: the badge is short so that the table fits.
       turnoverTimes: 'contract {times}×',
       turnoverTimesRest: ' the turnover',
+      // The badge of a long contract says it is one year of it that is compared.
+      turnoverTimesYear: 'contract per year {times}×',
+      turnoverTimesYearRest: ' the turnover (one year of the contract is compared)',
+      // Under the number of tenders: the ordinary competition adds nothing, these are what the eye should find.
+      procedureDirect: 'without a call',
+      procedureUnstated: 'procedure not stated',
+      oneTender: 'one tender',
+      oneTenderRest: ' in a competition',
+      // Under the price of a contract longer than a year.
+      termYears: {
+        one: 'for {count} year',
+        other: 'for {count} years',
+      } as PluralForms,
+      termMonths: {
+        one: 'for {count} month',
+        other: 'for {count} months',
+      } as PluralForms,
       noTurnover: 'no turnover',
     },
     empty: {
@@ -180,11 +205,11 @@ export const en = {
         number: 'Registration number',
         contracts: 'Contracts in the list',
         winners: 'Different winners',
-        oneTender: 'Contracts with one tender',
+        oneTender: 'Competitions with one tender',
         oneTenderValue: '{share}, {single} of {stated}',
-        oneTenderNone: 'No contract states a number of tenders.',
+        oneTenderNone: 'No competition states a number of tenders.',
         oneTenderNote:
-          'This share counts every kind of procedure in the list. The Procurement Monitoring Bureau’s own indicator leaves out, among others, direct awards and framework agreements, so its figure for the same buyer is lower.',
+          'This share is counted over competitions that are not framework agreements and that state a number of tenders: the same rows the “one tender” mark is given to. Direct awards, framework agreements and rows with no procedure type are not in it.',
         empty: 'The list holds no contracts for number {id}.',
       },
     },
@@ -204,7 +229,7 @@ export const en = {
       title: 'What this is',
       body: 'Every public procurement contract award published by the Procurement Monitoring Bureau since 25 October 2023, one row per winner of each lot, joined to the Register of Enterprises’ open data. Updated every night.',
       links:
-        'A winner’s name and a buyer’s name in the list are links to that company’s or that buyer’s contracts. Above the list stands a panel: for a company, its facts from the register and its annual reports; for a buyer, the number of its contracts, the number of different winners and the share of contracts with one tender.',
+        'A winner’s name and a buyer’s name in the list are links to that company’s or that buyer’s contracts. Above the list stands a panel: for a company, its facts from the register and its annual reports; for a buyer, the number of its contracts, the number of different winners and the share of its competitions with one tender.',
     },
     mark: {
       title: 'A mark is a question, not an answer',
@@ -219,14 +244,21 @@ export const en = {
       turnover: {
         title: 'The contract against the turnover',
         body: 'The contract’s price beside the winner’s net turnover in its last financial year that ended before the decision, from the annual report filed with the Register of Enterprises. Marked when the price is at least the turnover. In the list it is a badge under the turnover: “contract 2.0×” means the price is twice the turnover, and “no turnover” means the turnover is 0.',
+        term: 'A contract that runs longer than a year is compared by one year’s part of its price: the price times 365.25, divided by the number of days from the contract’s start (or, when none is stated, its conclusion) to the end the notice states. A three-year contract of 3.6 million euros is set against 1.2 million, not 3.6. Such a contract shows how long it runs under its price, and its badge says “per year”. A contract of up to about twelve and a half months (380 days) from its conclusion is compared whole, because a one-year contract is often signed some days before it starts. So is one whose notice states no end.',
         limits:
-          'Not marked for a group of several companies, for a framework agreement, or when the last report is more than two years old. An annual report is shown from the company’s own report, never a group’s consolidated one, and only for financial years that ended in 2020 or later. A contract may run for several years while the turnover is one year’s; a first financial year may be shorter or longer than twelve months (the list says so when it is); a company that belongs to a group may be larger than its own report shows. No published study gives a threshold for this comparison: it is shown as context.',
+          'Not marked for a group of several companies, for a framework agreement, or when the last report is more than two years old. An annual report is shown from the company’s own report, never a group’s consolidated one, and only for financial years that ended in 2020 or later. A first financial year may be shorter or longer than twelve months (the list says so when it is); a company that belongs to a group may be larger than its own report shows. No published study gives a threshold for this comparison: it is shown as context.',
+      },
+      procedure: {
+        title: 'The kind of procedure',
+        body: 'Each row says how the contract was awarded, from the procedure type stated in the notice. “Competition”: a call for tenders was published (an open or restricted procedure, a negotiated procedure with a call, a competitive dialogue); the list shows nothing extra for it. “Without a call”: a negotiated procedure without a call for competition, the voluntary notice of such an award, or a notice that states a reason for awarding without a call; the law lists the cases where a buyer may do this, for example when only one supplier can deliver, or in an emergency. “Procedure not stated”: the notice gives no procedure type.',
+        unstated:
+          'Notices of buyers that spend project money under Cabinet Regulation No. 104, and of utilities procurements under guidelines, state no procedure type. Their rows are shown as “procedure not stated”, never as a competition.',
       },
       tenders: {
         title: 'The number of tenders',
-        body: 'As the buyer stated it. One tender in an open competition is the most studied warning sign in procurement; one tender in a negotiated procedure without a call is how that procedure works. The list does not yet tell the two apart.',
+        body: 'As the buyer stated it. A competition that drew one tender is marked “one tender”. Studies of procurement treat a single tender in a competition as a reason to look more closely; the definition used here is the Procurement Monitoring Bureau’s own, which leaves out voluntary notices, direct awards, framework agreements and lots with no result. One tender is a reason to look and nothing more: a small market can have one supplier that can do the job. A procedure without a call is lawful in the cases the law lists, so one tender there is not marked.',
         panel:
-          'The buyer’s panel counts every kind of procedure, so its share of contracts with one tender is higher than the Procurement Monitoring Bureau’s own indicator for the same buyer, which leaves out direct awards and framework agreements.',
+          'The buyer’s panel counts only competitions that are not framework agreements and that state a number of tenders, the rows the mark is given to; direct awards, framework agreements and rows with no procedure type are not in its share.',
       },
     },
     missing: {

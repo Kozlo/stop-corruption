@@ -2,6 +2,7 @@ import type {
   AGE_LIMITS,
   AWARD_SORTS,
   BUYER_KINDS,
+  PROCEDURE_KINDS,
   SHARE_LIMITS,
   SORT_DIRECTIONS,
   WINNER_KINDS,
@@ -25,6 +26,9 @@ export type ShareLimit = (typeof SHARE_LIMITS)[number];
 /** 'company' | 'foreign' | 'person' */
 export type WinnerKind = (typeof WINNER_KINDS)[number];
 
+/** 'competition' | 'direct' | 'unstated' (see `PROCEDURE_KINDS`) */
+export type ProcedureKind = (typeof PROCEDURE_KINDS)[number];
+
 /** What the list's URL says, after it has been checked: every field has a usable value. */
 export interface AwardsQuery {
   /** '' when not set; matched anywhere in the name, without regard to case. */
@@ -44,6 +48,10 @@ export interface AwardsQuery {
   age?: AgeLimit | undefined;
   /** Only rows whose price can be set against the winner's turnover (see `awards.ts`) and is at least this much of it. */
   share?: ShareLimit | undefined;
+  /** Only rows of this kind of procedure (`procedure=` in the address). */
+  procedure?: ProcedureKind | undefined;
+  /** Only rows marked "one tender in a competition" (`single=1` in the address; see `awards.ts`). */
+  single?: boolean | undefined;
   /** Only this winner's contracts: a Latvian company's 11-digit number. Not a field of the form (kept as a hidden input). */
   winnerId?: string | undefined;
   /** Only this buyer's contracts: its registration number as stored. Not a field of the form either. */
@@ -84,6 +92,16 @@ export interface AwardRow {
   employees: number | null;
   /** The price can be set against the turnover (see `awards.ts`). */
   comparable: boolean;
+  /** From the notice type and the procedure type; `unstated` on a row not read again since the type was kept. */
+  procedureKind: ProcedureKind;
+  /** One tender in a competition, not a framework (see `awards.ts`). */
+  oneTender: boolean;
+  /**
+   * Days from the contract's start (or else its conclusion) to its end; null
+   * when the end, or both of the others, are not stated. Above 380 the
+   * turnover is set against one year's part of the price (`yearPart`).
+   */
+  termDays: number | null;
 }
 
 export interface AwardsPage {
@@ -130,8 +148,8 @@ export interface BuyerFacts {
   contracts: number;
   /** Distinct winners with a number or a name (a private person is never counted). */
   winners: number;
-  /** Contracts with a number of tenders stated. */
+  /** Distinct lots (notice and lot) from a competition, not a framework, with a number of tenders stated. */
   withOffers: number;
-  /** Of those, the ones with exactly one tender. */
+  /** Of those, the lots with exactly one tender: the lots of the rows with the mark `oneTender`. */
   singleOffer: number;
 }

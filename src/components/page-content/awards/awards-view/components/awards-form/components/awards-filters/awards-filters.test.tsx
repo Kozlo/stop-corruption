@@ -62,4 +62,35 @@ describe('AwardsFilters', () => {
     );
     expect(container.querySelector('input[type="hidden"]')).toBeNull();
   });
+
+  it('has a select for the kind of procedure that shows the one in the address', () => {
+    renderFilters({ ...base, procedure: 'direct' });
+    const select = screen.getByRole('combobox', { name: text.procedure });
+    expect(select.textContent).toContain(text.procedures.direct);
+  });
+
+  it('has a checkbox for one tender in a competition, sent as single=1, checked from the address', () => {
+    const { unmount } = renderFilters({ ...base, single: true });
+    const box = screen.getByRole('checkbox', { name: text.single }) as HTMLInputElement;
+    expect(box.name).toBe('single');
+    expect(box.value).toBe('1');
+    expect(box.checked).toBe(true);
+    unmount();
+    renderFilters(base);
+    expect((screen.getByRole('checkbox', { name: text.single }) as HTMLInputElement).checked).toBe(
+      false
+    );
+  });
+
+  it('counts the two new filters as active, and counts nothing when they are off', () => {
+    const shown = (query: AwardsQuery) => {
+      const { container, unmount } = renderFilters(query);
+      const content = container.textContent ?? '';
+      unmount();
+      return content;
+    };
+    expect(shown({ ...base, procedure: 'unstated', single: true })).toContain(`${text.label} (2)`);
+    expect(shown({ ...base, single: true })).toContain(`${text.label} (1)`);
+    expect(shown(base)).not.toContain(`${text.label} (`);
+  });
 });

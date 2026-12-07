@@ -5,12 +5,14 @@ import { formatEuros, formatTimes } from '@/utils/format-date';
 import { formatMessage } from '@/utils/format-message';
 import { pluralise } from '@/utils/pluralise';
 import { isUnusualPeriod, periodMonths, turnoverFlag } from '@/utils/report-period';
+import { isLongTerm } from '@/utils/contract-term';
+import { termLength } from '@/utils/term-length';
 
 type TableText = Dictionary['awards']['table'];
 
 /*
- * The two figure columns, the price and the winner's turnover, are one
- * component: a folder under `src/components` holds at most five entries and
+ * The three figure columns, the price, the winner's turnover and the number of
+ * tenders, are one component: a folder under `src/components` holds at most five entries and
  * the table already had five cells.
  */
 
@@ -20,13 +22,36 @@ interface FigureProps {
   text: TableText;
 }
 
-/** The price in whole euros, or a dash; a framework agreement says so below it (its price is not one contract's). */
+/** How long a contract longer than a year runs, written for the language ("for 3 years"). */
+const termText = ({
+  termDays,
+  locale,
+  text,
+}: {
+  termDays: number;
+  locale: string;
+  text: TableText;
+}) => {
+  const { unit, count } = termLength({ termDays });
+  return pluralise({ forms: unit === 'years' ? text.termYears : text.termMonths, count, locale });
+};
+
+/**
+ * The price in whole euros, or a dash; a framework agreement says so below it
+ * (its price is not one contract's), and so does a contract longer than a
+ * year, how long it runs: the price is for all of it.
+ */
 const priceFigure = ({ row, locale, text }: FigureProps) => (
   <Stack gap="xs">
     <Text as="span">{row.price === null ? '—' : formatEuros({ amount: row.price, locale })}</Text>
     {row.framework && (
       <Text as="span" size="sm" tone="secondary">
         {text.framework}
+      </Text>
+    )}
+    {row.termDays !== null && isLongTerm({ termDays: row.termDays }) && (
+      <Text as="span" size="sm" tone="secondary">
+        {termText({ termDays: row.termDays, locale, text })}
       </Text>
     )}
   </Stack>
@@ -68,10 +93,12 @@ const turnoverFigure = ({ row, locale, text }: FigureProps) => {
       {flag?.kind === 'times' && (
         <Badge tone="warning">
           {formatMessage({
-            template: text.turnoverTimes,
+            template: flag.perYear ? text.turnoverTimesYear : text.turnoverTimes,
             values: { times: formatTimes({ times: flag.times, locale }) },
           })}
-          <VisuallyHidden>{text.turnoverTimesRest}</VisuallyHidden>
+          <VisuallyHidden>
+            {flag.perYear ? text.turnoverTimesYearRest : text.turnoverTimesRest}
+          </VisuallyHidden>
         </Badge>
       )}
       {flag?.kind === 'none' && <Badge tone="warning">{text.noTurnover}</Badge>}
@@ -79,6 +106,39 @@ const turnoverFigure = ({ row, locale, text }: FigureProps) => {
   );
 };
 
-/** The price column's cell (`kind="price"`) or the winner's turnover column's (`kind="turnover"`). */
-export const FigureCell = ({ kind, ...figure }: FigureProps & { kind: 'price' | 'turnover' }) =>
-  kind === 'price' ? priceFigure(figure) : turnoverFigure(figure);
+/**
+ * The number of tenders, or a dash, with what the eye should find under it
+ * and only that: nothing for an ordinary competition, "without a call" for a
+ * direct award, "procedure not stated" for a row whose notice gives no
+ * procedure type, and the badge "one tender" (read aloud "in a competition")
+ * for the mark.
+ */
+const offersFigure = ({ row, text }: FigureProps) => (
+  <Stack gap="xs" align="end">
+    <Text as="span">{row.offers ?? '—'}</Text>
+    {row.procedureKind === 'direct' && (
+      <Text as="span" size="sm" tone="secondary">
+        {text.procedureDirect}
+      </Text>
+    )}
+    {row.procedureKind === 'unstated' && (
+      <Text as="span" size="sm" tone="secondary">
+        {text.procedureUnstated}
+      </Text>
+    )}
+    {row.oneTender && (
+      <Badge tone="warning">
+        {text.oneTender}
+        <VisuallyHidden>{text.oneTenderRest}</VisuallyHidden>
+      </Badge>
+    )}
+  </Stack>
+);
+
+const FIGURES = { price: priceFigure, turnover: turnoverFigure, offers: offersFigure };
+
+/** The price column's cell (`kind="price"`), the winner's turnover column's (`kind="turnover"`) or the number of tenders' (`kind="offers"`). */
+export const FigureCell = ({
+  kind,
+  ...figure
+}: FigureProps & { kind: 'price' | 'turnover' | 'offers' }) => FIGURES[kind](figure);

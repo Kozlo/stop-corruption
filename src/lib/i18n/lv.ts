@@ -88,6 +88,14 @@ export const lv: Dictionary = {
       offersMax: 'līdz',
       from: 'Lēmums no',
       to: 'līdz',
+      procedure: 'Procedūras veids',
+      anyProcedure: 'Jebkurš',
+      procedures: {
+        competition: 'Konkurss',
+        direct: 'Bez izsludināšanas',
+        unstated: 'Nav norādīts',
+      },
+      single: 'Tikai konkursi ar vienu pretendentu',
       buyerKind: 'Pasūtītāja veids',
       anyBuyerKind: 'Jebkurš',
       submit: 'Rādīt',
@@ -149,6 +157,25 @@ export const lv: Dictionary = {
       // The words after the times are read aloud only: the badge is short so that the table fits.
       turnoverTimes: 'līgums {times}×',
       turnoverTimesRest: ' pret apgrozījumu',
+      // The badge of a long contract says it is one year of it that is compared.
+      turnoverTimesYear: 'līgums gadā {times}×',
+      turnoverTimesYearRest: ' pret apgrozījumu (salīdzināta viena līguma gada daļa)',
+      // Under the number of tenders: the ordinary competition adds nothing, these are what the eye should find.
+      procedureDirect: 'bez izsludināšanas',
+      procedureUnstated: 'procedūra nav norādīta',
+      oneTender: 'viens pretendents',
+      oneTenderRest: ' konkursā',
+      // Under the price of a contract longer than a year.
+      termYears: {
+        zero: 'uz {count} gadiem',
+        one: 'uz {count} gadu',
+        other: 'uz {count} gadiem',
+      },
+      termMonths: {
+        zero: 'uz {count} mēnešiem',
+        one: 'uz {count} mēnesi',
+        other: 'uz {count} mēnešiem',
+      },
       noTurnover: 'bez apgrozījuma',
     },
     empty: {
@@ -176,11 +203,11 @@ export const lv: Dictionary = {
         number: 'Reģistrācijas numurs',
         contracts: 'Līgumi sarakstā',
         winners: 'Dažādi uzvarētāji',
-        oneTender: 'Līgumi ar vienu pretendentu',
+        oneTender: 'Konkursi ar vienu pretendentu',
         oneTenderValue: '{share}, {single} no {stated}',
-        oneTenderNone: 'Nevienā līgumā nav norādīts pretendentu skaits.',
+        oneTenderNone: 'Nevienā konkursā nav norādīts pretendentu skaits.',
         oneTenderNote:
-          'Šī daļa ietver visu veidu procedūras, kas ir sarakstā. Iepirkumu uzraudzības biroja paša rādītājs neiekļauj, cita starpā, tiešās piešķiršanas un ietvarlīgumus, tāpēc tā skaitlis par to pašu pasūtītāju ir zemāks.',
+          'Šī daļa ir skaitīta konkursiem, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — tām pašām rindām, kurām tiek piešķirta atzīme “viens pretendents”. Tiešās piešķiršanas, ietvarlīgumi un rindas bez procedūras veida tajā nav iekļauti.',
         empty: 'Sarakstā nav līgumu ar numuru {id}.',
       },
     },
@@ -200,7 +227,7 @@ export const lv: Dictionary = {
       title: 'Kas tas ir',
       body: 'Visi publisko iepirkumu līgumu piešķiršanas rezultāti, ko Iepirkumu uzraudzības birojs publicējis kopš 2023. gada 25. oktobra: viena rinda katram uzvarētājam katrā iepirkuma daļā, pievienojot Uzņēmumu reģistra atvērtos datus. Dati tiek atjaunoti katru nakti.',
       links:
-        'Uzvarētāja un pasūtītāja nosaukums sarakstā ir saite uz attiecīgā uzņēmuma vai pasūtītāja līgumiem. Virs saraksta redzams panelis: uzņēmumam tajā ir reģistra dati un gada pārskati, pasūtītājam — līgumu skaits, dažādu uzvarētāju skaits un to līgumu daļa, kuros bija viens pretendents.',
+        'Uzvarētāja un pasūtītāja nosaukums sarakstā ir saite uz attiecīgā uzņēmuma vai pasūtītāja līgumiem. Virs saraksta redzams panelis: uzņēmumam tajā ir reģistra dati un gada pārskati, pasūtītājam — līgumu skaits, dažādu uzvarētāju skaits un to konkursu daļa, kuros bija viens pretendents.',
     },
     mark: {
       title: 'Atzīme ir jautājums, nevis atbilde',
@@ -215,14 +242,21 @@ export const lv: Dictionary = {
       turnover: {
         title: 'Līgums pret apgrozījumu',
         body: 'Līgumcena blakus uzvarētāja neto apgrozījumam tā pēdējā finanšu gadā, kas beidzās pirms lēmuma, pēc Uzņēmumu reģistrā iesniegtā gada pārskata. Atzīmēts, ja līgumcena ir vismaz tikpat liela kā apgrozījums. Sarakstā tā ir nozīmīte pie apgrozījuma: “līgums 2,0×” nozīmē, ka līgumcena ir divreiz lielāka par apgrozījumu, bet “bez apgrozījuma” — ka apgrozījums ir 0.',
+        term: 'Līgums, kas ilgst ilgāk par gadu, tiek salīdzināts pēc vienas gada daļas no tā cenas: cena, kas reizināta ar 365,25 un dalīta ar dienu skaitu no līguma sākuma (vai, ja tas nav norādīts, noslēgšanas dienas) līdz paziņojumā norādītajam beigu datumam. Trīsgadu līgums ar cenu 3,6 miljoni eiro tiek salīdzināts ar 1,2 miljoniem, nevis ar 3,6. Šādam līgumam zem cenas ir norādīts, cik ilgi tas ilgst, un tā nozīmītē ir rakstīts “gadā”. Līgums, kas ilgst līdz aptuveni divpadsmit ar pusi mēnešiem (380 dienām) no tā noslēgšanas, tiek salīdzināts pilnā apmērā, jo gada līgumu bieži noslēdz dažas dienas pirms tā sākuma. Tāpat tiek salīdzināts līgums, kura paziņojumā nav norādīts beigu datums.',
         limits:
-          'Nav atzīmēts vairāku uzņēmumu grupai, ietvarlīgumam vai gadījumā, ja pēdējais pārskats ir vecāks par diviem gadiem. Gada pārskats tiek rādīts no paša uzņēmuma pārskata, nekad no grupas konsolidētā, un tikai par finanšu gadiem, kas beidzās 2020. gadā vai vēlāk. Līgums var ilgt vairākus gadus, bet apgrozījums ir viena gada; pirmais finanšu gads var būt īsāks vai garāks par 12 mēnešiem (sarakstā tas ir norādīts, ja tā ir); uzņēmums, kas pieder grupai, var būt lielāks, nekā rāda tā paša pārskats. Neviens publicēts pētījums nenosaka šī salīdzinājuma slieksni, tāpēc tas tiek rādīts kā konteksts.',
+          'Nav atzīmēts vairāku uzņēmumu grupai, ietvarlīgumam vai gadījumā, ja pēdējais pārskats ir vecāks par diviem gadiem. Gada pārskats tiek rādīts no paša uzņēmuma pārskata, nekad no grupas konsolidētā, un tikai par finanšu gadiem, kas beidzās 2020. gadā vai vēlāk. Pirmais finanšu gads var būt īsāks vai garāks par 12 mēnešiem (sarakstā tas ir norādīts, ja tā ir); uzņēmums, kas pieder grupai, var būt lielāks, nekā rāda tā paša pārskats. Neviens publicēts pētījums nenosaka šī salīdzinājuma slieksni, tāpēc tas tiek rādīts kā konteksts.',
+      },
+      procedure: {
+        title: 'Procedūras veids',
+        body: 'Katra rinda norāda, kā līgums piešķirts, pēc paziņojumā norādītā procedūras veida. “Konkurss”: tika publicēts paziņojums par līgumu (atklāts vai slēgts konkurss, sarunu procedūra ar paziņojumu, konkursa dialogs); sarakstā tam nekas papildus netiek rādīts. “Bez izsludināšanas”: sarunu procedūra bez paziņojuma par līgumu, šāda piešķiršanas gadījuma brīvprātīgais paziņojums vai paziņojums, kurā norādīts pamatojums piešķiršanai bez izsludināšanas; likums uzskaita gadījumus, kad pasūtītājs to drīkst darīt, piemēram, ja darbu var izpildīt tikai viens piegādātājs vai steidzamības dēļ. “Procedūra nav norādīta”: paziņojumā procedūras veida nav.',
+        unstated:
+          'Procedūras veidu nenorāda paziņojumi par projektu līdzekļu iepirkumiem pēc MK noteikumiem Nr. 104 un par sabiedrisko pakalpojumu sniedzēju iepirkumiem pēc vadlīnijām. Šo iepirkumu rindas tiek rādītas kā “procedūra nav norādīta”, nekad kā konkurss.',
       },
       tenders: {
         title: 'Pretendentu skaits',
-        body: 'Tāds, kādu norādījis pasūtītājs. Viens pretendents atklātā konkursā ir visvairāk pētītā brīdinājuma pazīme iepirkumos; viens pretendents sarunu procedūrā, iepriekš nepublicējot paziņojumu par līgumu, ir šīs procedūras būtība. Saraksts pagaidām abus neatšķir.',
+        body: 'Tāds, kādu norādījis pasūtītājs. Konkursu, kurā bija viens pretendents, atzīmē ar “viens pretendents”. Iepirkumu pētījumos viens pretendents konkursā tiek uzskatīts par iemeslu paskatīties tuvāk; šeit lietotā definīcija ir paša Iepirkumu uzraudzības biroja, un tā neiekļauj brīvprātīgos paziņojumus, tiešās piešķiršanas, ietvarlīgumus un daļas bez rezultāta. Viens pretendents ir iemesls paskatīties un nekas vairāk: mazā tirgū var būt viens piegādātājs, kas darbu var izpildīt. Procedūra bez izsludināšanas ir likumīga likumā uzskaitītajos gadījumos, tāpēc viens pretendents tajā netiek atzīmēts.',
         panel:
-          'Pasūtītāja panelis skaita visu veidu procedūras, tāpēc tajā redzamā līgumu daļa ar vienu pretendentu ir lielāka par Iepirkumu uzraudzības biroja paša rādītāju par to pašu pasūtītāju, kas neiekļauj, cita starpā, tiešās piešķiršanas un ietvarlīgumus.',
+          'Pasūtītāja panelis skaita tikai konkursus, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — rindas, kurām tiek piešķirta atzīme; tiešās piešķiršanas, ietvarlīgumi un rindas bez procedūras veida tā daļā nav iekļauti.',
       },
     },
     missing: {

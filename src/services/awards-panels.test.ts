@@ -82,6 +82,8 @@ const award = (given: Fields) => {
     price: 1000,
     framework: false,
     offers: fields.offers,
+    // A competition: the buyer's counts leave out every other kind.
+    procedureType: 'open',
     cancelled: fields.cancelled,
     current: fields.current,
     parties: 1,
@@ -253,7 +255,7 @@ describe('the panel of a buyer', () => {
     expect(panel.contracts).toBe(await total({ authorityId: BUYER }));
   });
 
-  it('counts the contracts that state a number of tenders, and those that state one', async () => {
+  it('counts the competitions that state a number of tenders, and those that state one', async () => {
     await database()
       .insert(awards)
       .values([

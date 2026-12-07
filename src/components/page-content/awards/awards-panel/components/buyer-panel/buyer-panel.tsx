@@ -7,10 +7,9 @@ import { formatMessage } from '@/utils/format-message';
 /**
  * What the list says about one buyer, above the list of its contracts: the
  * name its latest award states, the number, how many contracts and how many
- * different winners, and the share of the contracts that state a number of
- * tenders and state one. The share counts every procedure in the list, which
- * the Procurement Monitoring Bureau's own indicator does not, and the panel
- * says so. A number with no contracts says so and shows nothing else.
+ * different winners, and the share of its competitions (not frameworks) that
+ * state a number of tenders and state one: the rows the mark is given to, as
+ * the Procurement Monitoring Bureau counts them, and the panel says so. A number with no contracts says so and shows nothing else.
  */
 export const BuyerPanel = ({
   facts,
@@ -54,11 +53,10 @@ export const BuyerPanel = ({
           { key: 'oneTender', term: text.oneTender, description: oneTender },
         ]}
       />
-      {facts.withOffers > 0 && (
-        <Text size="sm" tone="secondary">
-          {text.oneTenderNote}
-        </Text>
-      )}
+      {/* Also when no competition is counted: the note says what is counted and what is left out. */}
+      <Text size="sm" tone="secondary">
+        {text.oneTenderNote}
+      </Text>
     </Section>
   );
 };

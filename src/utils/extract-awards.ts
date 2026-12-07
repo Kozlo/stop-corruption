@@ -80,6 +80,20 @@ const authorityOf = (notice: Notice) => {
   };
 };
 
+/** The procedure's side facts: each is null when the notice does not state it. */
+const procedureFacts = ({ notice, lot, contract }: Omit<Context, 'winner' | 'day'>) => ({
+  procedureType: notice.tenderingProcess.procedureType,
+  legalBasis: notice.procedureLegalBasis,
+  directReason: notice.tenderingProcess.directAwardJustificationCode,
+  nature: notice.procurementProject.mainNatureType,
+  cpv: notice.cpvType,
+  priceOnly: lot.criterion,
+  lotFramework: lot.tenderingProcess.frameworkAgreement,
+  concluded: feedDateToIso({ text: contract.conclusionDate }),
+  contractStart: feedDateToIso({ text: contract.durationStartDate }),
+  contractEnd: feedDateToIso({ text: contract.durationEndDate }),
+});
+
 const buildRow = ({ context, party, index }: { context: Context; party: Party; index: number }) => {
   const { notice, lot, contract, winner, day } = context;
   const kind = classifyWinner({ party });
@@ -103,6 +117,7 @@ const buildRow = ({ context, party, index }: { context: Context; party: Party; i
     lowestOffer: lot.tenderingProcess.tenderValueLowest,
     highestOffer: lot.tenderingProcess.tenderValueHighest,
     parties: winner.winnerBusinessParties.length,
+    ...procedureFacts({ notice, lot, contract }),
   };
   return row;
 };

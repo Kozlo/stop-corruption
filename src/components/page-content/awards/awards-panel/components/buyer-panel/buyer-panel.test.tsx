@@ -36,17 +36,20 @@ describe('BuyerPanel', () => {
     expect(shown).toContain('38%, 3 of 8');
   });
 
-  it('says on the panel that the share counts every kind of procedure, and that the bureau’s figure is lower', () => {
-    const container = view({});
-    expect(container.textContent).toContain('counts every kind of procedure');
-    expect(container.textContent).toContain('direct awards');
-    expect(container.textContent).toContain('is lower');
+  it('says on the panel that the share is counted over competitions, and what is left out', () => {
+    const shown = view({}).textContent;
+    expect(shown).toContain('Competitions with one tender');
+    expect(shown).toContain('counted over competitions that are not framework agreements');
+    expect(shown).toContain('Direct awards, framework agreements');
+    expect(shown).not.toContain('every kind of procedure');
   });
 
-  it('says so, with no share and no note, when no contract states a number of tenders', () => {
+  it('says so with no share, and still says what is counted and left out, when no competition is counted', () => {
+    // A project-funded buyer, one with only direct awards or frameworks, or rows not read again yet.
     const container = view({ facts: { ...FACTS, withOffers: 0, singleOffer: 0 } });
     expect(container.textContent).toContain(text.oneTenderNone);
-    expect(container.textContent).not.toContain('counts every kind');
+    expect(container.textContent).toContain(text.oneTenderNote);
+    expect(container.textContent).toContain('Direct awards, framework agreements');
     expect(container.textContent).not.toContain('NaN');
   });
 

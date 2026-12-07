@@ -1,5 +1,11 @@
 import 'server-only';
-import { AWARDS_PAGE_SIZE, PANEL_REPORTS_SHOWN, SHARE_FACTORS } from '@/constants/awards';
+import {
+  AWARDS_PAGE_SIZE,
+  DAYS_PER_YEAR,
+  PANEL_REPORTS_SHOWN,
+  SHARE_FACTORS,
+} from '@/constants/awards';
+import { FIXTURE_LOT_FRAMEWORKS } from '@/services/awards-fixture-row';
 import { FIXTURE_REPORTS, FIXTURE_ROWS, FIXTURE_TERMINATED } from '@/services/awards-fixture-rows';
 import type {
   AgeLimit,
@@ -10,6 +16,8 @@ import type {
   PanelReport,
   WinnerFacts,
 } from '@/types/award';
+import { isLongTerm, yearPart } from '@/utils/contract-term';
+import { isCountedCompetition } from '@/utils/procedure-kind';
 import { toSearchText } from '@/utils/search-text';
 
 const AGE_DAYS: Record<AgeLimit, number> = { '6m': 183, '1y': 365, '2y': 730 };
@@ -31,18 +39,26 @@ const within = ({
   return (min === undefined || value >= min) && (max === undefined || value <= max);
 };
 
-/** The share filter, as `atLeastShare` in `awards.ts` has it: comparable, a price above 0, and the multiplied comparison. */
+/**
+ * The share filter, as `atLeastShare` in `awards.ts` has it: comparable, a
+ * price above 0, and one year's part of the price against the turnover,
+ * multiplied (for a long term, both sides by the term), never divided.
+ */
 const matchesShare = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean => {
   if (query.share === undefined) return true;
   const factors = SHARE_FACTORS[query.share];
-  return (
-    row.comparable &&
-    row.price !== null &&
-    row.turnover !== null &&
-    row.price > 0 &&
-    row.price * factors.price >= row.turnover * factors.turnover
-  );
+  const { price, turnover, termDays } = row;
+  if (!row.comparable || price === null || turnover === null || price <= 0) return false;
+  return termDays !== null && isLongTerm({ termDays })
+    ? price * DAYS_PER_YEAR * factors.price >= turnover * factors.turnover * termDays
+    : price * factors.price >= turnover * factors.turnover;
 };
+
+/** The kind of buyer, the kind of procedure and the mark (`isProcedureKind` and `hasOneTender` in `awards.ts`). */
+const matchesKinds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  (query.buyerKind === undefined || row.buyerKind === query.buyerKind) &&
+  (query.procedure === undefined || row.procedureKind === query.procedure) &&
+  (query.single !== true || row.oneTender);
 
 /** The two exact filters: one winner, one buyer. */
 const matchesIds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
@@ -58,7 +74,7 @@ const matches = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean
   within({ value: row.price, min: query.priceMin, max: query.priceMax }) &&
   within({ value: row.offers, min: query.offersMin, max: query.offersMax }) &&
   within({ value: row.decided, min: query.from, max: query.to }) &&
-  (query.buyerKind === undefined || row.buyerKind === query.buyerKind) &&
+  matchesKinds({ row, query }) &&
   matchesShare({ row, query }) &&
   matchesIds({ row, query }) &&
   youngEnough({ row, query });
@@ -71,10 +87,11 @@ const SORT_VALUES: Record<AwardsQuery['sort'], (row: AwardRow) => number | strin
   authority: (row) => row.authorityName,
   registered: (row) => row.registered,
   turnover: (row) => row.turnover,
-  // The same as `SHARE` in `awards.ts`: a turnover of 0 is the largest share.
+  // The same as `SHARE` in `awards.ts`: one year's part over the turnover, a turnover of 0 the largest share.
   share: (row) => {
-    if (!row.comparable || row.price === null || row.turnover === null) return null;
-    return row.turnover === 0 ? 1e30 : row.price / row.turnover;
+    const part = yearPart({ price: row.price, termDays: row.termDays });
+    if (!row.comparable || part === null || row.turnover === null) return null;
+    return row.turnover === 0 ? 1e30 : part / row.turnover;
   },
 };
 
@@ -155,10 +172,22 @@ export const fixtureWinnerPanel = ({ winnerId }: { winnerId: string }): WinnerFa
   };
 };
 
+/** A row's lot, as `LOT` in `awards-panels.ts`: the first two parts of its id. */
+const lotOf = (row: AwardRow): string => row.id.split(':').slice(0, 2).join(':');
+
 /** What `loadBuyerPanel` answers when the browser checks run. */
 export const fixtureBuyerPanel = ({ authorityId }: { authorityId: string }): BuyerFacts => {
   const rows = newestFirst(FIXTURE_ROWS.filter((row) => row.authorityId === authorityId));
-  const stated = rows.filter((row) => row.offers !== null);
+  // As `COUNTED_COMPETITION` in `awards.ts`: a competition, not a framework, with a number of tenders.
+  const stated = rows.filter(
+    (row) =>
+      row.offers !== null &&
+      isCountedCompetition({
+        kind: row.procedureKind,
+        framework: row.framework,
+        lotFramework: FIXTURE_LOT_FRAMEWORKS[row.id] ?? null,
+      })
+  );
   return {
     authorityId,
     name: rows.find((row) => row.authorityName !== null)?.authorityName ?? null,
@@ -169,7 +198,8 @@ export const fixtureBuyerPanel = ({ authorityId }: { authorityId: string }): Buy
         row.winnerKind === 'person' ? null : (row.winnerCompanyId ?? row.winnerName)
       )
     ),
-    withOffers: stated.length,
-    singleOffer: stated.filter((row) => row.offers === 1).length,
+    // Distinct lots, as `loadBuyerPanel` counts them.
+    withOffers: new Set(stated.map(lotOf)).size,
+    singleOffer: new Set(rows.filter((row) => row.oneTender).map(lotOf)).size,
   };
 };

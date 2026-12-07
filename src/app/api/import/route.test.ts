@@ -101,6 +101,7 @@ describe('the days', () => {
         '2026-11-29',
         '2026-11-30',
       ],
+      force: false,
     });
   });
 
@@ -114,7 +115,23 @@ describe('the days', () => {
 
   it('takes a range', async () => {
     await call({ token: `Bearer ${SECRET}`, query: '?from=2026-11-01&to=2026-11-03' });
-    expect(runImport).toHaveBeenCalledWith({ days: ['2026-11-01', '2026-11-02', '2026-11-03'] });
+    expect(runImport).toHaveBeenCalledWith({
+      days: ['2026-11-01', '2026-11-02', '2026-11-03'],
+      force: false,
+    });
+  });
+
+  it('reads every day again, whatever its file, with force=1', async () => {
+    await call({ token: `Bearer ${SECRET}`, query: '?from=2026-11-01&to=2026-11-02&force=1' });
+    expect(runImport).toHaveBeenCalledWith({ days: ['2026-11-01', '2026-11-02'], force: true });
+  });
+
+  it('forces nothing with any other value of force', async () => {
+    for (const value of ['0', 'true', 'yes', '', '11', ' 1']) {
+      runImport.mockClear();
+      await call({ token: `Bearer ${SECRET}`, query: `?date=2026-11-30&force=${value}` });
+      expect(runImport).toHaveBeenCalledWith({ days: ['2026-11-30'], force: false });
+    }
   });
 
   it('answers 400, and imports nothing, for a bad parameter', async () => {

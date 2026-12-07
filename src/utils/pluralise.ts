@@ -15,6 +15,8 @@ export const pluralise = ({
   const byCategory: Partial<Record<Intl.LDMLPluralRule, string>> = {
     zero: forms.zero,
     one: forms.one,
+    few: forms.few,
+    many: forms.many,
   };
   return formatMessage({ template: byCategory[category] ?? forms.other, values: { count } });
 };

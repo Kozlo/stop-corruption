@@ -98,8 +98,7 @@ export const AwardsTable = ({
         header: text.offers,
         sortable: true,
         align: 'end',
-        nowrap: true,
-        render: (row) => row.offers ?? '—',
+        render: (row) => <FigureCell kind="offers" row={row} locale={locale} text={text} />,
       },
       {
         key: 'decided',

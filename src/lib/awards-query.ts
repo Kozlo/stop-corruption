@@ -9,6 +9,7 @@ import {
   BUYER_KINDS,
   DEFAULT_AWARD_SORT,
   DEFAULT_SORT_DIRECTION,
+  PROCEDURE_KINDS,
   SHARE_LIMITS,
   SORT_DIRECTIONS,
 } from '@/constants/awards';
@@ -83,6 +84,13 @@ const schema = z.object({
   buyerKind: z.enum(BUYER_KINDS).optional().catch(undefined),
   age: z.enum(AGE_LIMITS).optional().catch(undefined),
   share: z.enum(SHARE_LIMITS).optional().catch(undefined),
+  procedure: z.enum(PROCEDURE_KINDS).optional().catch(undefined),
+  // Only `1` sets it; any other value is ignored, as an unset filter.
+  single: z
+    .literal('1')
+    .transform(() => true)
+    .optional()
+    .catch(undefined),
   winnerId: exactId({ valid: (id) => isWinnerId({ id }) }),
   authorityId: exactId({ valid: (id) => isAuthorityId({ id }) }),
   sort: z.enum(AWARD_SORTS).catch(DEFAULT_AWARD_SORT),
@@ -146,6 +154,8 @@ export const awardsQueryToParams = (query: AwardsQuery): Record<string, string |
   buyerKind: written(query.buyerKind),
   age: written(query.age),
   share: written(query.share),
+  procedure: written(query.procedure),
+  single: query.single === true ? '1' : undefined,
   winnerId: written(query.winnerId),
   authorityId: written(query.authorityId),
   sort: query.sort === DEFAULT_AWARD_SORT ? undefined : query.sort,

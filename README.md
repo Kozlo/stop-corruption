@@ -207,8 +207,29 @@ together.
   decision. Only a comparable row gets the badge ("contract 2.0×", or "no
   turnover"), matches the filter `share` (at least half, the whole or twice the
   turnover, a multiplication, never a division) or is ordered by the sort
-  `share`. A badge is a lead, not a finding: it sets two numbers side by side.
-  The definition is written once, in `src/services/awards.ts`.
+  `share`. What is set against the turnover is one year's part of the price:
+  the price itself when the contract's term (its end less its start, or else
+  less its conclusion) is not stated or is at most 380 days, else the price
+  times 365.25 over the term (380 days is the longest term that rounds to
+  twelve months, and a one-year contract is often signed some days before it
+  starts: no row says "for 1 year" under its price and is compared by year). A badge is a lead, not a finding: it sets two
+  numbers side by side. The definition is written once, in
+  `src/services/awards.ts`, and once in TypeScript (`src/utils/contract-term.ts`)
+  for the badge and the browser checks; a test holds the two together.
+- **The kind of procedure and one tender in a competition** (the filters
+  `procedure=competition|direct|unstated` and `single=1`, and the buyer's
+  panel). `direct` is a procedure without a call for competition
+  (`neg-wo-call`), a voluntary notice (`*-exante`), or a notice that states a
+  reason for awarding without a call (`direct_reason`, whatever the procedure
+  type says: some state `open` and a reason); `competition` any other
+  stated procedure type; `unstated` none (every `mk-result` and
+  `sps-iv-result`, and every row imported before the procedure type was kept,
+  until its day is read again). A row is marked "one tender" when it is a
+  competition with exactly one tender and not a framework agreement (the
+  Procurement Monitoring Bureau's own definition of its indicator); the buyer's
+  single-tender share counts the lots of the same rows, each lot once (a lot
+  won by a group has a row for each party). In `src/services/awards.ts`,
+  `src/services/awards-panels.ts` and `src/utils/procedure-kind.ts`.
 - **Search** ignores case and Latvian diacritics: the import stores each name a
   second time normalized (`src/utils/search-text.ts`), and the typed text is
   normalized the same way.
@@ -219,7 +240,10 @@ together.
 `Authorization: Bearer $CRON_SECRET`. With no parameters it imports yesterday
 (Riga time) and looks again at the six days before; `?date=yyyy-mm-dd` imports
 one day; `?from=…&to=…` a range of at most 62 days, oldest first. An unchanged
-day costs one request (ETag). A day that is not published yet is recorded as
+day costs one request (ETag). `&force=1` reads each day of the range again
+whether or not its file changed (no ETag is sent), so rows written before a
+column existed get its value; any other value of `force` is the same as none.
+A day that is not published yet is recorded as
 `missing`, not as empty. The answer lists each day's status (`imported`,
 `unchanged`, `missing`, `failed`, `skipped` when the run's time ran out),
 how many registration dates were filled (`healed`) and how many companies'
@@ -246,7 +270,12 @@ No agent writes to the database. The order:
    `0000` enables `pg_trgm`, `0001` makes the tables, `0002` adds
    `company_reports`, `companies.reports_checked_at` and `awards.parties`
    (with a one-time fill of `parties` added by hand at the end of the file),
-   `0003` adds two indexes for the views of one company and one buyer.
+   `0003` adds two indexes for the views of one company and one buyer,
+   `0004` adds ten nullable columns to `awards` and nothing else: the
+   procedure's facts as the notice states them (`procedure_type`,
+   `legal_basis`, `direct_reason`, `nature`, `cpv`, `price_only`,
+   `lot_framework`) and the contract's days (`concluded`, `contract_start`,
+   `contract_end`). Rows that exist get null in each until step 7.
 2. Set `CRON_SECRET` (at least 16 characters) in the Vercel project.
 3. Merge, so production has the import (preview deployments are behind
    Vercel's sign-in, which `curl` cannot pass without a bypass secret).
@@ -290,10 +319,52 @@ No agent writes to the database. The order:
    WHERE regexp_replace("awards"."id", ':[0-9]+$', '') = "counted"."winner_key";
    ```
 
+7. Read the history again, once, so that the rows imported before `0004` get
+   its ten columns. In this order: apply `0004` (step 1), then deploy the code
+   that writes the columns (merge), then the walk, from your machine against
+   production:
+
+   ```bash
+   node scripts/reimport.mjs --dry-run   # the ranges it will ask for, nothing is asked
+   CRON_SECRET='…' node scripts/reimport.mjs
+   ```
+
+   It asks `/api/import?from=…&to=…&force=1` from 25 October 2023
+   (`--from` for another first day) to yesterday in Riga time, 31 days per
+   request, oldest first, against `https://pretkorupciju.lv` (`--site` for
+   another; plain `http:` only for `localhost`, `127.0.0.1` and `[::1]`, so
+   the secret is never sent unencrypted), and prints one line per request: the range, the days imported,
+   the rows written and how long it took. A request takes up to five minutes,
+   so the whole walk takes some hours. The import stops starting days after
+   200 seconds and answers the rest `skipped`: the walk goes on from the first
+   day that is `skipped` or `failed`, after a pause of 15 seconds when that day
+   failed. A day that fails three times in a row is stepped over, with a line
+   at once that names it and gives the import's error for it, and the exit
+   code is then 1 (read such a day again with `?date=…&force=1`). Three days
+   stepped over in a row, with no day read in between, are an outage of the
+   feed or the database: the walk stops with code 2 and says to start again
+   with `--from` the first of them. Whatever the exit, the days stepped over
+   are listed before it. A request the site does not answer (no
+   answer, a time-out, a status other than the import's) counts against no
+   day: three in a row stop the walk with code 2 and say from which day to
+   start again (`--from`). A refused secret (401) or range (400), or a
+   redirect (give `--site` the address the site answers on: `https://www.…`
+   redirects), stops it at once, also with code 2. It can be stopped and
+   started again at any time (`--from` the day it had reached): reading a day
+   twice changes nothing. Until it has run, old rows have no kind of
+   procedure and no term, and only the turnover comparison is as it was (an
+   old row is compared by its whole price). Every old row reads "procedure not
+   stated", none has the one-tender mark, the filter for competitions finds
+   none of them, and a buyer's panel counts no competition. So run the walk
+   straight after the deployment.
+
 The code needs `0002`, so apply it before the merge (step 1). On a database
 without it every day of the import fails (it writes `awards.parties`) and the
 cron answers 500, with nothing lost; the reports pass would fail on
-`reports_checked_at`, but it is caught and logged.
+`reports_checked_at`, but it is caught and logged. Apply `0004` before the
+merge too, and here more than the import is at stake: the list itself reads
+its columns, so on a database without them every list page and every buyer's
+panel fails (and every day of the import), until it is applied.
 
 ## What it leaves out, and why
 
