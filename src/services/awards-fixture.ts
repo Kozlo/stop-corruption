@@ -172,6 +172,9 @@ export const fixtureWinnerPanel = ({ winnerId }: { winnerId: string }): WinnerFa
   };
 };
 
+/** A row's lot, as `LOT` in `awards-panels.ts`: the first two parts of its id. */
+const lotOf = (row: AwardRow): string => row.id.split(':').slice(0, 2).join(':');
+
 /** What `loadBuyerPanel` answers when the browser checks run. */
 export const fixtureBuyerPanel = ({ authorityId }: { authorityId: string }): BuyerFacts => {
   const rows = newestFirst(FIXTURE_ROWS.filter((row) => row.authorityId === authorityId));
@@ -195,7 +198,8 @@ export const fixtureBuyerPanel = ({ authorityId }: { authorityId: string }): Buy
         row.winnerKind === 'person' ? null : (row.winnerCompanyId ?? row.winnerName)
       )
     ),
-    withOffers: stated.length,
-    singleOffer: rows.filter((row) => row.oneTender).length,
+    // Distinct lots, as `loadBuyerPanel` counts them.
+    withOffers: new Set(stated.map(lotOf)).size,
+    singleOffer: new Set(rows.filter((row) => row.oneTender).map(lotOf)).size,
   };
 };

@@ -148,8 +148,8 @@ export interface BuyerFacts {
   contracts: number;
   /** Distinct winners with a number or a name (a private person is never counted). */
   winners: number;
-  /** Contracts from a competition, not a framework, with a number of tenders stated. */
+  /** Distinct lots (notice and lot) from a competition, not a framework, with a number of tenders stated. */
   withOffers: number;
-  /** Of those, the ones with exactly one tender: the rows with the mark `oneTender`. */
+  /** Of those, the lots with exactly one tender: the lots of the rows with the mark `oneTender`. */
   singleOffer: number;
 }
