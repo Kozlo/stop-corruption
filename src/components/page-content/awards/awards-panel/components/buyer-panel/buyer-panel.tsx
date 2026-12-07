@@ -53,11 +53,10 @@ export const BuyerPanel = ({
           { key: 'oneTender', term: text.oneTender, description: oneTender },
         ]}
       />
-      {facts.withOffers > 0 && (
-        <Text size="sm" tone="secondary">
-          {text.oneTenderNote}
-        </Text>
-      )}
+      {/* Also when no competition is counted: the note says what is counted and what is left out. */}
+      <Text size="sm" tone="secondary">
+        {text.oneTenderNote}
+      </Text>
     </Section>
   );
 };
