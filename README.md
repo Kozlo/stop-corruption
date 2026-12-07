@@ -219,7 +219,10 @@ together.
 `Authorization: Bearer $CRON_SECRET`. With no parameters it imports yesterday
 (Riga time) and looks again at the six days before; `?date=yyyy-mm-dd` imports
 one day; `?from=…&to=…` a range of at most 62 days, oldest first. An unchanged
-day costs one request (ETag). A day that is not published yet is recorded as
+day costs one request (ETag). `&force=1` reads each day of the range again
+whether or not its file changed (no ETag is sent), so rows written before a
+column existed get its value; any other value of `force` is the same as none.
+A day that is not published yet is recorded as
 `missing`, not as empty. The answer lists each day's status (`imported`,
 `unchanged`, `missing`, `failed`, `skipped` when the run's time ran out),
 how many registration dates were filled (`healed`) and how many companies'
@@ -246,7 +249,12 @@ No agent writes to the database. The order:
    `0000` enables `pg_trgm`, `0001` makes the tables, `0002` adds
    `company_reports`, `companies.reports_checked_at` and `awards.parties`
    (with a one-time fill of `parties` added by hand at the end of the file),
-   `0003` adds two indexes for the views of one company and one buyer.
+   `0003` adds two indexes for the views of one company and one buyer,
+   `0004` adds ten nullable columns to `awards` and nothing else: the
+   procedure's facts as the notice states them (`procedure_type`,
+   `legal_basis`, `direct_reason`, `nature`, `cpv`, `price_only`,
+   `lot_framework`) and the contract's days (`concluded`, `contract_start`,
+   `contract_end`). Rows that exist get null in each until step 7.
 2. Set `CRON_SECRET` (at least 16 characters) in the Vercel project.
 3. Merge, so production has the import (preview deployments are behind
    Vercel's sign-in, which `curl` cannot pass without a bypass secret).
@@ -290,10 +298,37 @@ No agent writes to the database. The order:
    WHERE regexp_replace("awards"."id", ':[0-9]+$', '') = "counted"."winner_key";
    ```
 
+7. Read the history again, once, so that the rows imported before `0004` get
+   its ten columns. In this order: apply `0004` (step 1), then deploy the code
+   that writes the columns (merge), then the walk, from your machine against
+   production:
+
+   ```bash
+   node scripts/reimport.mjs --dry-run   # the ranges it will ask for, nothing is asked
+   CRON_SECRET='…' node scripts/reimport.mjs
+   ```
+
+   It asks `/api/import?from=…&to=…&force=1` from 25 October 2023
+   (`--from` for another first day) to yesterday in Riga time, 31 days per
+   request, oldest first, against `https://pretkorupciju.lv` (`--site` for
+   another), and prints one line per request: the range, the days imported,
+   the rows written and how long it took. A request takes up to five minutes,
+   so the whole walk takes some hours. The import stops starting days after
+   200 seconds and answers the rest `skipped`: the walk goes on from the first
+   day that is `skipped` or `failed`. A day that fails three times in a row is
+   stepped over and listed at the end, and the exit code is then 1 (read such
+   a day again with `?date=…&force=1`); a refused secret or range stops it with
+   code 2. It can be stopped and started again at any time (`--from` the day
+   it had reached): reading a day twice changes nothing. Until it has run, old
+   rows have no kind of procedure and no term, and the site treats them as it
+   does today.
+
 The code needs `0002`, so apply it before the merge (step 1). On a database
 without it every day of the import fails (it writes `awards.parties`) and the
 cron answers 500, with nothing lost; the reports pass would fail on
-`reports_checked_at`, but it is caught and logged.
+`reports_checked_at`, but it is caught and logged. The same holds for `0004`:
+the import writes its columns, so on a database without them every day fails
+until it is applied.
 
 ## What it leaves out, and why
 
