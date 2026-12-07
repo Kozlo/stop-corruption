@@ -188,13 +188,16 @@ tailored to auditors.
 | Taxes paid and the tax office's rating beside the turnover   | Planned. Both are open data by registration number                                                |
 | Who else submitted a tender                                  | Research first. The procurement system publishes yearly files of opened tenders, without prices   |
 | Download of the filtered rows                                | Planned                                                                                           |
-| A public API                                                 | Not planned yet                                                                                   |
+| A public API                                                 | To decide: for whom. The download comes first                                                     |
 | Companies that share an officer or an owner                  | On hold. It touches data about persons, and the law on public access to it changed in autumn 2026 |
 | Party donations joined to winners                            | On hold for the same reason. The donations database has no bulk file                              |
-| A sanctions check                                            | Measured: nothing found in three months. Not planned                                              |
-| Alerts and watchlists                                        | Not planned: the site has no accounts and sends no email                                          |
-| Reporting a suspicion, and seeing what happened              | Not planned: it needs an organisation that answers                                                |
-| A page on what the site has led to                           | Not planned: the site measures nothing about its visitors                                         |
+| A sanctions check                                            | Measured: nothing found in three months. A yearly re-check is planned, shown to nobody            |
+| Alerts and watchlists                                        | To decide. A feed needs no account; alerts need accounts and email, which the site does not have  |
+| Reporting a suspicion, and seeing what happened              | To decide. The site cannot answer reports; it could point to the institutions that do             |
+| A page on what the site has led to                           | To decide. The site measures nothing about its visitors                                           |
+
+"Planned" and "to decide" mean that the owner keeps a card for it, not that
+it has a date.
 
 This site stores and shows nothing about private persons, and none of the
 ideas above changes that without a decision of its owner.
