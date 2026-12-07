@@ -317,9 +317,14 @@ No agent writes to the database. The order:
    200 seconds and answers the rest `skipped`: the walk goes on from the first
    day that is `skipped` or `failed`. A day that fails three times in a row is
    stepped over and listed at the end, and the exit code is then 1 (read such
-   a day again with `?date=…&force=1`); a refused secret or range stops it with
-   code 2. It can be stopped and started again at any time (`--from` the day
-   it had reached): reading a day twice changes nothing. Until it has run, old
+   a day again with `?date=…&force=1`). A request the site does not answer (no
+   answer, a time-out, a status other than the import's) counts against no
+   day: three in a row stop the walk with code 2 and say from which day to
+   start again (`--from`). A refused secret (401) or range (400), or a
+   redirect (give `--site` the address the site answers on: `https://www.…`
+   redirects), stops it at once, also with code 2. It can be stopped and
+   started again at any time (`--from` the day it had reached): reading a day
+   twice changes nothing. Until it has run, old
    rows have no kind of procedure and no term, and the site treats them as it
    does today.
 
