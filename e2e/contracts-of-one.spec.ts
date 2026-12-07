@@ -80,7 +80,7 @@ test('a number that never won says the list holds no contracts, and a malformed 
   await expect(page.getByText('The list holds no contracts for number')).toHaveCount(0);
 });
 
-test('a buyer’s name opens the list of its contracts, with a panel that says how the share is counted', async ({
+test('a buyer’s name opens the list of its contracts, with a panel that says it is counted over competitions', async ({
   page,
 }) => {
   await page.goto('/en');
@@ -91,9 +91,11 @@ test('a buyer’s name opens the list of its contracts, with a panel that says h
   const name = 'Rīgas dome';
   await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   await expect(contractRows(page)).toHaveCount(1);
-  await expect(page.getByText('Contracts with one tender')).toBeVisible();
+  await expect(page.getByText('Competitions with one tender', { exact: true })).toBeVisible();
   await expect(page.getByText('0%, 0 of 1')).toBeVisible();
-  await expect(page.getByText('counts every kind of procedure in the list')).toBeVisible();
+  await expect(
+    page.getByText('counted over competitions that are not framework agreements')
+  ).toBeVisible();
 });
 
 test('a buyer with several contracts counts them, and the count is the list’s own', async ({
