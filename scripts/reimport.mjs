@@ -145,6 +145,7 @@ const main = async () => {
     dryRun({ from, end, site });
     return;
   }
+  // Read directly, not through `env`: this is plain Node outside the app and cannot load `src/lib/env.ts`.
   const secret = process.env.CRON_SECRET ?? '';
   if (secret === '') usage('set CRON_SECRET in the environment');
   const steppedOver = await walk({ from, end, site, secret });
