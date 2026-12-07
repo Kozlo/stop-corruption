@@ -99,6 +99,19 @@ snapshots, and a component with nothing to get wrong has no test. A component wh
 reads the router is tested with `vi.mock('next/navigation', ...)` and nothing else mocked.
 Stories-as-tests do not exist here, the browser checks are in `e2e/`.
 
+**SQL is tested against a real Postgres.** `src/test-support/test-database.ts`
+gives a test the app's own `Database` (Neon's HTTP driver, as `getDb` builds it)
+over PGlite, an in-memory Postgres, with the migrations in `drizzle/` applied by
+Drizzle's migrator: `openTestDatabase({ client: new PGlite({ extensions: { pg_trgm } }) })`
+(the test creates PGlite, a dev dependency that only tests and `src/test-support/` import;
+`migrations: n` stops after the first `n`, and `applyMigrations` applies the rest,
+to test a migration on rows that exist). `db.batch` runs in one PGlite transaction.
+A store that writes SQL takes the database as an argument (`databaseStore({ db })`,
+`reportsStore({ db })`) so a test can pass this one. Examples:
+`src/lib/schema.test.ts`, `src/services/reports-store.test.ts`. A new instance takes
+about half a second: open one per file in `beforeAll` and `reset()` between tests.
+It proves the SQL, not Neon's server (its version, limits, timeouts).
+
 ## How a page is built
 
 1. A folder under `src/app/[locale]/<name>/` with a `page.tsx`. It reads
@@ -127,7 +140,7 @@ Stories-as-tests do not exist here, the browser checks are in `e2e/`.
 `02-guides/migrating-to-cache-components.md`). Every page is prerendered at build time
 as a static shell, and what depends on the request or on data that is not cached streams in
 behind a `Suspense` boundary. `yarn build:check` prints `◐` for `/[locale]` (`/lv`, `/en`,
-`/ru`) and for `/[locale]/[...rest]`, `ƒ` for `/api/import` and `/unknown-address`, `○` for
+`/ru`) and for `/[locale]/[...rest]`, `ƒ` for `/api/import`, `/api/reports` and `/unknown-address`, `○` for
 robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no shell.
 
 - **The list page** (`(list)/page.tsx`) awaits `searchParams` below the boundary that
@@ -197,6 +210,21 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   `src/services/awards-fixture.ts` that the browser checks use), to the form
   (`page-content/awards/awards-view/components/awards-form/components/awards-filters/`) and to the dictionary. Add the
   parse and the filter to their unit tests.
+  **An exact-id filter** (`winnerId`, `authorityId`: one company's or one buyer's contracts) is
+  another kind: it is parsed in the same place (a bad value, and a personal code with or without
+  its dash, is ignored), it is applied by `exactly` in `awards.ts` and its fixture copy, and it is
+  not a field of the form: `AwardsFilters` keeps it as a hidden input outside `ACTIVE_FIELDS`, so
+  changing another filter keeps it, and Clear (a plain link to the list) drops it. A link to the
+  view is made with `awardsQueryToParams`. The view's addresses are kept from crawlers in
+  `robots.ts`, not by the page's metadata: `generateMetadata` reads no `searchParams`, which would
+  take the title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
+- **The winner's turnover next to the price** is read in one place, the
+  `report` join and `COMPARABLE` in `src/services/awards.ts`; the row, the
+  `share` filter and the `share` sort all use it, and `awards-fixture*.ts`
+  repeats the rule for the browser checks. `awards-database.test.ts` runs the
+  list's SQL on the test database (`src/test-support/test-database.ts`). The
+  price and the turnover cells are one component (`figure-cell`, with `kind`): the table's
+  `components/` folder was full at five entries.
 - **An environment variable.** Add it to the zod schema in `src/lib/env.ts` and
   to `.env.example`, and read it through `env`, never `process.env` elsewhere.
   `src/instrumentation.ts` loads the schema at start, so a wrong value stops the

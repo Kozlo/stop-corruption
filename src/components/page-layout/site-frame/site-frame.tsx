@@ -24,7 +24,10 @@ export const SiteFrame = ({
       <SiteHeader
         appName={siteName}
         locale={locale}
-        items={[{ label: text.home, href: `/${locale}` }]}
+        items={[
+          { label: text.home, href: `/${locale}` },
+          { label: text.about, href: `/${locale}/about` },
+        ]}
         labels={{ mainNav: text.mainNav, menu: text.menu, language: text.language }}
       />
     }
@@ -44,7 +47,10 @@ export const SiteFrame = ({
           },
           {
             title: text.footerProject,
-            links: [{ label: text.sourceRepo, href: REPO_URL, external: true }],
+            links: [
+              { label: text.about, href: `/${locale}/about` },
+              { label: text.sourceRepo, href: REPO_URL, external: true },
+            ],
           },
         ]}
         linkAs={NextLink}

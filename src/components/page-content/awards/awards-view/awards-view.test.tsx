@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AwardsView } from './awards-view';
@@ -20,19 +21,24 @@ const makeRow = (id: string): AwardRow => makeAwardRow({ id, winnerName: `Winner
 const renderView = ({
   result,
   importedDay = '2026-12-01',
+  panel = null,
+  withQuery = query,
 }: {
   result: AwardsPage;
   importedDay?: string | null;
+  panel?: ReactNode;
+  withQuery?: AwardsQuery;
 }) =>
   render(
     <AwardsView
       locale="en"
       text={en.awards}
       externalLabel="opens in a new tab"
-      query={query}
+      query={withQuery}
       result={result}
       importedDay={importedDay}
       today="2026-12-02"
+      panel={panel}
     />
   );
 
@@ -86,6 +92,34 @@ describe('AwardsView', () => {
     );
     const link = screen.getByRole('link', { name: en.awards.table.price });
     expect(link.getAttribute('href')).toContain('winner=Paraugs');
+  });
+
+  it('shows the panel above the rows, and keeps the winner and the buyer in the form, the sort links and the page links', () => {
+    const { container } = renderView({
+      result: page({ rows: [makeRow('a')], pageCount: 2 }),
+      panel: <p>the panel</p>,
+      withQuery: { ...query, winnerId: '40000000001', authorityId: '90000000001' },
+    });
+    const text = container.textContent ?? '';
+    expect(text.indexOf('the panel')).toBeGreaterThan(-1);
+    expect(text.indexOf('the panel')).toBeLessThan(text.indexOf('Winner a'));
+    const hidden = (name: string) =>
+      container.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`)?.value;
+    expect(hidden('winnerId')).toBe('40000000001');
+    expect(hidden('authorityId')).toBe('90000000001');
+    const sort = screen.getByRole('link', { name: en.awards.table.price }).getAttribute('href');
+    expect(sort).toContain('winnerId=40000000001');
+    expect(sort).toContain('authorityId=90000000001');
+    const next = screen.getByRole('link', { name: en.awards.pagination.next });
+    expect(next.getAttribute('href')).toContain('winnerId=40000000001');
+  });
+
+  it('has no hidden ids when none is set, and "Clear" goes to the list with none', () => {
+    const { container } = renderView({ result: page({ rows: [makeRow('a')] }) });
+    expect(container.querySelector('input[type="hidden"]')).toBeNull();
+    expect(screen.getByRole('link', { name: en.awards.filters.clear }).getAttribute('href')).toBe(
+      '/en'
+    );
   });
 
   it('warns when the data was never imported', () => {

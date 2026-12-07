@@ -1,0 +1,2 @@
+CREATE INDEX "awards_winner_company_idx" ON "awards" USING btree ("winner_company_id","decided" DESC NULLS LAST,"id" DESC NULLS LAST) WHERE current and not cancelled;--> statement-breakpoint
+CREATE INDEX "awards_authority_id_idx" ON "awards" USING btree ("authority_id","decided" DESC NULLS LAST,"id" DESC NULLS LAST) WHERE current and not cancelled;

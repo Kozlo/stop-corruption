@@ -3,9 +3,13 @@ import { AWARD_SORTS, SORT_DIRECTIONS } from '@/constants/awards';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardsQuery } from '@/types/award';
 
-const SORT_OPTIONS = AWARD_SORTS.flatMap((sort) =>
-  SORT_DIRECTIONS.map((direction) => `${sort}-${direction}` as const)
-);
+// `share` has one way only ("largest first"): its smallest first would be a list of nothing in particular.
+const SORT_OPTIONS = [
+  ...AWARD_SORTS.filter((sort) => sort !== 'share').flatMap((sort) =>
+    SORT_DIRECTIONS.map((direction) => `${sort}-${direction}` as const)
+  ),
+  'share-desc' as const,
+];
 
 /** The sort select, for phones (their table headers are out of sight), and its button. */
 export const AwardsSort = ({

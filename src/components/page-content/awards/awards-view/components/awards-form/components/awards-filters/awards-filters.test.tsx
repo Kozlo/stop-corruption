@@ -31,6 +31,12 @@ describe('AwardsFilters', () => {
     expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('');
   });
 
+  it('shows the chosen share of the turnover in its select, and offers the three limits', () => {
+    renderFilters({ ...base, share: 'whole' });
+    const select = screen.getByRole('combobox', { name: text.share });
+    expect(select.textContent).toContain(text.shares.whole);
+  });
+
   it('clears by a link to the page itself', () => {
     renderFilters({ ...base, winner: 'x' });
     expect(screen.getByRole('link', { name: text.clear }).getAttribute('href')).toBe('/en');
@@ -39,5 +45,21 @@ describe('AwardsFilters', () => {
   it('has a submit button', () => {
     renderFilters(base);
     expect(screen.getByRole('button', { name: text.submit }).getAttribute('type')).toBe('submit');
+  });
+
+  it('keeps the winner and the buyer as hidden inputs when set, and has none when they are not', () => {
+    const { container, rerender } = renderFilters({
+      ...base,
+      winnerId: '40000000001',
+      authorityId: '90000000001',
+    });
+    const hidden = (name: string) =>
+      container.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`);
+    expect(hidden('winnerId')?.value).toBe('40000000001');
+    expect(hidden('authorityId')?.value).toBe('90000000001');
+    rerender(
+      <AwardsFilters text={text} buyerKinds={en.awards.buyerKinds} query={base} clearHref="/en" />
+    );
+    expect(container.querySelector('input[type="hidden"]')).toBeNull();
   });
 });

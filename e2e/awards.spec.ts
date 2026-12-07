@@ -33,7 +33,12 @@ test('a buyer who is a private person says so, has no number, and is last in eit
   await page.goto('/en');
   const buyer = page.getByRole('row').filter({ hasText: 'PRIVĀTPERSONAS PIEGĀDE' });
   await expect(buyer.getByRole('cell').nth(1)).toHaveText('Private person');
-  await expect(buyer.getByRole('link')).toHaveAccessibleName(/^EIS: Private person/);
+  await expect(buyer.getByRole('link', { name: /^EIS:/ })).toHaveAccessibleName(
+    /^EIS: Private person/
+  );
+  // A buyer who is a private person has no link to its contracts; the winner still has one.
+  await expect(buyer.getByRole('link', { name: /PRIVĀTPERSONAS/ })).toHaveCount(1);
+  await expect(buyer.locator('a[href*="authorityId"]')).toHaveCount(0);
 
   for (const direction of ['asc', 'desc']) {
     await page.goto(`/en?sort=authority&direction=${direction}&page=3`);
@@ -201,4 +206,79 @@ test('the page says how fresh its data is, in the language of the page', async (
   await expect(page.getByText(/^Dati līdz \d{2}\.\d{2}\.\d{4}$/)).toBeVisible();
   await page.goto('/ru');
   await expect(page.getByText(/^Данные по \d{2}\.\d{2}\.\d{4}$/)).toBeVisible();
+});
+
+test('a row shows the winner’s turnover beside the price, with a badge where the contract is at least as large', async ({
+  page,
+}) => {
+  await page.goto('/en?winner=ROYAL');
+  const row = page.getByRole('row').filter({ hasText: 'ROYAL BŪVE' });
+  await expect(row).toContainText('1,185,026');
+  await expect(row).toContainText('2025, 140 employees');
+  await expect(row).toContainText('contract 2.0× the turnover');
+});
+
+test('the share filter keeps only comparable rows with a contract at least twice the turnover, in place', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await expect(page.getByText('62 contracts')).toBeVisible();
+  await waitForHydration(page);
+  await page
+    .getByLabel('Contract against the winner’s turnover')
+    .selectOption({ label: 'At least twice the turnover' });
+  await page.getByRole('button', { name: 'Show' }).click();
+
+  await expect(page).toHaveURL(/\/en\?share=double$/);
+  const rows = rowHeaders(page);
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeLessThan(62);
+  // Every row left is marked; a group, a framework agreement and a row with no report are not among them.
+  const marked = page.getByRole('row').filter({ hasText: /contract \d|no turnover/ });
+  await expect(marked).toHaveCount(await rows.count());
+  await expect(page.getByText('PROJEKTU BŪVNIEKS')).toHaveCount(0);
+  await expect(page.getByText('Komunālie un partneri')).toHaveCount(0);
+  await expect(page.getByText('Ietvara piegāde')).toHaveCount(0);
+});
+
+test('the largest share sorts first with a turnover of 0 on top, and rows that cannot be compared come last', async ({
+  page,
+}) => {
+  await page.goto('/en?sort=share&direction=desc');
+  await expect(rowHeaders(page).first()).toContainText('JAUNAIS SPĒLMANIS');
+  await page.goto('/en?sort=share&direction=asc&page=3');
+  await expect(page.getByRole('row').last()).not.toContainText('contract is');
+});
+
+test('with the winner’s turnover beside the price the table still fits at 1280 pixels, in Latvian', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto('/lv?share=half');
+  await expect(page.getByText('līgums 2,0×').first()).toBeVisible();
+  const overflows = await page.evaluate(() => {
+    const scroller = document.querySelector('.ds-table__scroll');
+    return scroller === null || scroller.scrollWidth > scroller.clientWidth;
+  });
+  expect(overflows).toBe(false);
+  await context.close();
+});
+
+test('the unfiltered Latvian list fits its frame at 1280 pixels, with no sideways scroll in the table', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto('/lv');
+  await expect(page.getByRole('rowheader').first()).toBeVisible();
+  const frame = await page.evaluate(() => {
+    const scroller = document.querySelector('.ds-table__scroll');
+    return scroller === null
+      ? null
+      : { scroll: scroller.scrollWidth, client: scroller.clientWidth };
+  });
+  expect(frame).not.toBeNull();
+  expect(frame?.scroll).toBeLessThanOrEqual(frame?.client ?? 0);
+  await context.close();
 });

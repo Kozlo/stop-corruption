@@ -34,3 +34,13 @@ for (const { locale, path } of publicPages()) {
     expect(shell).toMatch(/<h1[\s>]|ds-page-skeleton/);
   });
 }
+
+// The list's title and description are in the shell, so a crawler that does not run the stream
+// still has them. Reading `searchParams` in `generateMetadata` once took them out.
+for (const { path } of publicPages()) {
+  test(`${path} holds its title and description in the shell`, () => {
+    const shell = readFileSync(join(DIST, 'server', 'app', `${path}.html`), 'utf8');
+    expect(shell).toMatch(/<title>[^<]+<\/title>/);
+    expect(shell).toMatch(/<meta name="description" content="[^"]+"/);
+  });
+}

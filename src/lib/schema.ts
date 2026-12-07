@@ -4,6 +4,7 @@
 // applies the migration.
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   date,
@@ -77,6 +78,8 @@ export const awards = pgTable(
     eisUrl: text('eis_url'),
     lowestOffer: numeric('lowest_offer', { precision: 14, scale: 2, mode: 'number' }),
     highestOffer: numeric('highest_offer', { precision: 14, scale: 2, mode: 'number' }),
+    /** How many parties the winner has: above 1 it is a group, and `price` is the group's, not this party's. */
+    parties: integer('parties').notNull().default(1),
   },
   (table) => [
     // A private person is never stored by name or code, whatever the import does.
@@ -101,6 +104,14 @@ export const awards = pgTable(
     index('awards_decided_idx').on(table.decided.desc().nullsLast(), table.id.desc()).where(LISTED),
     index('awards_price_idx').on(table.price.desc().nullsLast(), table.id.desc()).where(LISTED),
     index('awards_offers_idx').on(table.offers.desc().nullsLast(), table.id.desc()).where(LISTED),
+    // One company's and one buyer's contracts (the list's `winnerId` and
+    // `authorityId` filters and their panels), newest first.
+    index('awards_winner_company_idx')
+      .on(table.winnerCompanyId, table.decided.desc().nullsLast(), table.id.desc())
+      .where(LISTED),
+    index('awards_authority_id_idx')
+      .on(table.authorityId, table.decided.desc().nullsLast(), table.id.desc())
+      .where(LISTED),
     // The import marks a notice's rows replaced by notice id.
     index('awards_notice_id_idx').on(table.noticeId),
   ]
@@ -115,4 +126,26 @@ export const companies = pgTable('companies', {
   /** `none`: asked, and not found. */
   source: text('source', { enum: ['datastore', 'csv', 'none'] }).notNull(),
   lookedUpAt: timestamp('looked_up_at', { withTimezone: true }).notNull().defaultNow(),
+  /** When the annual reports were last asked for. Null: never asked. */
+  reportsCheckedAt: timestamp('reports_checked_at', { withTimezone: true }),
 });
+
+/** One row per annual report of a winner company: the company's own report (UGP), never a group's. */
+export const companyReports = pgTable(
+  'company_reports',
+  {
+    companyId: text('company_id').notNull(),
+    /** The last day of the financial year the report covers. */
+    periodEnd: date('period_end', { mode: 'string' }).notNull(),
+    periodStart: date('period_start', { mode: 'string' }).notNull(),
+    /** Euros (the register's figure times its scale). Null when the statement has none. */
+    turnover: numeric('turnover', { precision: 16, scale: 2, mode: 'number' }),
+    profit: numeric('profit', { precision: 16, scale: 2, mode: 'number' }),
+    equity: numeric('equity', { precision: 16, scale: 2, mode: 'number' }),
+    employees: integer('employees'),
+    /** The register's id of the statement, and the day it was entered there. */
+    statementId: bigint('statement_id', { mode: 'number' }).notNull(),
+    filed: date('filed', { mode: 'string' }),
+  },
+  (table) => [primaryKey({ columns: [table.companyId, table.periodEnd] })]
+);

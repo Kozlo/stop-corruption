@@ -52,7 +52,15 @@ describe('AwardsTable', () => {
     expect(within(row).getByText('Parauga pašvaldība')).toBeTruthy();
     expect(within(row).getByText('90000000001')).toBeTruthy();
     expect(within(row).getByText(/8,200/)).toBeTruthy();
-    expect(within(row).getByRole('link').getAttribute('href')).toBe('https://eis.example/tender/1');
+    const hrefs = within(row)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+    // The winner's and the buyer's contracts, then the tender in the EIS.
+    expect(hrefs).toEqual([
+      '/en?winnerId=40003000001',
+      '/en?authorityId=90000000001',
+      'https://eis.example/tender/1',
+    ]);
   });
 
   it('makes each sortable header a link that keeps the filters', () => {
