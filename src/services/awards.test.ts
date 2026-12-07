@@ -210,7 +210,7 @@ describe("the winner's turnover", () => {
     expect(where).toContain('"awards"."price" * $');
     expect(where).not.toContain('/');
     // The report's age, the longest term compared whole, then the long and the short comparison.
-    expect(params).toEqual([24, 366, 365.25, 1, 2, 1, 2]);
+    expect(params).toEqual([24, 380, 365.25, 1, 2, 1, 2]);
   });
 });
 

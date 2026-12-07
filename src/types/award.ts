@@ -98,7 +98,7 @@ export interface AwardRow {
   oneTender: boolean;
   /**
    * Days from the contract's start (or else its conclusion) to its end; null
-   * when the end, or both of the others, are not stated. Above 366 the
+   * when the end, or both of the others, are not stated. Above 380 the
    * turnover is set against one year's part of the price (`yearPart`).
    */
   termDays: number | null;

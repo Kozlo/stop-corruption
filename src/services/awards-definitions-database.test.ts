@@ -32,12 +32,12 @@ const PROCEDURE_TYPES = [null, 'open', 'neg-wo-call', 'restricted', 'neg-w-call'
 const DIRECT_REASONS = [null, 'match'];
 const LOT_FRAMEWORKS = [null, 'none', 'fa-wo-rc', 'fa-mix'];
 const OFFERS = [null, 1, 2];
-// [concluded, start, end]: no term, 0 days, 366, 367, five years, a start that wins, and a year with a start only.
+// [concluded, start, end]: no term, 0 days, 380, 381, five years, a start that wins, and a year with a start only.
 const TERMS = [
   [null, null, null],
   ['2026-07-01', null, '2026-07-01'],
-  ['2027-01-01', null, '2028-01-02'],
-  ['2027-01-01', null, '2028-01-03'],
+  ['2027-01-01', null, '2028-01-16'],
+  ['2027-01-01', null, '2028-01-17'],
   ['2026-07-01', null, '2031-07-01'],
   ['2026-06-01', '2026-09-01', '2029-09-01'],
   [null, '2026-09-01', '2027-09-01'],
@@ -113,6 +113,6 @@ describe('the SQL and the TypeScript definitions', () => {
     // The set reaches every kind, both marks and both kinds of term.
     expect(new Set(answered.map((answer) => answer.kind)).size).toBe(3);
     expect(answered.some((answer) => answer.oneTender)).toBe(true);
-    expect(answered.some((answer) => Number(answer.termDays) > 366)).toBe(true);
+    expect(answered.some((answer) => Number(answer.termDays) > 380)).toBe(true);
   });
 });

@@ -65,7 +65,7 @@ const AGE_INTERVALS: Record<AgeLimit, string> = {
  * What is set against the turnover is one year's part of the price
  * (`YEAR_PRICE`): the price itself when the contract's term (`TERM_DAYS`, the
  * end less the start, or else less the conclusion) is not stated or is at most
- * 366 days, else `price * 365.25 / term`. The badge, the filter and the sort
+ * 380 days (`YEAR_TERM_MAX_DAYS`), else `price * 365.25 / term`. The badge, the filter and the sort
  * use it; whether a row is comparable does not depend on the term. The filter
  * multiplies both sides and never divides. `contract-term.ts` in `src/utils`
  * is the same rule in TypeScript, for the row's badge and the browser checks.

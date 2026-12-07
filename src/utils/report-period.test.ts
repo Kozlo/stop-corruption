@@ -37,7 +37,7 @@ describe('turnoverFlag', () => {
     });
   });
 
-  it('sets one year’s part of a contract longer than 366 days against the turnover', () => {
+  it('sets one year’s part of a contract longer than 380 days against the turnover', () => {
     // 1461 days is four years: one year's part of 4000 is 1000.
     expect(turnoverFlag({ ...base, price: 4000, termDays: 1461 })).toEqual({
       kind: 'times',
@@ -45,7 +45,7 @@ describe('turnoverFlag', () => {
       perYear: true,
     });
     expect(turnoverFlag({ ...base, price: 1900, termDays: 1461 })).toBeNull();
-    expect(turnoverFlag({ ...base, termDays: 366 })).toEqual({
+    expect(turnoverFlag({ ...base, termDays: 380 })).toEqual({
       kind: 'times',
       times: 2,
       perYear: false,

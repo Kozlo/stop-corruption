@@ -46,9 +46,14 @@ export const REPORT_MAX_AGE_MONTHS = 24;
 /**
  * A contract that runs longer than this many days is set against the turnover
  * by one year's part of its price (`price * DAYS_PER_YEAR / term`); a shorter
- * one, one of 0 days and one with no stated term, by the whole price.
+ * one, one of 0 days and one with no stated term, by the whole price. 380 days
+ * is the last term the label under the price (`termLength`, months of 30.4375
+ * days) rounds to twelve months: a term is long exactly when it reads "13
+ * months" or more, so no row reads "for 1 year" with a per-year comparison. A
+ * term runs from the conclusion when no start is stated, and a one-year
+ * contract is often signed some days before it starts.
  */
-export const YEAR_TERM_MAX_DAYS = 366;
+export const YEAR_TERM_MAX_DAYS = 380;
 
 export const DAYS_PER_YEAR = 365.25;
 

@@ -52,9 +52,9 @@ const seed = async () => {
       award({ n: 4, price: 1500, concluded: '2026-07-01', contractEnd: '2026-07-01' }),
       // Imported before the facts were read: compared whole, as today, 1.2 times.
       award({ n: 5, price: 1200 }),
-      // 366 days is compared whole (1.004); 367 days by one year's part (0.9992).
-      award({ n: 6, price: 1004, concluded: '2027-01-01', contractEnd: '2028-01-02' }),
-      award({ n: 7, price: 1004, concluded: '2027-01-01', contractEnd: '2028-01-03' }),
+      // 380 days is compared whole (1.004); 381 days by one year's part (0.9625).
+      award({ n: 6, price: 1004, concluded: '2027-01-01', contractEnd: '2028-01-16' }),
+      award({ n: 7, price: 1004, concluded: '2027-01-01', contractEnd: '2028-01-17' }),
     ]);
   await database()
     .insert(companyReports)
@@ -71,7 +71,7 @@ describe('the term of a row', () => {
   it('is the end less the start, or else less the conclusion, and null with no end', async () => {
     await seed();
     const rows = await page({ sort: 'winner', direction: 'asc' });
-    expect(rows.map((row) => row.termDays)).toEqual([1826, 1096, null, 0, null, 366, 367]);
+    expect(rows.map((row) => row.termDays)).toEqual([1826, 1096, null, 0, null, 380, 381]);
     expect(rows.every((row) => row.comparable)).toBe(true);
   });
 });
@@ -89,7 +89,7 @@ describe('the share filter, on one year’s part of the price', () => {
     expect(await found({ share: 'double' })).toEqual(['Paraugs 2', 'Paraugs 3']);
   });
 
-  it('compares a term of 0 days, no term and 366 days whole, and 367 days by one year’s part', async () => {
+  it('compares a term of 0 days, no term and 380 days whole, and 381 days by one year’s part', async () => {
     await seed();
     expect(await found({ share: 'whole' })).toEqual([
       'Paraugs 2',
