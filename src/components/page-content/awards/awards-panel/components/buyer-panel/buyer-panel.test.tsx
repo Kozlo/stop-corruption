@@ -44,10 +44,12 @@ describe('BuyerPanel', () => {
     expect(shown).not.toContain('every kind of procedure');
   });
 
-  it('says so, with no share and no note, when no contract states a number of tenders', () => {
+  it('says so with no share, and still says what is counted and left out, when no competition is counted', () => {
+    // A project-funded buyer, one with only direct awards or frameworks, or rows not read again yet.
     const container = view({ facts: { ...FACTS, withOffers: 0, singleOffer: 0 } });
     expect(container.textContent).toContain(text.oneTenderNone);
-    expect(container.textContent).not.toContain('counted over competitions');
+    expect(container.textContent).toContain(text.oneTenderNote);
+    expect(container.textContent).toContain('Direct awards, framework agreements');
     expect(container.textContent).not.toContain('NaN');
   });
 
