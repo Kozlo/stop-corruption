@@ -23,4 +23,16 @@ describe('LanguageSwitcher', () => {
     render(<LanguageSwitcher label="Language" locale="en" search="" />);
     expect(openedHrefs()).toEqual(['/lv/about', '/en/about', '/ru/about']);
   });
+
+  it('as a switch shows every language at once, the query kept and the current one marked', () => {
+    render(<LanguageSwitcher label="Language" locale="en" search="?winner=x" variant="switch" />);
+    expect(screen.queryByRole('button', { name: /Language/ })).toBeNull();
+    const links = screen.getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/lv/about?winner=x',
+      '/en/about?winner=x',
+      '/ru/about?winner=x',
+    ]);
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'true', null]);
+  });
 });
