@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AwardsFilters } from './awards-filters';
 import { en } from '@/lib/i18n/en';
+import { lv } from '@/lib/i18n/lv';
+import { ru } from '@/lib/i18n/ru';
 import type { AwardsQuery } from '@/types/award';
 
 const base: AwardsQuery = {
@@ -49,6 +51,30 @@ describe('AwardsFilters', () => {
       expect(inputs.map((input) => input.value)).toEqual(values);
     }
     expect(container.querySelectorAll('input[name="priceMin"]')).toHaveLength(1);
+  });
+
+  it.each([
+    ['English', en],
+    ['Latvian', lv],
+    ['Russian', ru],
+  ])('says in %s which half of a number range is which while it is empty', (_name, dictionary) => {
+    const { filters } = dictionary.awards;
+    render(
+      <AwardsFilters
+        text={filters}
+        buyerKinds={dictionary.awards.buyerKinds}
+        query={base}
+        clearHref="/"
+      />
+    );
+    for (const range of [
+      { from: filters.priceMin, to: filters.priceMax },
+      { from: filters.offersMin, to: filters.offersMax },
+    ]) {
+      expect(screen.getByLabelText(range.from).getAttribute('placeholder')).toBe(filters.rangeFrom);
+      expect(screen.getByLabelText(range.to).getAttribute('placeholder')).toBe(filters.rangeTo);
+    }
+    expect(filters.rangeFrom).not.toBe(filters.rangeTo);
   });
 
   it('leaves a number field empty when the query has no value for it', () => {

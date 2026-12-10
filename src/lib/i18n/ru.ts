@@ -105,6 +105,8 @@ export const ru: Dictionary = {
       single: 'Только конкурсы с одним участником',
       buyerKind: 'Вид заказчика',
       anyBuyerKind: 'Любой',
+      rangeFrom: 'от',
+      rangeTo: 'до',
       submit: 'Применить фильтры',
       clear: 'Очистить',
     },

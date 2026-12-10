@@ -101,6 +101,8 @@ export const lv: Dictionary = {
       single: 'Tikai konkursi ar vienu pretendentu',
       buyerKind: 'Pasūtītāja veids',
       anyBuyerKind: 'Jebkurš',
+      rangeFrom: 'no',
+      rangeTo: 'līdz',
       submit: 'Rādīt',
       clear: 'Notīrīt',
     },
