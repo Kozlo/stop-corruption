@@ -15,12 +15,26 @@ export interface SiteHeaderProps {
   labels: { mainNav: string; menu: string; language: string };
 }
 
-/** The sticky header. It is a client component to know the current page, for the marked link and the language links. */
+/**
+ * The sticky header. It is a client component to know the current page, for the marked link
+ * and the language links. The language is a menu in the bar from `md`, and every language at
+ * once in the foot of the phone menu (the package's guide: a menu there would open downward,
+ * past the foot).
+ */
 export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) => {
   const { currentHref } = useSiteHeader({
     hrefs: items.map(({ href }) => href),
     locale,
   });
+  const languages = (variant: 'menu' | 'switch') => (
+    <Suspense
+      fallback={
+        <LanguageSwitcher label={labels.language} locale={locale} search="" variant={variant} />
+      }
+    >
+      <LanguageSwitcherWithQuery label={labels.language} locale={locale} variant={variant} />
+    </Suspense>
+  );
   return (
     <AppHeader
       sticky
@@ -33,11 +47,8 @@ export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) 
       currentHref={currentHref}
       navLabel={labels.mainNav}
       menuLabel={labels.menu}
-      actions={
-        <Suspense fallback={<LanguageSwitcher label={labels.language} locale={locale} search="" />}>
-          <LanguageSwitcherWithQuery label={labels.language} locale={locale} />
-        </Suspense>
-      }
+      wideActions={languages('menu')}
+      menuFoot={languages('switch')}
     />
   );
 };
