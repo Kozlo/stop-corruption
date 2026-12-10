@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { waitForHydration } from './hydration';
+import { blockScripts, waitForHydration } from './hydration';
 
 const rowHeaders = (page: Page) => page.getByRole('rowheader');
 
@@ -170,12 +170,12 @@ test('the sort select works with no script: ?order= sorts, and the header shows 
 test('before the script has loaded the selects are the native ones: a filter and the sort are chosen and sent as a plain GET', async ({
   page,
 }) => {
-  // The app's script files never arrive, so the page is never hydrated. (With script switched
-  // off altogether the list is not shown at all: it streams in behind `loading.tsx`, and the
-  // stream's own inline script is what puts it in place.)
-  await page.route('**/_next/static/chunks/**', (route) => route.abort());
+  // The app's script files never arrive, so the page is never hydrated; its stylesheets do.
+  await blockScripts(page);
   await page.goto('/en');
   await expect(page.getByText('69 contracts')).toBeVisible();
+  // The stylesheets arrived: the page is not the browser's bare one (the body has the theme's canvas).
+  await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   // Before hydration the field its label finds is the native <select>, which posts with the form.
   const share = page.getByRole('combobox', { name: 'Contract against the winner’s turnover' });
   await expect(share).toHaveJSProperty('tagName', 'SELECT');
