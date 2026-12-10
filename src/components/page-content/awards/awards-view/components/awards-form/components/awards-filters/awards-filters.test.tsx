@@ -59,7 +59,7 @@ describe('AwardsFilters', () => {
     ['Russian', ru],
   ])('says in %s which half of a number range is which while it is empty', (_name, dictionary) => {
     const { filters } = dictionary.awards;
-    render(
+    const { container } = render(
       <AwardsFilters
         text={filters}
         buyerKinds={dictionary.awards.buyerKinds}
@@ -67,12 +67,15 @@ describe('AwardsFilters', () => {
         clearHref="/"
       />
     );
-    for (const range of [
-      { from: filters.priceMin, to: filters.priceMax },
-      { from: filters.offersMin, to: filters.offersMax },
+    // Found by their form names: the "to" halves all have the accessible name "to".
+    const placeholderOf = (name: string) =>
+      container.querySelector(`input[name="${name}"]`)?.getAttribute('placeholder');
+    for (const [from, to] of [
+      ['priceMin', 'priceMax'],
+      ['offersMin', 'offersMax'],
     ]) {
-      expect(screen.getByLabelText(range.from).getAttribute('placeholder')).toBe(filters.rangeFrom);
-      expect(screen.getByLabelText(range.to).getAttribute('placeholder')).toBe(filters.rangeTo);
+      expect(placeholderOf(from ?? '')).toBe(filters.rangeFrom);
+      expect(placeholderOf(to ?? '')).toBe(filters.rangeTo);
     }
     expect(filters.rangeFrom).not.toBe(filters.rangeTo);
   });
