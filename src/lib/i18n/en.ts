@@ -106,6 +106,8 @@ export const en = {
       single: 'Only competitions with one tender',
       buyerKind: 'Kind of buyer',
       anyBuyerKind: 'Any',
+      rangeFrom: 'from',
+      rangeTo: 'to',
       submit: 'Show',
       clear: 'Clear',
     },
