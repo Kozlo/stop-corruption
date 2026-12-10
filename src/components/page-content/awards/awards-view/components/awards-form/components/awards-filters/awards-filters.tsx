@@ -1,4 +1,4 @@
-import { Button, Checkbox, FilterPanel, Grid, Select, TextField } from '@nativefirst/ui';
+import { Button, Checkbox, FilterPanel, RangeField, Select, TextField } from '@nativefirst/ui';
 import { AGE_LIMITS, BUYER_KINDS, PROCEDURE_KINDS, SHARE_LIMITS } from '@/constants/awards';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardsQuery } from '@/types/award';
@@ -64,35 +64,27 @@ export const AwardsFilters = ({
     activeCount={ACTIVE_FIELDS.filter((field) => text(query[field]) !== '').length}
     actions={
       <>
-        <Button type="submit">{labels.submit}</Button>
-        <Button variant="secondary" href={clearHref}>
+        <Button variant="ghost" href={clearHref}>
           {labels.clear}
         </Button>
+        <Button type="submit">{labels.submit}</Button>
       </>
     }
     moreLabel={labels.more}
     more={
       <>
-        <Grid columns={2} gap="md">
-          <TextField
-            label={labels.offersMin}
-            name="offersMin"
-            type="number"
-            min="0"
-            defaultValue={text(query.offersMin)}
-          />
-          <TextField
-            label={labels.offersMax}
-            name="offersMax"
-            type="number"
-            min="0"
-            defaultValue={text(query.offersMax)}
-          />
-        </Grid>
-        <Grid columns={2} gap="md">
-          <TextField label={labels.from} name="from" type="date" defaultValue={text(query.from)} />
-          <TextField label={labels.to} name="to" type="date" defaultValue={text(query.to)} />
-        </Grid>
+        <RangeField
+          label={labels.offers}
+          min={0}
+          from={{ name: 'offersMin', label: labels.offersMin, defaultValue: text(query.offersMin) }}
+          to={{ name: 'offersMax', label: labels.offersMax, defaultValue: text(query.offersMax) }}
+        />
+        <RangeField
+          label={labels.decided}
+          type="date"
+          from={{ name: 'from', label: labels.from, defaultValue: text(query.from) }}
+          to={{ name: 'to', label: labels.to, defaultValue: text(query.to) }}
+        />
         <Select
           label={labels.buyerKind}
           name="buyerKind"
@@ -115,22 +107,12 @@ export const AwardsFilters = ({
       defaultValue={query.authority}
     />
     <TextField label={labels.winner} name="winner" type="search" defaultValue={query.winner} />
-    <Grid columns={2} gap="md">
-      <TextField
-        label={labels.priceMin}
-        name="priceMin"
-        type="number"
-        min="0"
-        defaultValue={text(query.priceMin)}
-      />
-      <TextField
-        label={labels.priceMax}
-        name="priceMax"
-        type="number"
-        min="0"
-        defaultValue={text(query.priceMax)}
-      />
-    </Grid>
+    <RangeField
+      label={labels.price}
+      min={0}
+      from={{ name: 'priceMin', label: labels.priceMin, defaultValue: text(query.priceMin) }}
+      to={{ name: 'priceMax', label: labels.priceMax, defaultValue: text(query.priceMax) }}
+    />
     <Select
       label={labels.age}
       name="age"
