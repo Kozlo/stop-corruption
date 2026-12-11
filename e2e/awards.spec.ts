@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { waitForHydration } from './hydration';
+import { blockScripts, waitForHydration } from './hydration';
 
 const rowHeaders = (page: Page) => page.getByRole('rowheader');
 
@@ -167,6 +167,35 @@ test('the sort select works with no script: ?order= sorts, and the header shows 
   await expect(rowHeaders(page).first()).toContainText('PRIVĀTPERSONAS PIEGĀDE');
 });
 
+test('before the script has loaded the selects are the native ones: a filter and the sort are chosen and sent as a plain GET', async ({
+  page,
+}) => {
+  // The app's script files never arrive, so the page is never hydrated; its stylesheets do.
+  await blockScripts(page);
+  await page.goto('/en');
+  await expect(page.getByText('69 contracts')).toBeVisible();
+  // The stylesheets arrived: the page is not the browser's bare one (the body has the theme's canvas).
+  await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // Before hydration the field its label finds is the native <select>, which posts with the form.
+  const share = page.getByRole('combobox', { name: 'Contract against the winner’s turnover' });
+  await expect(share).toHaveJSProperty('tagName', 'SELECT');
+  await share.selectOption({ label: 'At least twice the turnover' });
+  await page.getByRole('button', { name: 'Show' }).click();
+  await expect(page).toHaveURL(/[?&]share=double(&|$)/);
+  await expect(page.getByText('69 contracts')).toHaveCount(0);
+  await expect(share).toHaveValue('double');
+
+  const sort = page.getByRole('combobox', { name: 'Sort by' });
+  await sort.selectOption({ label: 'Bidders: fewest first' });
+  await page.getByRole('button', { name: 'Sort' }).click();
+  await expect(page).toHaveURL(/[?&]order=offers-asc(&|$)/);
+  await expect(page).toHaveURL(/[?&]share=double(&|$)/);
+  await expect(page.getByRole('columnheader', { name: /Bidders/ })).toHaveAttribute(
+    'aria-sort',
+    'ascending'
+  );
+});
+
 test('Clear empties the fields that were typed in', async ({ page }) => {
   await page.goto('/en');
   await waitForHydration(page);
@@ -224,9 +253,9 @@ test('the share filter keeps only comparable rows with a contract at least twice
   await page.goto('/en');
   await expect(page.getByText('69 contracts')).toBeVisible();
   await waitForHydration(page);
-  await page
-    .getByLabel('Contract against the winner’s turnover')
-    .selectOption({ label: 'At least twice the turnover' });
+  // The select draws its own list: open it and click the option, as a person does.
+  await page.getByRole('combobox', { name: 'Contract against the winner’s turnover' }).click();
+  await page.getByRole('option', { name: 'At least twice the turnover' }).click();
   await page.getByRole('button', { name: 'Show' }).click();
 
   await expect(page).toHaveURL(/\/en\?share=double$/);
