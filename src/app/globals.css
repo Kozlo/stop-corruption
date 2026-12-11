@@ -3,3 +3,15 @@ body {
   margin: 0;
   background: var(--ds-color-bg-canvas);
 }
+
+/*
+ * The decision dates take two cells of the filter grid (the package has no option for a wide
+ * field): in one cell two dates do not fit side by side and stack in their box. The class is the
+ * app's own, set on the field through its `className`. Only where the grid has two columns or
+ * more: in one column a second cell would be a column that does not exist.
+ */
+@media (min-width: 36rem) {
+  .filters-wide-field {
+    grid-column: span 2;
+  }
+}

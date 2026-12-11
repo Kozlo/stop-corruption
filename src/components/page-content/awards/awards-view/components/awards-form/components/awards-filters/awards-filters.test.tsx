@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AwardsFilters } from './awards-filters';
 import { en } from '@/lib/i18n/en';
+import { lv } from '@/lib/i18n/lv';
+import { ru } from '@/lib/i18n/ru';
 import type { AwardsQuery } from '@/types/award';
 
 const base: AwardsQuery = {
@@ -26,6 +28,58 @@ describe('AwardsFilters', () => {
     expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('5000');
   });
 
+  it('draws each from–to pair as one named group whose inputs post the same names as before', () => {
+    const { container } = renderFilters({
+      ...base,
+      priceMin: 100,
+      priceMax: 900,
+      offersMin: 1,
+      offersMax: 3,
+      from: '2026-01-01',
+      to: '2026-06-30',
+    });
+    const pairs = [
+      { group: text.price, names: ['priceMin', 'priceMax'], values: ['100', '900'] },
+      { group: text.offers, names: ['offersMin', 'offersMax'], values: ['1', '3'] },
+      { group: text.decided, names: ['from', 'to'], values: ['2026-01-01', '2026-06-30'] },
+    ];
+    for (const { group, names, values } of pairs) {
+      const inputs = Array.from(
+        screen.getByRole('group', { name: group }).querySelectorAll('input')
+      );
+      expect(inputs.map((input) => input.name)).toEqual(names);
+      expect(inputs.map((input) => input.value)).toEqual(values);
+    }
+    expect(container.querySelectorAll('input[name="priceMin"]')).toHaveLength(1);
+  });
+
+  it.each([
+    ['English', en],
+    ['Latvian', lv],
+    ['Russian', ru],
+  ])('says in %s which half of a number range is which while it is empty', (_name, dictionary) => {
+    const { filters } = dictionary.awards;
+    const { container } = render(
+      <AwardsFilters
+        text={filters}
+        buyerKinds={dictionary.awards.buyerKinds}
+        query={base}
+        clearHref="/"
+      />
+    );
+    // Found by their form names: the "to" halves all have the accessible name "to".
+    const placeholderOf = (name: string) =>
+      container.querySelector(`input[name="${name}"]`)?.getAttribute('placeholder');
+    for (const [from, to] of [
+      ['priceMin', 'priceMax'],
+      ['offersMin', 'offersMax'],
+    ]) {
+      expect(placeholderOf(from ?? '')).toBe(filters.rangeFrom);
+      expect(placeholderOf(to ?? '')).toBe(filters.rangeTo);
+    }
+    expect(filters.rangeFrom).not.toBe(filters.rangeTo);
+  });
+
   it('leaves a number field empty when the query has no value for it', () => {
     renderFilters(base);
     expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('');
@@ -35,6 +89,10 @@ describe('AwardsFilters', () => {
     renderFilters({ ...base, share: 'whole' });
     const select = screen.getByRole('combobox', { name: text.share });
     expect(select.textContent).toContain(text.shares.whole);
+    // The form reads the native select beside the field: it posts the value under its name.
+    const posted = select.nextElementSibling as HTMLSelectElement;
+    expect(posted.name).toBe('share');
+    expect(posted.value).toBe('whole');
   });
 
   it('clears by a link to the page itself', () => {

@@ -9,6 +9,14 @@ import type { Locale } from '@/lib/i18n/locales';
  * rendering, so it is rendered inside a Suspense boundary, with the switcher
  * without a query as its fallback: static pages stay static.
  */
-export const LanguageSwitcherWithQuery = ({ label, locale }: { label: string; locale: Locale }) => (
-  <LanguageSwitcher label={label} locale={locale} search={useCurrentSearch()} />
+export const LanguageSwitcherWithQuery = ({
+  label,
+  locale,
+  variant,
+}: {
+  label: string;
+  locale: Locale;
+  variant?: 'menu' | 'switch';
+}) => (
+  <LanguageSwitcher label={label} locale={locale} search={useCurrentSearch()} variant={variant} />
 );
