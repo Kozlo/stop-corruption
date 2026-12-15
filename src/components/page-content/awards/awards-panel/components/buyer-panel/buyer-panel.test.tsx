@@ -19,6 +19,7 @@ const FACTS: BuyerFacts = {
 const view = ({ facts = FACTS, locale = 'en' }: { facts?: BuyerFacts; locale?: string }) =>
   render(
     <BuyerPanel
+      title="At a glance"
       facts={facts}
       locale={locale}
       text={locale === 'ru' ? ru.awards.panel.buyer : text}
@@ -26,14 +27,15 @@ const view = ({ facts = FACTS, locale = 'en' }: { facts?: BuyerFacts; locale?: s
   ).container;
 
 describe('BuyerPanel', () => {
-  it('shows the name, the number, the counts and the share of contracts with one tender', () => {
+  it('shows the number, the counts and the share of contracts with one tender', () => {
     const container = view({});
-    expect(container.querySelector('h2')?.textContent).toBe('Parauga pašvaldība');
     const shown = container.textContent ?? '';
     expect(shown).toContain('90000000001');
     expect(shown).toMatch(/Contracts in the list.*12/);
     expect(shown).toMatch(/Different winners.*7/);
-    expect(shown).toContain('38%, 3 of 8');
+    expect(shown).toMatch(/Competitions with one tender.*38%.*3 of 8 competitions/);
+    expect(shown).toContain('One tender: 3');
+    expect(shown).toContain('Two or more: 5');
   });
 
   it('says on the panel that the share is counted over competitions, and what is left out', () => {
@@ -51,21 +53,14 @@ describe('BuyerPanel', () => {
     expect(container.textContent).toContain(text.oneTenderNote);
     expect(container.textContent).toContain('Direct awards, framework agreements');
     expect(container.textContent).not.toContain('NaN');
-  });
-
-  it('uses the number as the title when the name is unknown', () => {
-    expect(view({ facts: { ...FACTS, name: null } }).querySelector('h2')?.textContent).toBe(
-      '90000000001'
-    );
+    expect(container.querySelector('.sc-share')).toBeNull();
   });
 
   it('says the list holds no contracts for a number that never bought, and nothing else', () => {
     const container = view({
       facts: { ...FACTS, name: null, contracts: 0, winners: 0, withOffers: 0, singleOffer: 0 },
     });
-    expect(container.textContent).toBe(
-      '90000000001The list holds no contracts for number 90000000001.'
-    );
+    expect(container.textContent).toBe('The list holds no contracts for number 90000000001.');
   });
 
   it('is written in Russian for a Russian page', () => {

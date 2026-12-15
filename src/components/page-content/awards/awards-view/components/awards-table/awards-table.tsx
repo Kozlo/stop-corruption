@@ -1,5 +1,5 @@
 import NextLink from 'next/link';
-import { Table, type TableSortDirection } from '@nativefirst/ui';
+import { Table, type TableColumn, type TableSortDirection } from '@nativefirst/ui';
 import { BuyerCell } from './components/buyer-cell';
 import { EisCell } from './components/eis-cell';
 import { FigureCell } from './components/figure-cell';
@@ -13,6 +13,81 @@ const DIRECTIONS: Record<SortDirection, TableSortDirection> = {
   asc: 'ascending',
   desc: 'descending',
 };
+
+type ColumnText = {
+  text: Dictionary['awards']['table'];
+  buyerKinds: Dictionary['awards']['buyerKinds'];
+  externalLabel: string;
+  locale: string;
+};
+
+/** The table's columns, each cell drawn by its own component. */
+const awardColumns = ({
+  text,
+  buyerKinds,
+  externalLabel,
+  locale,
+}: ColumnText): Array<TableColumn<AwardRow>> => [
+  {
+    key: 'winner',
+    header: text.winner,
+    sortable: true,
+    rowHeader: true,
+    render: (row) => <WinnerCell row={row} locale={locale} text={text} />,
+  },
+  {
+    key: 'registered',
+    header: text.registered,
+    sortable: true,
+    defaultDirection: 'descending',
+    nowrap: true,
+    render: (row) => <RegisteredCell row={row} locale={locale} text={text} />,
+  },
+  {
+    key: 'authority',
+    header: text.authority,
+    sortable: true,
+    render: (row) => (
+      <BuyerCell row={row} locale={locale} kinds={buyerKinds} person={text.person} />
+    ),
+  },
+  {
+    key: 'price',
+    header: text.price,
+    sortable: true,
+    defaultDirection: 'descending',
+    align: 'end',
+    render: (row) => <FigureCell kind="price" row={row} locale={locale} text={text} />,
+  },
+  {
+    key: 'turnover',
+    header: text.turnover,
+    label: text.turnoverLabel,
+    sortable: true,
+    defaultDirection: 'descending',
+    render: (row) => <FigureCell kind="turnover" row={row} locale={locale} text={text} />,
+  },
+  {
+    key: 'offers',
+    header: text.offers,
+    sortable: true,
+    align: 'end',
+    render: (row) => <FigureCell kind="offers" row={row} locale={locale} text={text} />,
+  },
+  {
+    key: 'decided',
+    header: text.decided,
+    sortable: true,
+    defaultDirection: 'descending',
+    nowrap: true,
+    render: (row) => formatDate({ day: row.decided, locale }),
+  },
+  {
+    key: 'tender',
+    header: text.tender,
+    render: (row) => <EisCell row={row} text={text} externalLabel={externalLabel} />,
+  },
+];
 
 /**
  * The rows, as a table that cards on a phone. The rows are already in the
@@ -28,6 +103,7 @@ export const AwardsTable = ({
   sort,
   direction,
   getSortHref,
+  hidden = [],
 }: {
   text: Dictionary['awards']['table'];
   buyerKinds: Dictionary['awards']['buyerKinds'];
@@ -37,6 +113,11 @@ export const AwardsTable = ({
   sort: AwardSort;
   direction: SortDirection;
   getSortHref: (args: { sort: AwardSort; direction: SortDirection }) => string;
+  /**
+   * Columns left out: the winner's on one company's page and the buyer's on one buyer's page,
+   * where every row would repeat the name in the title.
+   */
+  hidden?: Array<'winner' | 'authority'>;
 }) => (
   <Table
     caption={text.caption}
@@ -53,66 +134,8 @@ export const AwardsTable = ({
         direction: wanted === 'ascending' ? 'asc' : 'desc',
       })
     }
-    columns={[
-      {
-        key: 'winner',
-        header: text.winner,
-        sortable: true,
-        rowHeader: true,
-        render: (row) => <WinnerCell row={row} locale={locale} text={text} />,
-      },
-      {
-        key: 'registered',
-        header: text.registered,
-        sortable: true,
-        defaultDirection: 'descending',
-        nowrap: true,
-        render: (row) => <RegisteredCell row={row} locale={locale} text={text} />,
-      },
-      {
-        key: 'authority',
-        header: text.authority,
-        sortable: true,
-        render: (row) => (
-          <BuyerCell row={row} locale={locale} kinds={buyerKinds} person={text.person} />
-        ),
-      },
-      {
-        key: 'price',
-        header: text.price,
-        sortable: true,
-        defaultDirection: 'descending',
-        align: 'end',
-        render: (row) => <FigureCell kind="price" row={row} locale={locale} text={text} />,
-      },
-      {
-        key: 'turnover',
-        header: text.turnover,
-        label: text.turnoverLabel,
-        sortable: true,
-        defaultDirection: 'descending',
-        render: (row) => <FigureCell kind="turnover" row={row} locale={locale} text={text} />,
-      },
-      {
-        key: 'offers',
-        header: text.offers,
-        sortable: true,
-        align: 'end',
-        render: (row) => <FigureCell kind="offers" row={row} locale={locale} text={text} />,
-      },
-      {
-        key: 'decided',
-        header: text.decided,
-        sortable: true,
-        defaultDirection: 'descending',
-        nowrap: true,
-        render: (row) => formatDate({ day: row.decided, locale }),
-      },
-      {
-        key: 'tender',
-        header: text.tender,
-        render: (row) => <EisCell row={row} text={text} externalLabel={externalLabel} />,
-      },
-    ]}
+    columns={awardColumns({ text, buyerKinds, externalLabel, locale }).filter(
+      (column) => !hidden.some((key) => key === column.key)
+    )}
   />
 );
