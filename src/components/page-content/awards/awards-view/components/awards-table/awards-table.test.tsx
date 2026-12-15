@@ -9,10 +9,12 @@ const renderTable = ({
   rows,
   sort = 'decided',
   direction = 'desc',
+  hidden,
 }: {
   rows: AwardRow[];
   sort?: AwardSort;
   direction?: SortDirection;
+  hidden?: Array<'winner' | 'authority'>;
 }) =>
   render(
     <AwardsTable
@@ -23,6 +25,7 @@ const renderTable = ({
       rows={rows}
       sort={sort}
       direction={direction}
+      hidden={hidden}
       getSortHref={({ sort: key, direction: wanted }) =>
         `/en?order=${key}-${wanted}&authority=Paraugs`
       }
@@ -80,5 +83,14 @@ describe('AwardsTable', () => {
     renderTable({ rows: [makeAwardRow({ offers: null, decided: null })] });
     const body = screen.getAllByRole('row')[1] as HTMLElement;
     expect(within(body).getAllByText('—').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('leaves out the winner on a company’s page, and heads each row with the buyer', () => {
+    const { container } = renderTable({ rows: [makeAwardRow({ id: 'a' })], hidden: ['winner'] });
+    const headers = [...container.querySelectorAll('thead th')].map((cell) => cell.textContent);
+    expect(headers.some((header) => header?.startsWith(en.awards.table.winner))).toBe(false);
+    expect(container.querySelector('tbody th')?.textContent).toContain(
+      makeAwardRow({ id: 'a' }).authorityName ?? ''
+    );
   });
 });
