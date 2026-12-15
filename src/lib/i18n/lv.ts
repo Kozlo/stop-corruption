@@ -16,6 +16,10 @@ export const lv: Dictionary = {
     photos: 'Fotogrāfijas: {count}',
     photosOne: 'Fotogrāfijas: 1',
     photoCount: '{index} no {count}',
+    scheme: 'Krāsu shēma',
+    schemeSystem: 'Sistēmas',
+    schemeLight: 'Gaiša',
+    schemeDark: 'Tumša',
   },
   site: {
     name: 'Pretkorupcijas datubāze',

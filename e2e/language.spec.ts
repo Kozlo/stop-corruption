@@ -16,7 +16,8 @@ const chooseWithKeys = async ({ page, language }: { page: Page; language: string
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
   const button = page.getByRole('button', { name: /Language/ });
-  await tabTo({ page, name: 'EN', limit: 4 });
+  // Skip link, logo, two links, the scheme switch (one stop: a radio group), then the language.
+  await tabTo({ page, name: 'EN', limit: 5 });
   await expect(button).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(button).toHaveAttribute('aria-expanded', 'true');

@@ -1,7 +1,7 @@
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
-import { Breadcrumbs, Button, EmptyState, ListPage, ListToolbar, Stack } from '@nativefirst/ui';
-import { AwardsFilters, AwardsForm, AwardsSort } from './components/awards-form';
+import { Breadcrumbs, Button, EmptyState, ListToolbar, Stack } from '@nativefirst/ui';
+import { AwardsFilters, AwardsForm, AwardsListPage, AwardsSort } from './components/awards-form';
 import { AwardsPagination } from './components/awards-pagination';
 import { AwardsSummary } from './components/awards-summary';
 import { IntroFacts } from './components/intro-facts';
@@ -93,7 +93,7 @@ export const AwardsView = ({
   );
   return (
     <AwardsForm basePath={basePath}>
-      <ListPage
+      <AwardsListPage
         title={entity?.title ?? text.title}
         description={entity?.description ?? text.description}
         breadcrumbs={entity && entityBreadcrumbs({ text, basePath, title: entity.title })}
@@ -153,7 +153,7 @@ export const AwardsView = ({
             `${basePath}${buildQueryString({ params: awardsQueryToParams({ ...query, sort, direction, page: 1 }) })}`
           }
         />
-      </ListPage>
+      </AwardsListPage>
     </AwardsForm>
   );
 };
