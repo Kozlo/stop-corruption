@@ -49,3 +49,19 @@ export const formatPercent = ({ share, locale }: { share: number; locale: string
     maximumFractionDigits: 0,
   }).format(whole);
 };
+
+/** A sum of euros, short, for a chart's label: `€1.2M`, `1,2 milj. €`. Whole euros below a thousand. */
+export const formatCompactEuros = ({
+  amount,
+  locale,
+}: {
+  amount: number;
+  locale: string;
+}): string =>
+  new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, {
+    style: 'currency',
+    currency: 'EUR',
+    notation: 'compact',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(amount);

@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForHydration } from './hydration';
 
-// The list of one winner or one buyer: a view of the list with a panel above it.
+// The list of one winner or one buyer: the page is titled with its name, its figures come first,
+// then the list without the column every row would repeat.
 
-const REPEAT = 'Sabiedrība ar ierobežotu atbildību "VAIRĀKU LĪGUMU BŪVE"';
+const REPEAT = 'SIA "VAIRĀKU LĪGUMU BŪVE"';
 
 // The contracts of the list, not the rows of the panel's own table of reports.
 const contractRows = (page: Page) =>
@@ -17,13 +18,20 @@ test('a winner’s name opens the list of its contracts, with a panel of what th
   await page.getByRole('link', { name: 'SIA "VAIRĀKU LĪGUMU BŪVE"' }).first().click();
 
   await expect(page).toHaveURL(/\/en\?winnerId=40103999001$/);
-  await expect(page.getByRole('heading', { level: 2, name: REPEAT })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: REPEAT })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'All contracts' })).toBeVisible();
   await expect(page.getByText('3 contracts', { exact: true })).toBeVisible();
   await expect(contractRows(page)).toHaveCount(3);
-  await expect(contractRows(page).filter({ hasText: 'VAIRĀKU LĪGUMU BŪVE' })).toHaveCount(3);
+  // Every row is this winner's, so the table leaves the winner out.
+  await expect(
+    page
+      .getByRole('table', { name: 'Awarded contracts' })
+      .getByRole('columnheader', { name: /Winner/ })
+  ).toHaveCount(0);
   await expect(page.locator('dd', { hasText: /^40103999001$/ })).toBeVisible();
   await expect(page.locator('dd', { hasText: /^12\/04\/2011$/ }).first()).toBeVisible();
-  // Three annual reports, newest first, with a loss shown as it is.
+  // Three annual reports, newest first, with a loss shown as it is, folded below the chart.
+  await page.getByRole('button', { name: 'All figures from the annual reports' }).click();
   const reports = page
     .getByRole('table', { name: 'Annual reports, newest first' })
     .getByRole('row');
@@ -48,7 +56,7 @@ test('on the list of one winner every other filter and sort still works, and Cle
   await expect(page).toHaveURL(/winnerId=40103999001/);
   await expect(page).toHaveURL(/priceMin=300000/);
   await expect(contractRows(page)).toHaveCount(1);
-  await expect(page.getByRole('heading', { level: 2, name: REPEAT })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: REPEAT })).toBeVisible();
   // Clear goes to the list itself.
   await page.getByRole('link', { name: 'Clear' }).click();
   await expect(page).toHaveURL(/\/en$/);
@@ -64,8 +72,7 @@ test('a company with no annual reports says so, and a removed company says when 
   await expect(page.getByRole('table', { name: 'Annual reports, newest first' })).toHaveCount(0);
 
   await page.goto('/en?winnerId=40103888999');
-  await expect(page.getByText('Removed from the register')).toBeVisible();
-  await expect(page.getByText('01/12/2026')).toBeVisible();
+  await expect(page.getByText('Removed from the register on 01/12/2026')).toBeVisible();
 });
 
 test('a number that never won says the list holds no contracts, and a malformed one is ignored', async ({
@@ -89,10 +96,11 @@ test('a buyer’s name opens the list of its contracts, with a panel that says i
 
   await expect(page).toHaveURL(/\/en\?authorityId=4000\d{7}$/);
   const name = 'Rīgas dome';
-  await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(contractRows(page)).toHaveCount(1);
   await expect(page.getByText('Competitions with one tender', { exact: true })).toBeVisible();
-  await expect(page.getByText('0%, 0 of 1')).toBeVisible();
+  await expect(page.getByText('0%', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 of 1 competitions', { exact: true })).toBeVisible();
   await expect(
     page.getByText('counted over competitions that are not framework agreements')
   ).toBeVisible();

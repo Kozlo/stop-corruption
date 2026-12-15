@@ -33,6 +33,7 @@ const FACTS: WinnerFacts = {
 const view = ({ facts = FACTS, locale = 'en' }: { facts?: WinnerFacts; locale?: string }) =>
   render(
     <WinnerPanel
+      title="At a glance"
       facts={facts}
       locale={locale}
       text={locale === 'lv' ? lv.awards.panel.winner : text}
@@ -41,16 +42,18 @@ const view = ({ facts = FACTS, locale = 'en' }: { facts?: WinnerFacts; locale?: 
   ).container;
 
 describe('WinnerPanel', () => {
-  it('shows the name as stated, the number, the registration and the two counts', () => {
+  it('shows the number, the registration, the two counts and the latest year’s figures', () => {
     const container = view({});
-    expect(container.querySelector('h2')?.textContent).toBe(FACTS.name);
+    expect(container.querySelector('h2')?.textContent).toBe('At a glance');
     const text_ = container.textContent ?? '';
     expect(text_).toContain('40000000001');
     expect(text_).toContain('03/02/2015');
     expect(container.querySelector('dt')).not.toBeNull();
     expect(text_).toMatch(/Contracts in the list.*3/);
     expect(text_).toMatch(/Buyers.*2/);
-    expect(text_).not.toContain(text.removed);
+    expect(text_).toMatch(/Turnover.*€120k.*2025/);
+    expect(text_).toMatch(/Employees.*7.*2025/);
+    expect(container.textContent).not.toContain('Removed from the register');
   });
 
   it('lists the reports newest first, with the register’s own figures and a negative profit as it is', () => {
@@ -72,8 +75,7 @@ describe('WinnerPanel', () => {
 
   it('says when the company was removed from the register', () => {
     const container = view({ facts: { ...FACTS, terminated: '2026-09-30' } });
-    expect(container.textContent).toContain(text.removed);
-    expect(container.textContent).toContain('30/09/2026');
+    expect(container.textContent).toContain('Removed from the register on 30/09/2026');
   });
 
   it('says there are no reports, and shows no table, for a company without any', () => {
@@ -82,7 +84,12 @@ describe('WinnerPanel', () => {
     expect(container.querySelector('table')).toBeNull();
   });
 
-  it('shows a dash for a missing figure and uses the number as the title when the name is unknown', () => {
+  it('draws the turnover by year, oldest first, beside the table of figures', () => {
+    const years = [...view({}).querySelectorAll('figure li')].map((item) => item.textContent);
+    expect(years).toEqual(['2024€90k', '2025€120k']);
+  });
+
+  it('shows a dash for a missing figure', () => {
     const container = view({
       facts: {
         ...FACTS,
@@ -91,7 +98,6 @@ describe('WinnerPanel', () => {
         reports: [report({ turnover: null, employees: null })],
       },
     });
-    expect(container.querySelector('h2')?.textContent).toBe('40000000001');
     expect(container.querySelector('tbody tr')?.textContent).toContain('—');
   });
 
@@ -99,9 +105,7 @@ describe('WinnerPanel', () => {
     const container = view({
       facts: { ...FACTS, name: null, registered: null, reports: [], contracts: 0, buyers: 0 },
     });
-    expect(container.textContent).toBe(
-      '40000000001The list holds no contracts for number 40000000001.'
-    );
+    expect(container.textContent).toBe('The list holds no contracts for number 40000000001.');
   });
 
   it('is written in Latvian for a Latvian page', () => {

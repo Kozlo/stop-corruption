@@ -1,4 +1,5 @@
 import type { Dictionary } from '@/lib/i18n/dictionary';
+import { lvAbout } from '@/lib/i18n/lv-about';
 
 export const lv: Dictionary = {
   ui: {
@@ -15,13 +16,17 @@ export const lv: Dictionary = {
     photos: 'Fotogrāfijas: {count}',
     photosOne: 'Fotogrāfijas: 1',
     photoCount: '{index} no {count}',
+    scheme: 'Krāsu shēma',
+    schemeSystem: 'Sistēmas',
+    schemeLight: 'Gaiša',
+    schemeDark: 'Tumša',
   },
   site: {
     name: 'Pretkorupcijas datubāze',
   },
   frame: {
     skipToContent: 'Pāriet uz galveno saturu',
-    mainNav: 'Galvenā',
+    mainNav: 'Galvenā navigācija',
     menu: 'Izvēlne',
     footerNav: 'Kājene',
     language: 'Valoda',
@@ -33,12 +38,13 @@ export const lv: Dictionary = {
     sourceIub: 'Iepirkumu uzraudzības birojs: atvērtie dati',
     sourceRegister: 'Uzņēmumu reģistrs: atvērtie dati',
     sourceRepo: 'Pirmkods vietnē GitHub',
+    footerTagline: 'Publiskie iepirkumi Latvijā, no atvērtajiem datiem.',
     footerNote:
       'Atvērtie dati, licence CC0. Uzvarētāji, kas ir fiziskas personas, netiek nosaukti.',
   },
   status: {
     notFoundTitle: 'Lapa nav atrasta',
-    notFoundDescription: 'Lapa var būt pārvietota, vai adresē ir drukas kļūda.',
+    notFoundDescription: 'Lapa var būt pārvietota vai adresē ir drukas kļūda.',
     goHome: 'Uz līgumu sarakstu',
     errorTitle: 'Kaut kas nogāja greizi',
     errorDescription: 'Lapu neizdevās parādīt. Pamēģiniet vēlreiz pēc brīža.',
@@ -48,9 +54,8 @@ export const lv: Dictionary = {
     metaTitle: 'Piešķirtie līgumi',
     title: 'Piešķirtie līgumi',
     description:
-      'Publiskie iepirkumi, kuros piešķirtas līguma slēgšanas tiesības: kas pirka, kas uzvarēja, par cik un cik pretendentu pieteicās. Dati no Iepirkumu uzraudzības biroja atvērtajiem datiem.',
+      'Visi publisko iepirkumu līgumu piešķīrumi Latvijā kopš 2023. gada 25. oktobra: kas pirka, kas uzvarēja, par cik un pret cik pretendentiem.',
     resultsLabel: 'Līgumi',
-    howToRead: 'Kā to lasīt',
     loading: 'Ielādē līgumus…',
     summary: {
       zero: '{count} līgumu',
@@ -59,10 +64,15 @@ export const lv: Dictionary = {
     },
     freshness: {
       current: 'Dati līdz {date}',
-      stale: 'Dati nav atjaunoti kopš {date}: jaunākie paziņojumi var trūkt.',
+      stale: 'Dati nav atjaunoti kopš {date}: var trūkt jaunāko paziņojumu.',
       none: 'Dati vēl nav ielādēti.',
     },
-    note: 'No 2023. gada 25. oktobra līdz 2025. gada beigām šeit vēl nav divu veidu iepirkumu: projektu iepirkumi pēc MK noteikumiem Nr. 104 un sabiedrisko pakalpojumu sniedzēju iepirkumi pēc vadlīnijām (aptuveni 6–12 no katriem 100 līgumiem). Kopš 2026. gada dati ir pilni.',
+    intro: {
+      updated: 'Atjauno katru dienu',
+      coverage: 'No 2023. gada oktobra līdz 2025. gadam trūkst divu veidu iepirkumu.',
+      coverageLink: 'Kas trūkst',
+      howToRead: 'Kā lasīt atzīmes',
+    },
     filters: {
       label: 'Filtri',
       authority: 'Pasūtītājs',
@@ -82,7 +92,7 @@ export const lv: Dictionary = {
       shares: {
         half: 'Vismaz puse no apgrozījuma',
         whole: 'Vismaz viss apgrozījums',
-        double: 'Vismaz divreiz apgrozījums',
+        double: 'Vismaz divreiz lielāks par apgrozījumu',
       },
       more: 'Vairāk filtru',
       offers: 'Pretendentu skaits',
@@ -119,8 +129,8 @@ export const lv: Dictionary = {
         'decided-asc': 'Lēmums: vecākie vispirms',
         'price-desc': 'Līgumcena: lielākā vispirms',
         'price-asc': 'Līgumcena: mazākā vispirms',
-        'offers-asc': 'Pretendenti: mazāk vispirms',
-        'offers-desc': 'Pretendenti: vairāk vispirms',
+        'offers-asc': 'Pretendentu skaits: mazākais vispirms',
+        'offers-desc': 'Pretendentu skaits: lielākais vispirms',
         'registered-desc': 'Uzvarētāja reģistrācija: jaunākie vispirms',
         'registered-asc': 'Uzvarētāja reģistrācija: vecākie vispirms',
         'winner-asc': 'Uzvarētājs: A–Z',
@@ -140,7 +150,6 @@ export const lv: Dictionary = {
       price: 'Līgumcena, € bez PVN',
       offers: 'Pretendenti',
       decided: 'Lēmums',
-      tender: 'Iepirkums',
       eis: 'EIS',
       eisFor: 'EIS: {authority}',
       person: 'Fiziska persona',
@@ -185,16 +194,28 @@ export const lv: Dictionary = {
     },
     empty: {
       title: 'Nekas netika atrasts',
-      description: 'Mēģiniet ar mazāk filtriem vai citu nosaukumu.',
+      description: 'Mēģiniet ar mazāk filtru vai citu nosaukumu.',
+    },
+    entity: {
+      company: 'Līgumi, ko ieguvis šis uzņēmums, un tā skaitļi no Uzņēmumu reģistra.',
+      buyer:
+        'Līgumi, ko šis pasūtītājs ir piešķīris, un cik bieži tā konkursos bija viens pretendents.',
+      between: '{winner} un {buyer}',
+      betweenDescription: 'Līgumi, ko šis pasūtītājs ir piešķīris šim uzņēmumam.',
+      breadcrumbs: 'Jūs esat šeit',
+      all: 'Visi līgumi',
+      results: 'Līgumi',
     },
     panel: {
+      factsTitle: 'Īsumā',
       winner: {
         number: 'Reģistrācijas numurs',
         registered: 'Reģistrēts',
-        removed: 'Izslēgts no reģistra',
+        removedOn: 'Izslēgts no reģistra {date}',
         contracts: 'Līgumi sarakstā',
         buyers: 'Pasūtītāji',
-        reportsTitle: 'Gada pārskati',
+        reportsTitle: 'Visi gada pārskatu skaitļi',
+        chartCaption: 'Apgrozījums pa gadiem, no gada pārskatiem',
         reportsCaption: 'Gada pārskati, jaunākie vispirms',
         noReports: 'Uzņēmumu reģistra atvērtajos datos šim uzņēmumam nav neviena gada pārskata.',
         period: 'Gads',
@@ -209,10 +230,12 @@ export const lv: Dictionary = {
         contracts: 'Līgumi sarakstā',
         winners: 'Dažādi uzvarētāji',
         oneTender: 'Konkursi ar vienu pretendentu',
-        oneTenderValue: '{share}, {single} no {stated}',
+        oneTenderOf: 'konkursi: {single} no {stated}',
+        keySingle: 'Viens pretendents: {count}',
+        keyRest: 'Divi vai vairāk: {count}',
         oneTenderNone: 'Nevienā konkursā nav norādīts pretendentu skaits.',
         oneTenderNote:
-          'Šī daļa ir skaitīta konkursiem, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — tām pašām rindām, kurām tiek piešķirta atzīme “viens pretendents”. Tiešās piešķiršanas, ietvarlīgumi un rindas bez procedūras veida tajā nav iekļauti.',
+          'Šī daļa ir aprēķināta no konkursiem, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — no tām pašām rindām, kurām tiek dota atzīme “viens pretendents”. Līgumi bez izsludināšanas, ietvarlīgumi un rindas bez procedūras veida tajā nav iekļauti.',
         empty: 'Sarakstā nav līgumu ar numuru {id}.',
       },
     },
@@ -224,59 +247,5 @@ export const lv: Dictionary = {
       current: '{page}. lapa, pašreizējā lapa',
     },
   },
-  about: {
-    metaTitle: 'Kā lasīt šos datus',
-    title: 'Kā lasīt šos datus',
-    description: 'No kurienes nāk katrs skaitlis, ko nozīmē katra atzīme un ko tā nenozīmē.',
-    what: {
-      title: 'Kas tas ir',
-      body: 'Visi publisko iepirkumu līgumu piešķiršanas rezultāti, ko Iepirkumu uzraudzības birojs publicējis kopš 2023. gada 25. oktobra: viena rinda katram uzvarētājam katrā iepirkuma daļā, pievienojot Uzņēmumu reģistra atvērtos datus. Dati tiek atjaunoti katru nakti.',
-      links:
-        'Uzvarētāja un pasūtītāja nosaukums sarakstā ir saite uz attiecīgā uzņēmuma vai pasūtītāja līgumiem. Virs saraksta redzams panelis: uzņēmumam tajā ir reģistra dati un gada pārskati, pasūtītājam — līgumu skaits, dažādu uzvarētāju skaits un to konkursu daļa, kuros bija viens pretendents.',
-    },
-    mark: {
-      title: 'Atzīme ir jautājums, nevis atbilde',
-      body: 'Šīs vietnes atzīmes norāda uz līgumiem, kurus var būt vērts apskatīt tuvāk. Tās nav pierādījums, ka kāds rīkojies nepareizi. Jauns uzņēmums var būt izveidots uz vecāka uzņēmuma bāzes; mazs uzņēmums kopā ar apakšuzņēmējiem var uzvarēt lielā līgumā; mazā tirgū var nebūt vairāk par vienu pretendentu. Pirms izdarīt secinājumus, izlasiet iepirkuma dokumentus (EIS saite katrā rindā) un pajautājiet pasūtītājam.',
-    },
-    marks: {
-      title: 'Atzīmes',
-      age: {
-        title: 'Uzvarētāja vecums',
-        body: 'Laiks no uzņēmuma reģistrācijas līdz lēmumam. Atzīmēts, ja uzņēmums ir jaunāks par diviem gadiem. Pētnieki, kas to pārbaudīja Zviedrijas un Ungārijas datos, atklāja, ka uzņēmumi, kas jaunāki par gadu, nedaudz biežāk ir vienīgais pretendents; viņi arī brīdina, ka godīgs jaunuzņēmums izskatās tāpat.',
-      },
-      turnover: {
-        title: 'Līgums pret apgrozījumu',
-        body: 'Līgumcena blakus uzvarētāja neto apgrozījumam tā pēdējā finanšu gadā, kas beidzās pirms lēmuma, pēc Uzņēmumu reģistrā iesniegtā gada pārskata. Atzīmēts, ja līgumcena ir vismaz tikpat liela kā apgrozījums. Sarakstā tā ir nozīmīte pie apgrozījuma: “līgums 2,0×” nozīmē, ka līgumcena ir divreiz lielāka par apgrozījumu, bet “bez apgrozījuma” — ka apgrozījums ir 0.',
-        term: 'Līgums, kas ilgst ilgāk par gadu, tiek salīdzināts pēc vienas gada daļas no tā cenas: cena, kas reizināta ar 365,25 un dalīta ar dienu skaitu no līguma sākuma (vai, ja tas nav norādīts, noslēgšanas dienas) līdz paziņojumā norādītajam beigu datumam. Trīsgadu līgums ar cenu 3,6 miljoni eiro tiek salīdzināts ar 1,2 miljoniem, nevis ar 3,6. Šādam līgumam zem cenas ir norādīts, cik ilgi tas ilgst, un tā nozīmītē ir rakstīts “gadā”. Līgums, kas ilgst līdz aptuveni divpadsmit ar pusi mēnešiem (380 dienām) no tā noslēgšanas, tiek salīdzināts pilnā apmērā, jo gada līgumu bieži noslēdz dažas dienas pirms tā sākuma. Tāpat tiek salīdzināts līgums, kura paziņojumā nav norādīts beigu datums.',
-        limits:
-          'Nav atzīmēts vairāku uzņēmumu grupai, ietvarlīgumam vai gadījumā, ja pēdējais pārskats ir vecāks par diviem gadiem. Gada pārskats tiek rādīts no paša uzņēmuma pārskata, nekad no grupas konsolidētā, un tikai par finanšu gadiem, kas beidzās 2020. gadā vai vēlāk. Pirmais finanšu gads var būt īsāks vai garāks par 12 mēnešiem (sarakstā tas ir norādīts, ja tā ir); uzņēmums, kas pieder grupai, var būt lielāks, nekā rāda tā paša pārskats. Neviens publicēts pētījums nenosaka šī salīdzinājuma slieksni, tāpēc tas tiek rādīts kā konteksts.',
-      },
-      procedure: {
-        title: 'Procedūras veids',
-        body: 'Katra rinda norāda, kā līgums piešķirts, pēc paziņojumā norādītā procedūras veida. “Konkurss”: tika publicēts paziņojums par līgumu (atklāts vai slēgts konkurss, sarunu procedūra ar paziņojumu, konkursa dialogs); sarakstā tam nekas papildus netiek rādīts. “Bez izsludināšanas”: sarunu procedūra bez paziņojuma par līgumu, šāda piešķiršanas gadījuma brīvprātīgais paziņojums vai paziņojums, kurā norādīts pamatojums piešķiršanai bez izsludināšanas; likums uzskaita gadījumus, kad pasūtītājs to drīkst darīt, piemēram, ja darbu var izpildīt tikai viens piegādātājs vai steidzamības dēļ. “Procedūra nav norādīta”: paziņojumā procedūras veida nav.',
-        unstated:
-          'Procedūras veidu nenorāda paziņojumi par projektu līdzekļu iepirkumiem pēc MK noteikumiem Nr. 104 un par sabiedrisko pakalpojumu sniedzēju iepirkumiem pēc vadlīnijām. Šo iepirkumu rindas tiek rādītas kā “procedūra nav norādīta”, nekad kā konkurss.',
-      },
-      tenders: {
-        title: 'Pretendentu skaits',
-        body: 'Tāds, kādu norādījis pasūtītājs. Konkursu, kurā bija viens pretendents, atzīmē ar “viens pretendents”. Iepirkumu pētījumos viens pretendents konkursā tiek uzskatīts par iemeslu paskatīties tuvāk; šeit lietotā definīcija ir paša Iepirkumu uzraudzības biroja, un tā neiekļauj brīvprātīgos paziņojumus, tiešās piešķiršanas, ietvarlīgumus un daļas bez rezultāta. Viens pretendents ir iemesls paskatīties un nekas vairāk: mazā tirgū var būt viens piegādātājs, kas darbu var izpildīt. Procedūra bez izsludināšanas ir likumīga likumā uzskaitītajos gadījumos, tāpēc viens pretendents tajā netiek atzīmēts.',
-        panel:
-          'Pasūtītāja panelis skaita tikai konkursus, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — rindas, kurām tiek piešķirta atzīme; tiešās piešķiršanas, ietvarlīgumi un rindas bez procedūras veida tā daļā nav iekļauti.',
-      },
-    },
-    missing: {
-      title: 'Ko šeit nav',
-      body: 'Šeit nav: divu veidu iepirkumu no 2023. gada 25. oktobra līdz 2025. gada beigām (saraksta paskaidrojumā ir norādīts, kuru); nekā, kas publicēts pirms 2023. gada 25. oktobra; ziņu par to, kas vēl iesniedza piedāvājumu (paziņojumos ir minēti tikai uzvarētāji); īpašnieku un valdes locekļu (šī vietne nenosauc nevienu fizisku personu).',
-      reports:
-        'Aptuveni vienam uzvarētājam no divdesmit atvērtajos datos nav gada pārskata (ārvalstu uzņēmumi, zemnieku saimniecības, individuālie komersanti, publiskas iestādes).',
-    },
-    sources: {
-      title: 'Avoti un licence',
-      body: 'Iepirkumu uzraudzības biroja atvērtie dati; Uzņēmumu reģistra atvērtie dati vietnē data.gov.lv, licence CC0. Pirmkods ir atvērts. Atradāt kļūdu? Izveidojiet pieteikumu vietnē GitHub.',
-      iub: 'Iepirkumu uzraudzības birojs: atvērtie dati',
-      register: 'Uzņēmumu reģistrs: atvērtie dati',
-      repo: 'Pirmkods vietnē GitHub',
-      issues: 'Ziņot par kļūdu vietnē GitHub',
-    },
-  },
+  about: lvAbout,
 };

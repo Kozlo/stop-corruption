@@ -99,7 +99,8 @@ test('a buyer’s panel counts the share over competitions, as the mark does', a
   await expect(page).toHaveURL(/authorityId=\d{11}$/);
   await expect(page.getByText('Competitions with one tender', { exact: true })).toBeVisible();
   // Five contracts; the competitions that are not frameworks and state a number: 2, one with one tender.
-  await expect(page.getByText('50%, 1 of 2')).toBeVisible();
+  await expect(page.getByText('50%', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 of 2 competitions', { exact: true })).toBeVisible();
   await expect(page.getByText('counted over competitions that are not framework')).toBeVisible();
 });
 
@@ -110,6 +111,9 @@ test('the page that explains the data says what the three kinds and the mark are
   await expect(
     page.getByRole('heading', { level: 3, name: 'The kind of procedure' })
   ).toBeVisible();
+  // Each mark's long text is folded under "The details".
+  const details = page.getByRole('button', { name: 'The details' });
+  for (const button of await details.all()) await button.click();
   await expect(
     page.getByText('The Procurement Monitoring Bureau’s own', { exact: false }).first()
   ).toBeVisible();

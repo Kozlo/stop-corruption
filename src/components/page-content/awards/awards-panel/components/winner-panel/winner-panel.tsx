@@ -1,7 +1,18 @@
-import { DescriptionList, Section, Table, Text } from '@nativefirst/ui';
+import {
+  Accordion,
+  Alert,
+  DescriptionList,
+  Grid,
+  Section,
+  Stack,
+  StatList,
+  Table,
+  Text,
+} from '@nativefirst/ui';
+import { TurnoverChart } from './components/turnover-chart';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { PanelReport, WinnerFacts } from '@/types/award';
-import { formatDate, formatEuros } from '@/utils/format-date';
+import { formatCompactEuros, formatDate, formatEuros } from '@/utils/format-date';
 import { formatMessage } from '@/utils/format-message';
 import { isUnusualPeriod, periodMonths } from '@/utils/report-period';
 
@@ -79,20 +90,67 @@ const reportsTable = ({
   />
 );
 
+const latestStats = ({
+  latest,
+  locale,
+  text,
+}: {
+  latest: PanelReport | undefined;
+  locale: string;
+  text: PanelText;
+}) =>
+  latest === undefined
+    ? []
+    : [
+        {
+          key: 'turnover',
+          label: text.turnover,
+          value:
+            latest.turnover === null
+              ? '—'
+              : formatCompactEuros({ amount: latest.turnover, locale }),
+          description: latest.periodEnd.slice(0, 4),
+        },
+        {
+          key: 'employees',
+          label: text.employees,
+          value: latest.employees === null ? '—' : latest.employees.toLocaleString(locale),
+          description: latest.periodEnd.slice(0, 4),
+        },
+      ];
+
+const chartPart = ({
+  facts,
+  locale,
+  text,
+}: {
+  facts: WinnerFacts;
+  locale: string;
+  text: PanelText;
+}) =>
+  facts.reports.length === 0 ? (
+    <Text tone="secondary">{text.noReports}</Text>
+  ) : (
+    <TurnoverChart reports={facts.reports} locale={locale} caption={text.chartCaption} />
+  );
+
 /**
- * What the list and the register's open data say about one winner, above the
- * list of its contracts: the name its latest award states, the number, the
- * registration, a removal from the register when there is one, how many
- * contracts the list holds and from how many buyers, and its newest annual
- * reports. Counts and the register's own figures only: no sum of prices and
- * no judgement. A number with no contracts in the list says so and shows nothing else.
+ * What the list and the register's open data say about one winner, under the page's title (its
+ * name) and above the list of its contracts: how many contracts the list holds and from how many
+ * buyers, its latest turnover and staff, the number and the registration, a removal from the
+ * register when there is one, and its newest annual reports as a chart with the figures in a
+ * table behind it. Counts and the register's own figures only: no sum of prices and no
+ * judgement. A number with no contracts in the list says so and shows nothing else.
  */
 export const WinnerPanel = ({
+  title,
   facts,
   locale,
   text,
   reportMonths,
 }: {
+  /** The card's heading: "At a glance", or the company's name beside a buyer's card. */
+  title: string;
   facts: WinnerFacts;
   locale: string;
   text: PanelText;
@@ -101,40 +159,56 @@ export const WinnerPanel = ({
 }) => {
   if (facts.contracts === 0) {
     return (
-      <Section title={facts.companyId} headingLevel={2} surface="card">
-        <Text>{formatMessage({ template: text.empty, values: { id: facts.companyId } })}</Text>
-      </Section>
+      <Alert tone="info" role="note">
+        {formatMessage({ template: text.empty, values: { id: facts.companyId } })}
+      </Alert>
     );
   }
-  const items = [
-    { key: 'number', term: text.number, description: facts.companyId },
-    {
-      key: 'registered',
-      term: text.registered,
-      description: formatDate({ day: facts.registered, locale }),
-    },
-    ...(facts.terminated === null
-      ? []
-      : [
-          {
-            key: 'removed',
-            term: text.removed,
-            description: formatDate({ day: facts.terminated, locale }),
-          },
-        ]),
-    { key: 'contracts', term: text.contracts, description: facts.contracts.toLocaleString(locale) },
-    { key: 'buyers', term: text.buyers, description: facts.buyers.toLocaleString(locale) },
-  ];
   return (
-    <Section title={facts.name ?? facts.companyId} headingLevel={2} surface="card">
-      <DescriptionList items={items} layout="grid" />
-      <Section title={text.reportsTitle} headingLevel={3} headingSize="sm">
-        {facts.reports.length === 0 ? (
-          <Text tone="secondary">{text.noReports}</Text>
-        ) : (
-          reportsTable({ reports: facts.reports, locale, text, reportMonths })
-        )}
-      </Section>
+    <Section title={title} headingLevel={2} headingSize="sm" surface="card">
+      {facts.terminated !== null && (
+        <Alert tone="warning">
+          {formatMessage({
+            template: text.removedOn,
+            values: { date: formatDate({ day: facts.terminated, locale }) },
+          })}
+        </Alert>
+      )}
+      <StatList
+        variant="divided"
+        items={[
+          {
+            key: 'contracts',
+            label: text.contracts,
+            value: facts.contracts.toLocaleString(locale),
+          },
+          { key: 'buyers', label: text.buyers, value: facts.buyers.toLocaleString(locale) },
+          ...latestStats({ latest: facts.reports[0], locale, text }),
+        ]}
+      />
+      <Grid columns={{ xs: 1, md: 3 }} gap="xl">
+        <Stack gap="lg" className="sc-span-2">
+          {chartPart({ facts, locale, text })}
+        </Stack>
+        <Stack>
+          <DescriptionList
+            layout="stacked"
+            items={[
+              { key: 'number', term: text.number, description: facts.companyId },
+              {
+                key: 'registered',
+                term: text.registered,
+                description: formatDate({ day: facts.registered, locale }),
+              },
+            ]}
+          />
+        </Stack>
+      </Grid>
+      {facts.reports.length > 0 && (
+        <Accordion title={text.reportsTitle} headingLevel={3} variant="divided">
+          {reportsTable({ reports: facts.reports, locale, text, reportMonths })}
+        </Accordion>
+      )}
     </Section>
   );
 };
