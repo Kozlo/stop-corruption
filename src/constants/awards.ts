@@ -95,3 +95,19 @@ export const AWARDS_CACHE_TAG = 'awards';
 
 /** The panel of a company lists this many of its newest annual reports. */
 export const PANEL_REPORTS_SHOWN = 5;
+
+/** The legal basis of a small procurement (Public Procurement Law, section 9): what the feed states as `procedureLegalBasis`. */
+export const SMALL_PROCUREMENT_BASIS = 'law-9';
+
+/**
+ * The euros below which a small procurement is allowed, until the end of 2027
+ * (Public Procurement Law): 170,000 for works, 42,000 for goods and services.
+ * From 2028 the law has other figures; this table changes then.
+ */
+export const SMALL_PROCUREMENT_LIMITS = { works: 170_000, other: 42_000 } as const;
+
+/** The mark "at the limit": a small procurement priced at this many hundredths of its limit or more. */
+export const AT_LIMIT_PERCENT = 95;
+
+/** The filter "repeated single tenders": the buyer and the company met at least this many times in competitions with one tender. */
+export const REPEAT_MIN_PROCEDURES = 3;

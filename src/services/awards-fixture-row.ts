@@ -3,6 +3,7 @@ import { NO_LOT_FRAMEWORK, REPORT_MAX_AGE_MONTHS } from '@/constants/awards';
 import type { AwardRow, BuyerKind } from '@/types/award';
 import { contractTermDays } from '@/utils/contract-term';
 import { isOneTender, procedureKind } from '@/utils/procedure-kind';
+import { isAtSmallLimit } from '@/utils/small-limit';
 
 /**
  * How one made-up row for the browser checks is built (`awards-fixture-rows.ts`
@@ -69,6 +70,9 @@ interface Fields {
   procedureType?: string | null;
   /** The stated reason for awarding without a call; default none. */
   directReason?: string;
+  /** The legal basis (`law-9` for a small procurement) and the nature; default none and `supplies`. */
+  legalBasis?: string;
+  nature?: string;
   /** The contract's days. Default: concluded 20 days after the decision, ending 365 days later. */
   contract?: { concluded: string | null; start?: string; end: string | null };
 }
@@ -87,10 +91,18 @@ const NOTICE_TYPES: Record<BuyerKind, string> = {
  */
 export const FIXTURE_LOT_FRAMEWORKS: Record<string, string> = { 'fixture:66': 'fa-wo-rc' };
 
+/** The mark "at the limit", by the rule in `src/utils/small-limit.ts`. */
+const atLimitOf = (fields: Fields): boolean =>
+  isAtSmallLimit({
+    legalBasis: fields.legalBasis ?? null,
+    nature: fields.nature ?? 'supplies',
+    price: fields.price,
+  });
+
 /** The kind of procedure, the mark and the term, by the rules in `src/utils` the query's SQL agrees with. */
 const procedureFields = (
   fields: Fields
-): Pick<AwardRow, 'procedureKind' | 'oneTender' | 'termDays'> => {
+): Pick<AwardRow, 'procedureKind' | 'oneTender' | 'atLimit' | 'termDays'> => {
   const noticeType = fields.noticeType ?? NOTICE_TYPES[fields.buyerKind ?? 'public'];
   const procedureType =
     fields.procedureType === undefined
@@ -113,6 +125,7 @@ const procedureFields = (
       framework: fields.framework ?? false,
       lotFramework: FIXTURE_LOT_FRAMEWORKS[`fixture:${fields.n}`] ?? NO_LOT_FRAMEWORK,
     }),
+    atLimit: atLimitOf(fields),
     termDays: contractTermDays({
       concluded: contract.concluded,
       contractStart: contract.start ?? null,

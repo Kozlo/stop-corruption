@@ -1,7 +1,9 @@
 # Research: red flags in procurement, and similar tools
 
 Background to what this site shows and what it could show next. Written on
-7 December 2026 from research done on 6 and 7 December. What each mark on the
+7 December 2026 from research done on 6 and 7 December; the ready-made views,
+the mark "at the limit" and the filter "repeated single tenders" were added on
+15 December 2026 (sections 1, 3, 5 and 6). What each mark on the
 site means is on the site itself, at `/about`; this page is where the marks
 come from, what was looked at and left out, and who else does this kind of
 work.
@@ -25,6 +27,9 @@ How to read it:
 | The winner's turnover and employees beside the price, and a mark where the contract is at least the turnover | The owner's idea. The EU's anti-fraud office and the U4 centre mention it as something to look at | **No source gives a threshold.** The site calls it context, not a signal                       |
 | All contracts of one company, and of one buyer                                                               | Hlídač státu (Czechia) and nearly every tool in section 5                                         | A way to read the data, not a flag                                                             |
 | A page that says what each mark means and does not mean                                                      | The same tools; the Open Contracting Partnership's guide                                          |                                                                                                |
+| A small procurement priced at 95% of its limit or more ("at the limit"), a mark and a filter                 | Hlídač státu's "contracts just under the limit"; Civio (Spain) on prices bunched under the limit  | A pattern in the data (section 3), not a test of outcomes. Many such prices are a term ceiling |
+| The same buyer and company in three or more procedures with one tender ("repeated single tenders"), a filter | The OECD's advice that a pattern over time says more than one event; DoZorro's supplier checks    | Not tested by any study read. Counts only, never prices                                        |
+| Ready-made views ("Where to look", `/flags`): each view's filters, why it can matter, why it may be in order | Hlídač státu's risk page per body; DoZorro's risk filters; Integrity Watch Red Flags              | Each card says how well tested its signal is. No score, no ranking                             |
 
 ## 2. Red flags, and how well they are tested
 
@@ -86,6 +91,18 @@ with a Latvian company; 2,117 companies), before anything was built:
 | Registered under a year before the decision                 | 48 (0.7%)              | Already shown. It never coincided with a single tender in these three months                                                               |
 | Several winners of one buyer at one legal address           | 183                    | Company data only, and weak alone: shared office addresses. Not built                                                                      |
 
+Measured on 15 December 2026, on the feed's own files for September to November
+2026 (7,125 rows after replacements and cancellations), read in a browser:
+
+| Signal                                                                          | Rows                                                        | What was done                                                                                                                         |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Small procurement (`law-9`), goods or services, priced at 95–100% of EUR 42,000 | 143, against about 20 in each 5% band from 50% to 95%       | Built: the mark "at the limit" and its filter. 94 of 145 near the limit were EUR 41,999 or more, and 50 of 145 had one tender         |
+| The same at the works limit, EUR 170,000                                        | 1 (only 19 small works procurements above half the limit)   | Included in the mark; too few to say anything                                                                                         |
+| National procedures (`pil-under`) near EUR 140,000                              | 22 at 95–100%, against about 9 per band below               | Not built: the EU threshold differs by buyer, and the bump is small                                                                   |
+| One buyer and one company with one tender in 2, or 3 or more, procedures        | 57 pairs (191 rows) and 6 pairs (32 rows) in three months   | Built as a filter at 3, counted over the whole list, by procedure                                                                     |
+| A price-only award won above the lowest tender                                  | 459 of 1,312 lots that state both, most more than 50% above | Not built: the feed's lowest offer is often a unit price (EUR 97.55 against a contract of 600,000), so the comparison is mostly noise |
+| Several small procurements of one buyer from one company summing over the limit | 15 pairs (44 contracts) in three months                     | Not built: it adds prices up, which this site does not (below); the owner's to decide                                                 |
+
 Two facts about tenders from the same three months: in open competitions 23%
 of awards had one tender; in negotiated procedures without a published call
 84% did, by design. That is why the filter "at most one tender" needed the
@@ -146,13 +163,14 @@ Enterprise Register data.
 
 ### The region
 
-| Tool                                                 | Country                         | What it does                                                                                                                                                                                                                             | How it was read       |
-| ---------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Hlídač státu, https://www.hlidacstatu.cz             | Czechia                         | Contracts, subsidies, tenders, politicians and sponsors; a page per company and per buyer; a risk rating of institutions; alerts for registered users; an API; training for journalists. Its checks carry a line that they prove nothing | Impact report read    |
-| Ausa Riigi Valvur, https://heakodanik.ee/en/?p=16214 | Estonia                         | The procurement register joined to the business register and to party finance, with full download                                                                                                                                        | Read                  |
-| DoZorro, https://dozorro.org                         | Ukraine                         | Citizens and monitors report violations on tenders, and authorities answer on the platform; about 40 risk indicators                                                                                                                     | An account of it read |
-| Red Flags, https://redflags.eu                       | Hungary                         | About 40 rule-based indicators on EU notices, with coloured flags                                                                                                                                                                        | Summary               |
-| Tenders Guru, https://tenders.guru                   | Hungary, Poland, Romania, Spain | Pooled and cleaned procurement data; it does not flag                                                                                                                                                                                    | Summary               |
+| Tool                                                                         | Country                                               | What it does                                                                                                                                                                                                                             | How it was read                                 |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Hlídač státu, https://www.hlidacstatu.cz                                     | Czechia                                               | Contracts, subsidies, tenders, politicians and sponsors; a page per company and per buyer; a risk rating of institutions; alerts for registered users; an API; training for journalists. Its checks carry a line that they prove nothing | Impact report read                              |
+| Ausa Riigi Valvur, https://heakodanik.ee/en/?p=16214                         | Estonia                                               | The procurement register joined to the business register and to party finance, with full download                                                                                                                                        | Read                                            |
+| DoZorro, https://dozorro.org                                                 | Ukraine                                               | Citizens and monitors report violations on tenders, and authorities answer on the platform; about 40 risk indicators                                                                                                                     | An account of it read                           |
+| Red Flags, https://redflags.eu                                               | Hungary                                               | About 40 rule-based indicators on EU notices, with coloured flags                                                                                                                                                                        | Summary                                         |
+| Integrity Watch Red Flags, https://transparency.eu/integrity-watch-red-flags | EU, Latvia among nine countries with national notices | Transparency International's tool: 20 indicators on EU-funded and national notices, filters by country, sector, kind of buyer and indicator; no regional map for Latvia                                                                  | Page read (the indicators are not listed there) |
+| Tenders Guru, https://tenders.guru                                           | Hungary, Poland, Romania, Spain                       | Pooled and cleaned procurement data; it does not flag                                                                                                                                                                                    | Summary                                         |
 
 ### Elsewhere
 
@@ -161,6 +179,22 @@ Enterprise Register data.
 | Opentender, https://opentender.eu         | 35 jurisdictions; the Corruption Risk Index: single bidding and a few other flags, each scored                  | Summary         |
 | Cardinal, https://cardinal.readthedocs.io | Open-source code for eleven of the Open Contracting indicators. Most need every bid                             | Read            |
 | Alice (Brazil)                            | A government robot that reads tenders and sends alerts to auditors: 35,000 alerts, 729 audits by its own report | Summary         |
+
+What the tools do to help a reader find a suspicious contract (added 15
+December 2026):
+
+- **Hlídač státu** has a risk page for each public body, by year: the share of
+  its contracts with no price, priced just under the limit for a tender, and
+  with serious defects, each rated low, medium or high and linked to the
+  search behind it, under a line that the check proves nothing (read, for one
+  body).
+- **DoZorro** launched its risk indicators in 2017 with 16 checks, among them
+  unusually large savings and a supplier that works with one buyer only, and
+  a top list of buyers by risk (an account by Transparency International
+  Ukraine, read).
+- **Civio** grouped Spain's small contracts by buyer, supplier and year, and
+  found contracts that together passed the limit, many on the same day, and
+  prices bunched just under it (Open Contracting Partnership's account, read).
 
 ### What the lasting ones have in common
 
@@ -180,24 +214,28 @@ tailored to auditors.
 
 ## 6. Ideas, and their state
 
-| Idea                                                         | State on 7 December 2026                                                                          |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| A page per company and per buyer                             | Built                                                                                             |
-| A method page; a line saying how fresh the data is           | Built                                                                                             |
-| Tell an open competition with one tender from a direct award | Built, with the contract's term: one year of a long contract is set against the turnover          |
-| The call's dates beside the award                            | Planned, after measuring how many awards can be joined to their call                              |
-| Prices just under a threshold                                | Planned                                                                                           |
-| One winner's share of a buyer's contracts                    | Waits for a definition of a sum                                                                   |
-| Taxes paid and the tax office's rating beside the turnover   | Planned. Both are open data by registration number                                                |
-| Who else submitted a tender                                  | Research first. The procurement system publishes yearly files of opened tenders, without prices   |
-| Download of the filtered rows                                | Planned                                                                                           |
-| A public API                                                 | To decide: for whom. The download comes first                                                     |
-| Companies that share an officer or an owner                  | On hold. It touches data about persons, and the law on public access to it changed in autumn 2026 |
-| Party donations joined to winners                            | On hold for the same reason. The donations database has no bulk file                              |
-| A sanctions check                                            | Measured: nothing found in three months. A yearly re-check is planned, shown to nobody            |
-| Alerts and watchlists                                        | To decide. A feed needs no account; alerts need accounts and email, which the site does not have  |
-| Reporting a suspicion, and seeing what happened              | To decide. The site cannot answer reports; it could point to the institutions that do             |
-| A page on what the site has led to                           | To decide. The site measures nothing about its visitors                                           |
+| Idea                                                         | State on 7 December 2026                                                                              |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| A page per company and per buyer                             | Built                                                                                                 |
+| A method page; a line saying how fresh the data is           | Built                                                                                                 |
+| Tell an open competition with one tender from a direct award | Built, with the contract's term: one year of a long contract is set against the turnover              |
+| The call's dates beside the award                            | Planned, after measuring how many awards can be joined to their call                                  |
+| Prices just under a threshold                                | Built on 15 December 2026 for small procurements (the mark "at the limit"); not for the EU thresholds |
+| Ready-made views with explanations                           | Built on 15 December 2026: the page "Where to look" and a note above the list                         |
+| One buyer and one company meeting again with one tender      | Built on 15 December 2026 as a filter                                                                 |
+| Small purchases from one company that together pass a limit  | Measured (section 3). Waits for the owner: it adds prices up                                          |
+| A feed (RSS or Atom) of new contracts in any view            | Proposed: needs no account, unlike alerts                                                             |
+| One winner's share of a buyer's contracts                    | Waits for a definition of a sum                                                                       |
+| Taxes paid and the tax office's rating beside the turnover   | Planned. Both are open data by registration number                                                    |
+| Who else submitted a tender                                  | Research first. The procurement system publishes yearly files of opened tenders, without prices       |
+| Download of the filtered rows                                | Planned, and the next step after the views                                                            |
+| A public API                                                 | To decide: for whom. The download comes first                                                         |
+| Companies that share an officer or an owner                  | On hold. It touches data about persons, and the law on public access to it changed in autumn 2026     |
+| Party donations joined to winners                            | On hold for the same reason. The donations database has no bulk file                                  |
+| A sanctions check                                            | Measured: nothing found in three months. A yearly re-check is planned, shown to nobody                |
+| Alerts and watchlists                                        | To decide. A feed needs no account; alerts need accounts and email, which the site does not have      |
+| Reporting a suspicion, and seeing what happened              | To decide. The site cannot answer reports; it could point to the institutions that do                 |
+| A page on what the site has led to                           | To decide. The site measures nothing about its visitors                                               |
 
 "Planned" and "to decide" mean that the owner keeps a card for it, not that
 it has a date.
@@ -229,6 +267,19 @@ Read:
 - Hlídač státu's impact report: https://www.hlidacstatu.cz/impact-report
 - Open Contracting Partnership on Ukraine:
   https://www.open-contracting.org/impact-ukraine
+- Hlídač státu's risk page of one body:
+  https://www.hlidacstatu.cz/subjekt/rizika/05306035
+- Transparency International Ukraine on the risk indicators:
+  https://ti-ukraine.org/en/news/the-new-electronic-monitoring-tool-for-prozorro-is-launched/
+- Open Contracting Partnership on Civio's contract splitting:
+  https://www.open-contracting.org/2020/10/26/divide-and-conquer-red-flag-monitoring-reveals-spain-splits-contracts-to-avoid-competitive-tendering-thresholds/
+- Transparency International EU, Integrity Watch Red Flags:
+  https://transparency.eu/integrity-watch-red-flags
+- The Finance Ministry on 2025's procurement (26% with one bid), as published by
+  LV portāls on 18 February 2026:
+  https://lvportals.lv/dienaskartiba/386228-pasreizejais-publisko-iepirkumu-regulejums-nenodrosina-konkurenci-2026
+- Where to report: https://www.knab.gov.lv/lv/ka-zinot-knab and
+  https://www.kp.gov.lv/lv/zinot-par-parkapumu
 
 Abstract or summary only: Fazekas and Kocsis (2020) and Fazekas, Tóth and
 King (2016) on the index; the Czech and Lithuanian studies of party donors;

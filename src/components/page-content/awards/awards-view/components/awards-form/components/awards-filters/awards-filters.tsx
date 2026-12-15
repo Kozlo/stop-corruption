@@ -17,6 +17,8 @@ const ACTIVE_FIELDS = [
   'buyerKind',
   'procedure',
   'single',
+  'limit',
+  'repeat',
 ] as const;
 
 const text = (value: boolean | number | string | undefined): string =>
@@ -47,7 +49,7 @@ const procedureFields = ({
   </>
 );
 
-/** The fields behind "More filters": the bidders, the decision dates (two cells wide, see globals.css) and the kind of buyer. */
+/** The fields behind "More filters": the bidders, the decision dates (two cells wide, see globals.css), the kind of buyer and the two marks of the views "at the limit" and "repeated single tenders". */
 const moreFields = ({
   labels,
   buyerKinds,
@@ -87,6 +89,13 @@ const moreFields = ({
       placeholder={labels.anyBuyerKind}
       defaultValue={query.buyerKind}
       options={BUYER_KINDS.map((value) => ({ value, label: buyerKinds[value] }))}
+    />
+    <Checkbox label={labels.limit} name="limit" value="1" defaultChecked={query.limit === true} />
+    <Checkbox
+      label={labels.repeat}
+      name="repeat"
+      value="1"
+      defaultChecked={query.repeat === true}
     />
   </>
 );
