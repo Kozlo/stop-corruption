@@ -37,11 +37,11 @@ describe('AwardsPanel', () => {
     expect(view({ winner: null, buyer: null }).innerHTML).toBe('');
   });
 
-  it('shows the panel of the winner, the buyer, or both', () => {
+  it('heads one card "At a glance", and two side by side by their names', () => {
     const headings = (container: HTMLElement) =>
       [...container.querySelectorAll('h2')].map((heading) => heading.textContent);
-    expect(headings(view({ winner, buyer: null }))).toEqual(['Paraugs SIA']);
-    expect(headings(view({ winner: null, buyer }))).toEqual(['Parauga pašvaldība']);
+    expect(headings(view({ winner, buyer: null }))).toEqual([en.awards.panel.factsTitle]);
+    expect(headings(view({ winner: null, buyer }))).toEqual([en.awards.panel.factsTitle]);
     expect(headings(view({ winner, buyer }))).toEqual(['Paraugs SIA', 'Parauga pašvaldība']);
   });
 });

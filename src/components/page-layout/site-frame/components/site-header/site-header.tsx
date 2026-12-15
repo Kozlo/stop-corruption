@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { AppHeader, Link } from '@nativefirst/ui';
 import { LanguageSwitcher } from './components/language-switcher';
 import { LanguageSwitcherWithQuery } from './components/language-switcher-with-query';
+import { SiteLogo } from '@/components/page-layout/site-frame/components/site-logo';
 import { useSiteHeader } from '@/hooks/site-header.hook';
 import type { Locale } from '@/lib/i18n/locales';
 
@@ -40,7 +41,7 @@ export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) 
       sticky
       logo={
         <Link as={NextLink} href={`/${locale}`} tone="inherit" underline="hover">
-          {appName}
+          <SiteLogo name={appName} />
         </Link>
       }
       items={items}

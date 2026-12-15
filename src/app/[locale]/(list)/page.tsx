@@ -11,6 +11,7 @@ import { getAwardsPage } from '@/services/awards';
 import { getBuyerPanel, getWinnerPanel } from '@/services/awards-panels';
 import { getLastImportedDay } from '@/services/import-status';
 import { todayInRiga } from '@/utils/data-freshness';
+import { entityHeading } from '@/utils/entity-heading';
 import type { AwardsQuery } from '@/types/award';
 
 const panelsOf = async ({ query }: { query: AwardsQuery }) => {
@@ -64,6 +65,7 @@ export default async function HomePage({ params, searchParams }: PageProps<'/[lo
       result={result}
       importedDay={importedDay}
       today={today}
+      entity={entityHeading({ ...panels, text: awards.entity })}
       panel={
         <AwardsPanel
           winner={panels.winner}

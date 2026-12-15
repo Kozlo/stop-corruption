@@ -15,3 +15,318 @@ body {
     grid-column: span 2;
   }
 }
+
+/*
+ * The company's turnover by year (`turnover-chart`): columns that grow from a baseline, the figure
+ * above each and the year under it. One series, in the accent; a 4px rounded top, no grid.
+ * The year comes first in the HTML (it is read first) and is drawn last.
+ */
+.sc-bars {
+  margin: 0;
+  display: grid;
+  gap: var(--ds-space-sm);
+}
+
+.sc-bars__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ds-space-md);
+  height: 9rem;
+  border-bottom: 1px solid var(--ds-color-border-subtle);
+}
+
+.sc-bars__item {
+  flex: 1 1 0;
+  max-width: 5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: var(--ds-space-2xs);
+  position: relative;
+}
+
+.sc-bars__value {
+  font: var(--ds-text-label-sm-font-weight) var(--ds-text-label-sm-font-size) /
+    var(--ds-text-label-sm-line-height) var(--ds-font-sans);
+  color: var(--ds-color-text-primary);
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-bars__bar {
+  height: calc(var(--sc-bar-size) * 0.72);
+  background: var(--ds-color-text-link);
+  border-radius: 4px 4px 0 0;
+}
+
+.sc-bars__label {
+  order: 1;
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  padding-top: var(--ds-space-xs);
+  font: var(--ds-text-body-sm-font-weight) var(--ds-text-body-sm-font-size) /
+    var(--ds-text-body-sm-line-height) var(--ds-font-sans);
+  color: var(--ds-color-text-secondary);
+  text-align: center;
+}
+
+.sc-bars:has(.sc-bars__label) {
+  padding-bottom: var(--ds-space-xl);
+}
+
+/*
+ * The buyer's competitions as one bar (`tender-share-bar`): the part with one tender in the
+ * warning colour of the "one tender" mark, the rest neutral, a 2px gap between the two.
+ */
+.sc-share {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+}
+
+.sc-share__single {
+  flex: 0 0 var(--sc-share);
+  background: var(--ds-color-feedback-warning-icon);
+  border-radius: 4px 0 0 4px;
+}
+
+.sc-share__rest {
+  flex: 1 1 auto;
+  background: var(--ds-color-border-strong);
+  border-radius: 0 4px 4px 0;
+}
+
+.sc-key {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.sc-key--single {
+  background: var(--ds-color-feedback-warning-icon);
+}
+
+.sc-key--rest {
+  background: var(--ds-color-border-strong);
+}
+
+/* A cell of a three-column grid that takes two of them: the turnover chart beside the facts. */
+@media (min-width: 900px) {
+  .sc-span-2 {
+    grid-column: span 2;
+  }
+}
+
+/* The pictures on the page that says how to read the data: a figure with its caption. */
+.sc-figure {
+  margin: 0;
+  display: grid;
+  gap: var(--ds-space-sm);
+}
+
+/*
+ * The winner's age (`age-diagram`): four years from the registration as a track, the first two
+ * shaded in the warning tint with their label, a pin where the contract was decided.
+ */
+.sc-age {
+  display: grid;
+  gap: var(--ds-space-xs);
+  padding-top: var(--ds-space-xl);
+}
+
+.sc-age__track {
+  position: relative;
+  height: 2rem;
+  border-radius: 6px;
+  background: var(--ds-color-bg-subtle);
+  border: 1px solid var(--ds-color-border-subtle);
+}
+
+.sc-age__zone {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 50%;
+  border-radius: 5px 0 0 5px;
+  background: var(--ds-color-feedback-warning-bg);
+  border-inline-end: 2px dashed var(--ds-color-feedback-warning-icon);
+}
+
+.sc-age__pin {
+  position: absolute;
+  inset-inline-start: var(--sc-at);
+  top: -0.375rem;
+  bottom: -0.375rem;
+  width: 3px;
+  margin-inline-start: -1.5px;
+  border-radius: 2px;
+  background: var(--ds-color-text-primary);
+}
+
+.sc-age__pin-label {
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding-bottom: var(--ds-space-2xs);
+  white-space: nowrap;
+  color: var(--ds-color-text-primary);
+  font: var(--ds-text-label-sm-font-weight) var(--ds-text-label-sm-font-size) /
+    var(--ds-text-label-sm-line-height) var(--ds-font-sans);
+}
+
+/* The ticks under the track, each at its share of the four years; the first and last stay inside. */
+.sc-age__scale {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  height: 1.5em;
+  color: var(--ds-color-text-secondary);
+  font: var(--ds-text-body-sm-font-weight) var(--ds-text-body-sm-font-size) /
+    var(--ds-text-body-sm-line-height) var(--ds-font-sans);
+}
+
+.sc-age__scale li {
+  position: absolute;
+  inset-inline-start: var(--sc-at);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.sc-age__scale li:first-child {
+  transform: none;
+}
+
+.sc-age__scale li:last-child {
+  transform: translateX(-100%);
+}
+
+.sc-key--zone {
+  flex: none;
+  background: var(--ds-color-feedback-warning-bg);
+  border: 2px dashed var(--ds-color-feedback-warning-icon);
+}
+
+/* Rows of a label, a bar and its figure (`turnover-diagram`), all bars on one scale. */
+.sc-rows {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  gap: var(--ds-space-sm) var(--ds-space-md);
+  align-items: center;
+}
+
+.sc-rows__row {
+  display: contents;
+}
+
+.sc-rows__label,
+.sc-rows__value {
+  color: var(--ds-color-text-secondary);
+  font: var(--ds-text-body-sm-font-weight) var(--ds-text-body-sm-font-size) /
+    var(--ds-text-body-sm-line-height) var(--ds-font-sans);
+  white-space: nowrap;
+}
+
+.sc-rows__value {
+  color: var(--ds-color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-rows__track {
+  display: flex;
+  gap: 2px;
+  width: var(--sc-size);
+  height: 0.875rem;
+}
+
+.sc-rows__bar {
+  flex: 1 1 0;
+  border-radius: 4px;
+}
+
+.sc-rows__bar--accent {
+  background: var(--ds-color-text-link);
+}
+
+.sc-rows__bar--neutral {
+  background: var(--ds-color-border-strong);
+}
+
+.sc-tender {
+  display: block;
+}
+
+/*
+ * How complete the list is over time (`coverage-timeline`): October 2023 to 2025 hatched in the
+ * warning tint, 2026 solid. The parts are about as long as the time they cover (26 and 12 months).
+ */
+.sc-coverage {
+  display: flex;
+  gap: 2px;
+  height: 2rem;
+}
+
+.sc-coverage__part {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--ds-space-sm);
+  overflow: hidden;
+  white-space: nowrap;
+  font: var(--ds-text-label-sm-font-weight) var(--ds-text-label-sm-font-size) /
+    var(--ds-text-label-sm-line-height) var(--ds-font-sans);
+}
+
+.sc-coverage__part--partial {
+  flex: 26 1 0;
+  border-radius: 6px 0 0 6px;
+  color: var(--ds-color-feedback-warning-fg);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ds-color-feedback-warning-bg) 0 6px,
+    var(--ds-color-bg-subtle) 6px 12px
+  );
+  border: 1px solid var(--ds-color-feedback-warning-border);
+}
+
+.sc-coverage__part--complete {
+  flex: 12 1 0;
+  border-radius: 0 6px 6px 0;
+  color: var(--ds-color-feedback-success-fg);
+  background: var(--ds-color-feedback-success-bg);
+  border: 1px solid var(--ds-color-feedback-success-border);
+}
+
+.sc-coverage__ticks {
+  display: grid;
+  grid-template-columns: 26fr 12fr;
+  color: var(--ds-color-text-secondary);
+  font: var(--ds-text-body-sm-font-weight) var(--ds-text-body-sm-font-size) /
+    var(--ds-text-body-sm-line-height) var(--ds-font-sans);
+}
+
+.sc-key--partial {
+  flex: none;
+  margin-top: 0.2em;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ds-color-feedback-warning-bg) 0 3px,
+    var(--ds-color-bg-subtle) 3px 6px
+  );
+  border: 1px solid var(--ds-color-feedback-warning-border);
+}
+
+.sc-key--complete {
+  flex: none;
+  margin-top: 0.2em;
+  background: var(--ds-color-feedback-success-bg);
+  border: 1px solid var(--ds-color-feedback-success-border);
+}
