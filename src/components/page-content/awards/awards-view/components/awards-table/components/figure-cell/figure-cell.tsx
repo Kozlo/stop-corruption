@@ -39,10 +39,12 @@ const termText = ({
 /**
  * The price in whole euros, or a dash; a framework agreement says so below it
  * (its price is not one contract's), and so does a contract longer than a
- * year, how long it runs: the price is for all of it.
+ * year, how long it runs: the price is for all of it. A small procurement
+ * priced at 95% of its limit or more has the badge "at the limit" (read aloud
+ * with what limit).
  */
 const priceFigure = ({ row, locale, text }: FigureProps) => (
-  <Stack gap="xs">
+  <Stack gap="xs" align="end">
     <Text as="span">{row.price === null ? '—' : formatEuros({ amount: row.price, locale })}</Text>
     {row.framework && (
       <Text as="span" size="sm" tone="secondary">
@@ -53,6 +55,12 @@ const priceFigure = ({ row, locale, text }: FigureProps) => (
       <Text as="span" size="sm" tone="secondary">
         {termText({ termDays: row.termDays, locale, text })}
       </Text>
+    )}
+    {row.atLimit && (
+      <Badge tone="warning">
+        {text.atLimit}
+        <VisuallyHidden>{text.atLimitRest}</VisuallyHidden>
+      </Badge>
     )}
   </Stack>
 );

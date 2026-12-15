@@ -1,6 +1,7 @@
 import type { UiLabels } from '@nativefirst/ui';
 import type { PluralForms } from '@/types/i18n';
 import { enAbout } from '@/lib/i18n/en-about';
+import { enViews } from '@/lib/i18n/en-views';
 
 /**
  * The English dictionary. Its shape is the type of every other language
@@ -37,6 +38,7 @@ export const en = {
     footerNav: 'Footer',
     language: 'Language',
     home: 'Contracts',
+    views: 'Where to look',
     about: 'How to read this',
     externalLabel: 'opens in a new tab',
     footerSources: 'Sources',
@@ -114,6 +116,8 @@ export const en = {
         unstated: 'Not stated',
       },
       single: 'Only competitions with one tender',
+      limit: 'Only small procurements at their limit',
+      repeat: 'Only repeated single tenders',
       buyerKind: 'Kind of buyer',
       anyBuyerKind: 'Any',
       rangeFrom: 'from',
@@ -193,6 +197,9 @@ export const en = {
         other: 'for {count} months',
       } as PluralForms,
       noTurnover: 'no turnover',
+      // Under the price of a small procurement priced at 95% of its limit or more.
+      atLimit: 'at the limit',
+      atLimitRest: ' of a small procurement',
     },
     empty: {
       title: 'No contracts match',
@@ -249,4 +256,5 @@ export const en = {
     },
   },
   about: enAbout,
+  views: enViews,
 };

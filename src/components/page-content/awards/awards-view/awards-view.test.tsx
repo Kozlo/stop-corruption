@@ -36,6 +36,7 @@ const renderView = ({
     <AwardsView
       locale="en"
       text={en.awards}
+      views={en.views}
       externalLabel="opens in a new tab"
       query={withQuery}
       result={result}
@@ -62,6 +63,28 @@ describe('AwardsView', () => {
     expect(screen.getByText('Winner a')).toBeTruthy();
     expect(screen.getByText('Winner b')).toBeTruthy();
     expect(screen.getByText('Data up to 01/12/2026')).toBeTruthy();
+  });
+
+  it('explains a ready-made view when the filters are exactly its own, and links to its part of the views page', () => {
+    renderView({
+      result: page({ rows: [makeRow('a')] }),
+      withQuery: { ...query, winner: '', limit: true },
+    });
+    expect(screen.getByRole('note').textContent).toContain(en.views.items.limit.title);
+    expect(screen.getByRole('link', { name: en.views.aboutLink }).getAttribute('href')).toBe(
+      '/en/flags#limit'
+    );
+  });
+
+  it('offers the ready-made views, each with its own address, when the filters are no view', () => {
+    renderView({ result: page({ rows: [makeRow('a')] }) });
+    expect(screen.queryByRole('note')).toBeNull();
+    expect(
+      screen.getByRole('link', { name: en.views.items['young-single'].short }).getAttribute('href')
+    ).toBe('/en?age=1y&single=1');
+    expect(
+      screen.getByRole('link', { name: en.views.items.turnover.short }).getAttribute('href')
+    ).toBe('/en?share=whole&sort=share');
   });
 
   it('uses the singular for one contract', () => {

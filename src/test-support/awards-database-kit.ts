@@ -35,7 +35,15 @@ interface Fields {
   concluded?: string | null;
   contractStart?: string | null;
   contractEnd?: string | null;
+  legalBasis?: string | null;
+  nature?: string | null;
+  /** The procedure the row belongs to; default none (the notice then stands for it). */
+  procedure?: number;
+  /** The notice the row came from; default 1 (every row of one notice). */
+  notice?: number;
 }
+
+const uuidOf = (n: number): string => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 
 // A buyer with a number has a name too (the table's check).
 const buyerOf = ({ authorityId = null }: Fields) =>
@@ -55,6 +63,8 @@ const factsOf = ({
   concluded = null,
   contractStart = null,
   contractEnd = null,
+  legalBasis = null,
+  nature = null,
 }: Fields) => ({
   offers,
   procedureType,
@@ -63,11 +73,14 @@ const factsOf = ({
   concluded,
   contractStart,
   contractEnd,
+  legalBasis,
+  nature,
 });
 
 export const award = (fields: Fields) => ({
   id: `00000000-0000-0000-0000-${String(fields.n).padStart(12, '0')}:1:1:${fields.n}:0`,
-  noticeId: '00000000-0000-0000-0000-000000000001',
+  noticeId: uuidOf(fields.notice ?? 1),
+  procedureId: fields.procedure === undefined ? null : uuidOf(fields.procedure),
   noticeType: fields.noticeType ?? 'pil-award',
   day: '2026-06-01',
   decided: fields.decided === undefined ? '2026-06-01' : fields.decided,

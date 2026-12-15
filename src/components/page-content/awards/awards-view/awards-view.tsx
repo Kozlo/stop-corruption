@@ -1,15 +1,26 @@
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
-import { Breadcrumbs, Button, EmptyState, ListToolbar, Stack } from '@nativefirst/ui';
+import {
+  Alert,
+  Breadcrumbs,
+  Button,
+  EmptyState,
+  Link,
+  ListToolbar,
+  Stack,
+  Text,
+} from '@nativefirst/ui';
 import { AwardsFilters, AwardsForm, AwardsListPage, AwardsSort } from './components/awards-form';
 import { AwardsPagination } from './components/awards-pagination';
 import { AwardsSummary } from './components/awards-summary';
 import { IntroFacts } from './components/intro-facts';
 import { AwardsTable } from './components/awards-table';
-import { awardsQueryToParams } from '@/lib/awards-query';
+import { AWARD_VIEW_IDS } from '@/constants/award-views';
+import { awardsQueryToParams, viewHref } from '@/lib/awards-query';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 import type { AwardsPage, AwardsQuery } from '@/types/award';
+import { viewOf } from '@/utils/award-view';
 import { buildQueryString } from '@/utils/build-query-string';
 import type { EntityHeading } from '@/utils/entity-heading';
 import { pluralise } from '@/utils/pluralise';
@@ -43,6 +54,55 @@ const emptyState = ({ text, basePath }: { text: Dictionary['awards']; basePath: 
   />
 );
 
+/**
+ * Above the list: when its filters are exactly one ready-made view's, why that
+ * view can matter and why a contract in it may be in order, with the way to the
+ * page of all views; otherwise one line of links to the views.
+ */
+const viewNote = ({
+  query,
+  views,
+  basePath,
+}: {
+  query: AwardsQuery;
+  views: Dictionary['views'];
+  basePath: string;
+}) => {
+  const id = viewOf({ query });
+  const viewsHref = `${basePath}/flags`;
+  if (id === null) {
+    return (
+      <Stack direction="row" gap="sm" align="center" wrap as="nav" aria-label={views.title}>
+        <Text as="span" size="sm" tone="secondary">
+          {views.quick}
+        </Text>
+        {AWARD_VIEW_IDS.map((view) => (
+          <Button key={view} variant="secondary" size="sm" href={viewHref({ basePath, id: view })}>
+            {views.items[view].short}
+          </Button>
+        ))}
+      </Stack>
+    );
+  }
+  const item = views.items[id];
+  return (
+    <Alert tone="info" role="note" title={item.title}>
+      <Stack gap="xs">
+        <Text>{item.why}</Text>
+        <Text tone="secondary">{item.innocent}</Text>
+        <Stack direction="row" gap="lg" wrap>
+          <Link as={NextLink} href={`${viewsHref}#${id}`} underline="always">
+            {views.aboutLink}
+          </Link>
+          <Link as={NextLink} href={viewsHref} underline="always">
+            {views.allViews}
+          </Link>
+        </Stack>
+      </Stack>
+    </Alert>
+  );
+};
+
 /** The columns a company's or a buyer's page leaves out: the name its title already gives. */
 const hiddenColumns = ({ query }: { query: AwardsQuery }): Array<'winner' | 'authority'> => [
   ...(query.winnerId === undefined ? [] : ['winner' as const]),
@@ -58,6 +118,7 @@ const hiddenColumns = ({ query }: { query: AwardsQuery }): Array<'winner' | 'aut
 export const AwardsView = ({
   locale,
   text,
+  views,
   externalLabel,
   query,
   result,
@@ -68,6 +129,8 @@ export const AwardsView = ({
 }: {
   locale: Locale;
   text: Dictionary['awards'];
+  /** The names and explanations of the ready-made views. */
+  views: Dictionary['views'];
   externalLabel: string;
   query: AwardsQuery;
   result: AwardsPage;
@@ -82,15 +145,6 @@ export const AwardsView = ({
   const params = awardsQueryToParams(query);
   // The fields are uncontrolled: a new key per query makes them show it again after Clear or Back.
   const formKey = JSON.stringify(params);
-  const facts = (
-    <IntroFacts
-      day={importedDay}
-      today={today}
-      locale={locale}
-      text={text}
-      aboutHref={`${basePath}/about`}
-    />
-  );
   return (
     <AwardsForm basePath={basePath}>
       <AwardsListPage
@@ -100,7 +154,14 @@ export const AwardsView = ({
         banner={
           <Stack gap="lg">
             {entity && panel}
-            {facts}
+            <IntroFacts
+              day={importedDay}
+              today={today}
+              locale={locale}
+              text={text}
+              aboutHref={`${basePath}/about`}
+            />
+            {viewNote({ query, views, basePath })}
           </Stack>
         }
         resultsLabel={text.resultsLabel}

@@ -1,5 +1,6 @@
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import { lvAbout } from '@/lib/i18n/lv-about';
+import { lvViews } from '@/lib/i18n/lv-views';
 
 export const lv: Dictionary = {
   ui: {
@@ -31,6 +32,7 @@ export const lv: Dictionary = {
     footerNav: 'Kājene',
     language: 'Valoda',
     home: 'Līgumi',
+    views: 'Kur skatīties',
     about: 'Kā to lasīt',
     externalLabel: 'atveras jaunā cilnē',
     footerSources: 'Avoti',
@@ -109,6 +111,8 @@ export const lv: Dictionary = {
         unstated: 'Nav norādīts',
       },
       single: 'Tikai konkursi ar vienu pretendentu',
+      limit: 'Tikai mazie iepirkumi pie robežas',
+      repeat: 'Tikai atkārtoti viens pretendents',
       buyerKind: 'Pasūtītāja veids',
       anyBuyerKind: 'Jebkurš',
       rangeFrom: 'no',
@@ -191,6 +195,8 @@ export const lv: Dictionary = {
         other: 'uz {count} mēnešiem',
       },
       noTurnover: 'bez apgrozījuma',
+      atLimit: 'pie robežas',
+      atLimitRest: ' mazajam iepirkumam',
     },
     empty: {
       title: 'Nekas netika atrasts',
@@ -248,4 +254,5 @@ export const lv: Dictionary = {
     },
   },
   about: lvAbout,
+  views: lvViews,
 };

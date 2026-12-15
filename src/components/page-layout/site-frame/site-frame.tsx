@@ -27,6 +27,7 @@ export const SiteFrame = ({
         locale={locale}
         items={[
           { label: text.home, href: `/${locale}` },
+          { label: text.views, href: `/${locale}/flags` },
           { label: text.about, href: `/${locale}/about` },
         ]}
         labels={{ mainNav: text.mainNav, menu: text.menu, language: text.language }}
@@ -54,6 +55,7 @@ export const SiteFrame = ({
           {
             title: text.footerProject,
             links: [
+              { label: text.views, href: `/${locale}/flags` },
               { label: text.about, href: `/${locale}/about` },
               { label: text.sourceRepo, href: REPO_URL, external: true },
             ],

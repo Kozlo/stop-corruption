@@ -49,6 +49,17 @@ describe('the fixture rows of the kind of procedure and the term', () => {
     );
   });
 
+  it('answer "at the limit" and "repeated single tenders"', () => {
+    expect(names({ limit: true })).toEqual([
+      'Sabiedrība ar ierobežotu atbildību "JAUNAIS SPĒLMANIS"',
+    ]);
+    const repeated = listFixtureAwards({ query: { ...ALL, repeat: true } });
+    expect(repeated.total).toBe(3);
+    expect(new Set(repeated.rows.map((row) => row.winnerName))).toEqual(
+      new Set(['Sabiedrība ar ierobežotu atbildību "VIENĪGAIS PIEDĀVĀTĀJS"'])
+    );
+  });
+
   it('compare one year’s part of a long contract, and a contract with no end whole', () => {
     const double = names({ share: 'double' }).join();
     expect(double).toMatch(/TRĪSGADU APKOPE/);

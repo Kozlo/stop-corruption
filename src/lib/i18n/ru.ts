@@ -1,5 +1,6 @@
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import { ruAbout } from '@/lib/i18n/ru-about';
+import { ruViews } from '@/lib/i18n/ru-views';
 
 /**
  * Russian. The site's name, "Фильтры" and "Применить фильтры" come from the old
@@ -36,6 +37,7 @@ export const ru: Dictionary = {
     footerNav: 'Нижняя часть страницы',
     language: 'Язык',
     home: 'Договоры',
+    views: 'Куда смотреть',
     about: 'Как это читать',
     externalLabel: 'открывается в новой вкладке',
     footerSources: 'Источники',
@@ -113,6 +115,8 @@ export const ru: Dictionary = {
         unstated: 'Не указан',
       },
       single: 'Только конкурсы с одним участником',
+      limit: 'Только малые закупки у предела',
+      repeat: 'Только повторный единственный участник',
       buyerKind: 'Вид заказчика',
       anyBuyerKind: 'Любой',
       rangeFrom: 'от',
@@ -198,6 +202,8 @@ export const ru: Dictionary = {
         other: 'на {count} месяца',
       },
       noTurnover: 'без оборота',
+      atLimit: 'у предела',
+      atLimitRest: ' малой закупки',
     },
     empty: {
       title: 'Ничего не найдено',
@@ -255,4 +261,5 @@ export const ru: Dictionary = {
     },
   },
   about: ruAbout,
+  views: ruViews,
 };

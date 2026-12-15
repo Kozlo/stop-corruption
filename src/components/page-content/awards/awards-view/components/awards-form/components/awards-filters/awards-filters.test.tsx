@@ -28,6 +28,15 @@ describe('AwardsFilters', () => {
     expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('5000');
   });
 
+  it('checks "at the limit" and "repeated single tenders" when the address sets them, and posts 1', () => {
+    const { container } = renderFilters({ ...base, limit: true });
+    const limit = container.querySelector<HTMLInputElement>('input[name="limit"]');
+    const repeat = container.querySelector<HTMLInputElement>('input[name="repeat"]');
+    expect(limit?.checked).toBe(true);
+    expect(limit?.value).toBe('1');
+    expect(repeat?.checked).toBe(false);
+  });
+
   it('draws each from–to pair as one named group whose inputs post the same names as before', () => {
     const { container } = renderFilters({
       ...base,

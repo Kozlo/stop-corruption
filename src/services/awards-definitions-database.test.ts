@@ -3,11 +3,12 @@ import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { awards } from '@/lib/schema';
-import { ONE_TENDER, PROCEDURE_KIND, TERM_DAYS, YEAR_PRICE } from '@/services/awards';
+import { AT_LIMIT, ONE_TENDER, PROCEDURE_KIND, TERM_DAYS, YEAR_PRICE } from '@/services/awards';
 import { award, database, testState } from '@/test-support/awards-database-kit';
 import { openTestDatabase } from '@/test-support/test-database';
 import { contractTermDays, yearPart } from '@/utils/contract-term';
 import { isOneTender, procedureKind } from '@/utils/procedure-kind';
+import { isAtSmallLimit } from '@/utils/small-limit';
 
 // The SQL definitions in `awards.ts` and the TypeScript ones in `src/utils`
 // (which the row's badge and the browser checks use) give the same answer on
@@ -114,5 +115,42 @@ describe('the SQL and the TypeScript definitions', () => {
     expect(new Set(answered.map((answer) => answer.kind)).size).toBe(3);
     expect(answered.some((answer) => answer.oneTender)).toBe(true);
     expect(answered.some((answer) => Number(answer.termDays) > 380)).toBe(true);
+  });
+});
+
+const LEGAL_BASES = [null, 'law-9', 'pil-under'];
+const NATURES = [null, 'supplies', 'services', 'works'];
+// Around both limits' 95% (39,900 and 161,500), and far from them.
+const PRICES = [
+  null,
+  1000,
+  39_899.99,
+  39_900,
+  41_999,
+  45_000,
+  161_499.99,
+  161_500,
+  169_999,
+  500_000,
+];
+
+const limitRows = LEGAL_BASES.flatMap((legalBasis) =>
+  NATURES.flatMap((nature) => PRICES.map((price) => ({ legalBasis, nature, price })))
+).map((facts, index) => award({ n: index + 1, ...facts }));
+
+describe('the mark "at the limit"', () => {
+  it('is the same in SQL and in TypeScript', async () => {
+    await database().insert(awards).values(limitRows);
+    const answered = await database()
+      .select({ id: awards.id, atLimit: sql<boolean>`coalesce(${AT_LIMIT}, false)` })
+      .from(awards);
+    expect(answered).toHaveLength(limitRows.length);
+    const byId = new Map(limitRows.map((row) => [row.id, row]));
+    for (const answer of answered) {
+      const row = byId.get(answer.id);
+      if (row === undefined) throw new Error(`No row ${answer.id}`);
+      expect(answer.atLimit, answer.id).toBe(isAtSmallLimit(row));
+    }
+    expect(answered.filter((answer) => answer.atLimit).length).toBeGreaterThan(4);
   });
 });
