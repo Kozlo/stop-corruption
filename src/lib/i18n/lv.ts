@@ -26,7 +26,7 @@ export const lv: Dictionary = {
   },
   frame: {
     skipToContent: 'Pāriet uz galveno saturu',
-    mainNav: 'Galvenā',
+    mainNav: 'Galvenā navigācija',
     menu: 'Izvēlne',
     footerNav: 'Kājene',
     language: 'Valoda',
@@ -44,7 +44,7 @@ export const lv: Dictionary = {
   },
   status: {
     notFoundTitle: 'Lapa nav atrasta',
-    notFoundDescription: 'Lapa var būt pārvietota, vai adresē ir drukas kļūda.',
+    notFoundDescription: 'Lapa var būt pārvietota vai adresē ir drukas kļūda.',
     goHome: 'Uz līgumu sarakstu',
     errorTitle: 'Kaut kas nogāja greizi',
     errorDescription: 'Lapu neizdevās parādīt. Pamēģiniet vēlreiz pēc brīža.',
@@ -64,7 +64,7 @@ export const lv: Dictionary = {
     },
     freshness: {
       current: 'Dati līdz {date}',
-      stale: 'Dati nav atjaunoti kopš {date}: jaunākie paziņojumi var trūkt.',
+      stale: 'Dati nav atjaunoti kopš {date}: var trūkt jaunāko paziņojumu.',
       none: 'Dati vēl nav ielādēti.',
     },
     intro: {
@@ -92,7 +92,7 @@ export const lv: Dictionary = {
       shares: {
         half: 'Vismaz puse no apgrozījuma',
         whole: 'Vismaz viss apgrozījums',
-        double: 'Vismaz divreiz apgrozījums',
+        double: 'Vismaz divreiz lielāks par apgrozījumu',
       },
       more: 'Vairāk filtru',
       offers: 'Pretendentu skaits',
@@ -129,8 +129,8 @@ export const lv: Dictionary = {
         'decided-asc': 'Lēmums: vecākie vispirms',
         'price-desc': 'Līgumcena: lielākā vispirms',
         'price-asc': 'Līgumcena: mazākā vispirms',
-        'offers-asc': 'Pretendenti: mazāk vispirms',
-        'offers-desc': 'Pretendenti: vairāk vispirms',
+        'offers-asc': 'Pretendentu skaits: mazākais vispirms',
+        'offers-desc': 'Pretendentu skaits: lielākais vispirms',
         'registered-desc': 'Uzvarētāja reģistrācija: jaunākie vispirms',
         'registered-asc': 'Uzvarētāja reģistrācija: vecākie vispirms',
         'winner-asc': 'Uzvarētājs: A–Z',
@@ -194,10 +194,10 @@ export const lv: Dictionary = {
     },
     empty: {
       title: 'Nekas netika atrasts',
-      description: 'Mēģiniet ar mazāk filtriem vai citu nosaukumu.',
+      description: 'Mēģiniet ar mazāk filtru vai citu nosaukumu.',
     },
     entity: {
-      company: 'Līgumi, ko šis uzņēmums ir uzvarējis, un tā skaitļi no Uzņēmumu reģistra.',
+      company: 'Līgumi, ko ieguvis šis uzņēmums, un tā skaitļi no Uzņēmumu reģistra.',
       buyer:
         'Līgumi, ko šis pasūtītājs ir piešķīris, un cik bieži tā konkursos bija viens pretendents.',
       between: '{winner} un {buyer}',
@@ -230,12 +230,12 @@ export const lv: Dictionary = {
         contracts: 'Līgumi sarakstā',
         winners: 'Dažādi uzvarētāji',
         oneTender: 'Konkursi ar vienu pretendentu',
-        oneTenderOf: '{single} no {stated} konkursiem',
+        oneTenderOf: 'konkursi: {single} no {stated}',
         keySingle: 'Viens pretendents: {count}',
         keyRest: 'Divi vai vairāk: {count}',
         oneTenderNone: 'Nevienā konkursā nav norādīts pretendentu skaits.',
         oneTenderNote:
-          'Šī daļa ir skaitīta konkursiem, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — tām pašām rindām, kurām tiek piešķirta atzīme “viens pretendents”. Tiešās piešķiršanas, ietvarlīgumi un rindas bez procedūras veida tajā nav iekļauti.',
+          'Šī daļa ir aprēķināta no konkursiem, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — no tām pašām rindām, kurām tiek dota atzīme “viens pretendents”. Līgumi bez izsludināšanas, ietvarlīgumi un rindas bez procedūras veida tajā nav iekļauti.',
         empty: 'Sarakstā nav līgumu ar numuru {id}.',
       },
     },
