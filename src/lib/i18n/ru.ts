@@ -21,6 +21,10 @@ export const ru: Dictionary = {
     photos: 'Фото: {count}',
     photosOne: 'Фото: 1',
     photoCount: '{index} из {count}',
+    scheme: 'Цветовая схема',
+    schemeSystem: 'Системная',
+    schemeLight: 'Светлая',
+    schemeDark: 'Тёмная',
   },
   site: {
     name: 'Антикоррупционная база данных',

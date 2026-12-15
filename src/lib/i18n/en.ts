@@ -22,6 +22,10 @@ export const en = {
     photos: '{count} photos',
     photosOne: '1 photo',
     photoCount: '{index} of {count}',
+    scheme: 'Colour scheme',
+    schemeSystem: 'System',
+    schemeLight: 'Light',
+    schemeDark: 'Dark',
   } satisfies UiLabels,
   site: {
     name: 'Anti-Corruption Database',
