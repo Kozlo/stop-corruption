@@ -90,6 +90,23 @@ const awardColumns = ({
 ];
 
 /**
+ * The columns less the hidden ones. The winner heads each row (and each card on a phone); with
+ * the winner left out, the buyer does, and with both left out the decision date.
+ */
+const visibleColumns = ({
+  columns,
+  hidden,
+}: {
+  columns: Array<TableColumn<AwardRow>>;
+  hidden: Array<'winner' | 'authority'>;
+}): Array<TableColumn<AwardRow>> => {
+  const shown = columns.filter((column) => !hidden.some((key) => key === column.key));
+  if (shown.some((column) => column.rowHeader)) return shown;
+  const head = shown.some((column) => column.key === 'authority') ? 'authority' : 'decided';
+  return shown.map((column) => (column.key === head ? { ...column, rowHeader: true } : column));
+};
+
+/**
  * The rows, as a table that cards on a phone. The rows are already in the
  * order of `sort`; each sortable header is a link that keeps the filters
  * (`getSortHref`), so sorting needs no script.
@@ -134,8 +151,9 @@ export const AwardsTable = ({
         direction: wanted === 'ascending' ? 'asc' : 'desc',
       })
     }
-    columns={awardColumns({ text, buyerKinds, externalLabel, locale }).filter(
-      (column) => !hidden.some((key) => key === column.key)
-    )}
+    columns={visibleColumns({
+      columns: awardColumns({ text, buyerKinds, externalLabel, locale }),
+      hidden,
+    })}
   />
 );

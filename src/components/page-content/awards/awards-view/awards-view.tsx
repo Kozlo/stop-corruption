@@ -43,6 +43,12 @@ const emptyState = ({ text, basePath }: { text: Dictionary['awards']; basePath: 
   />
 );
 
+/** The columns a company's or a buyer's page leaves out: the name its title already gives. */
+const hiddenColumns = ({ query }: { query: AwardsQuery }): Array<'winner' | 'authority'> => [
+  ...(query.winnerId === undefined ? [] : ['winner' as const]),
+  ...(query.authorityId === undefined ? [] : ['authority' as const]),
+];
+
 /**
  * The list page's body. The form is a plain GET form to the page itself, so
  * filters, sort and page are in the address. The sort links in the table
@@ -142,6 +148,7 @@ export const AwardsView = ({
           rows={result.rows}
           sort={query.sort}
           direction={query.direction}
+          hidden={hiddenColumns({ query })}
           getSortHref={({ sort, direction }) =>
             `${basePath}${buildQueryString({ params: awardsQueryToParams({ ...query, sort, direction, page: 1 }) })}`
           }
