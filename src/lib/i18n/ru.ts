@@ -150,7 +150,6 @@ export const ru: Dictionary = {
       price: 'Цена договора, € без НДС',
       offers: 'Участники',
       decided: 'Решение',
-      tender: 'Закупка',
       eis: 'EIS',
       eisFor: 'EIS: {authority}',
       person: 'Физическое лицо',
