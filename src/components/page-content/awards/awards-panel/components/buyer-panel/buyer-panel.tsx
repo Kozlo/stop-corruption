@@ -1,57 +1,80 @@
-import { DescriptionList, Section, Text } from '@nativefirst/ui';
+import { Alert, DescriptionList, Section, StatList, Text } from '@nativefirst/ui';
+import { TenderShareBar } from './components/tender-share-bar';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { BuyerFacts } from '@/types/award';
 import { formatPercent } from '@/utils/format-date';
 import { formatMessage } from '@/utils/format-message';
 
 /**
- * What the list says about one buyer, above the list of its contracts: the
- * name its latest award states, the number, how many contracts and how many
- * different winners, and the share of its competitions (not frameworks) that
- * state a number of tenders and state one: the rows the mark is given to, as
- * the Procurement Monitoring Bureau counts them, and the panel says so. A number with no contracts says so and shows nothing else.
+ * What the list says about one buyer, under the page's title (its name) and above the list of
+ * its contracts: how many contracts and how many different winners, and the share of its
+ * competitions (not frameworks) that state a number of tenders and state one, as a figure and a
+ * bar: the rows the mark is given to, as the Procurement Monitoring Bureau counts them, and the
+ * panel says so. A number with no contracts says so and shows nothing else.
  */
 export const BuyerPanel = ({
+  title,
   facts,
   locale,
   text,
 }: {
+  /** The card's heading: "At a glance", or the buyer's name beside a company's card. */
+  title: string;
   facts: BuyerFacts;
   locale: string;
   text: Dictionary['awards']['panel']['buyer'];
 }) => {
   if (facts.contracts === 0) {
     return (
-      <Section title={facts.authorityId} headingLevel={2} surface="card">
-        <Text>{formatMessage({ template: text.empty, values: { id: facts.authorityId } })}</Text>
-      </Section>
+      <Alert tone="info" role="note">
+        {formatMessage({ template: text.empty, values: { id: facts.authorityId } })}
+      </Alert>
     );
   }
-  const oneTender =
-    facts.withOffers === 0
-      ? text.oneTenderNone
-      : formatMessage({
-          template: text.oneTenderValue,
-          values: {
-            share: formatPercent({ share: facts.singleOffer / facts.withOffers, locale }),
-            single: facts.singleOffer,
-            stated: facts.withOffers,
-          },
-        });
+  const counted = facts.withOffers > 0;
   return (
-    <Section title={facts.name ?? facts.authorityId} headingLevel={2} surface="card">
-      <DescriptionList
-        layout="grid"
+    <Section title={title} headingLevel={2} headingSize="sm" surface="card">
+      <StatList
+        variant="divided"
         items={[
-          { key: 'number', term: text.number, description: facts.authorityId },
           {
             key: 'contracts',
-            term: text.contracts,
-            description: facts.contracts.toLocaleString(locale),
+            label: text.contracts,
+            value: facts.contracts.toLocaleString(locale),
           },
-          { key: 'winners', term: text.winners, description: facts.winners.toLocaleString(locale) },
-          { key: 'oneTender', term: text.oneTender, description: oneTender },
+          { key: 'winners', label: text.winners, value: facts.winners.toLocaleString(locale) },
+          {
+            key: 'oneTender',
+            label: text.oneTender,
+            value: counted
+              ? formatPercent({ share: facts.singleOffer / facts.withOffers, locale })
+              : '—',
+            description: counted
+              ? formatMessage({
+                  template: text.oneTenderOf,
+                  values: { single: facts.singleOffer, stated: facts.withOffers },
+                })
+              : text.oneTenderNone,
+          },
         ]}
+      />
+      {counted && (
+        <TenderShareBar
+          single={facts.singleOffer}
+          stated={facts.withOffers}
+          singleLabel={formatMessage({
+            template: text.keySingle,
+            values: { count: facts.singleOffer },
+          })}
+          restLabel={formatMessage({
+            template: text.keyRest,
+            values: { count: facts.withOffers - facts.singleOffer },
+          })}
+        />
+      )}
+      <DescriptionList
+        layout="grid"
+        items={[{ key: 'number', term: text.number, description: facts.authorityId }]}
       />
       {/* Also when no competition is counted: the note says what is counted and what is left out. */}
       <Text size="sm" tone="secondary">

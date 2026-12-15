@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { SchemeScript } from '@nativefirst/ui';
 import '@nativefirst/ui/styles.css';
 import '@/app/globals.css';
 import { MessagesProvider } from '@/components/providers/messages-provider';
@@ -30,8 +31,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   if (!isLocale(locale)) notFound();
   const dictionary = await getDictionary(locale);
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       <body>
+        {/* First in the body, so it runs before anything is painted: a route file may hold no
+            `<head>`. It sets the visitor's stored scheme on <html>, hence suppressHydrationWarning. */}
+        <SchemeScript />
         <AppProviders labels={dictionary.ui}>
           <MessagesProvider messages={{ locale, status: dictionary.status }}>
             <SiteFrame locale={locale} siteName={dictionary.site.name} text={dictionary.frame}>

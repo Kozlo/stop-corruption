@@ -31,6 +31,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const page = await context.newPage();
     await page.goto('/en');
     await page.getByText('More filters').click();
+    // The panel opens with an animation: measure once it has finished.
+    await page
+      .locator('form')
+      .evaluate((form) =>
+        Promise.all(form.getAnimations({ subtree: true }).map((a) => a.finished))
+      );
 
     // Each pair stands side by side, the dates too: one half beside the other, not over it.
     for (const group of ['Contract price, €', 'Number of bidders', 'Decision date']) {

@@ -23,6 +23,13 @@ export const generateMetadata = async ({
 export default async function AboutPage({ params }: PageProps<'/[locale]/about'>) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { about, frame } = await getDictionary(locale);
-  return <AboutView text={about} externalLabel={frame.externalLabel} />;
+  const { about, awards, frame } = await getDictionary(locale);
+  return (
+    <AboutView
+      text={about}
+      table={awards.table}
+      locale={locale}
+      externalLabel={frame.externalLabel}
+    />
+  );
 }

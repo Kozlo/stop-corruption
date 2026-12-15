@@ -5,6 +5,7 @@ import { AwardsView } from './awards-view';
 import { en } from '@/lib/i18n/en';
 import { makeAwardRow } from '@/test-support/award-row';
 import type { AwardRow, AwardsPage, AwardsQuery } from '@/types/award';
+import type { EntityHeading } from '@/utils/entity-heading';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -22,11 +23,13 @@ const renderView = ({
   result,
   importedDay = '2026-12-01',
   panel = null,
+  entity = null,
   withQuery = query,
 }: {
   result: AwardsPage;
   importedDay?: string | null;
   panel?: ReactNode;
+  entity?: EntityHeading | null;
   withQuery?: AwardsQuery;
 }) =>
   render(
@@ -38,6 +41,7 @@ const renderView = ({
       result={result}
       importedDay={importedDay}
       today="2026-12-02"
+      entity={entity}
       panel={panel}
     />
   );
@@ -94,15 +98,30 @@ describe('AwardsView', () => {
     expect(link.getAttribute('href')).toContain('winner=Paraugs');
   });
 
+  it('titles the page with the company, with a way back to every contract, and shows its panel', () => {
+    renderView({
+      result: page({ rows: [makeRow('a')] }),
+      panel: <p>the panel</p>,
+      entity: { title: 'SIA "Alfa"', description: 'The company' },
+      withQuery: { ...query, winnerId: '40000000001' },
+    });
+    expect(screen.getByRole('heading', { level: 1, name: 'SIA "Alfa"' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: en.awards.entity.all }).getAttribute('href')).toBe(
+      '/en'
+    );
+    expect(screen.getByText('the panel')).toBeTruthy();
+  });
+
   it('shows the panel above the rows, and keeps the winner and the buyer in the form, the sort links and the page links', () => {
     const { container } = renderView({
       result: page({ rows: [makeRow('a')], pageCount: 2 }),
       panel: <p>the panel</p>,
+      entity: { title: 'Both', description: 'Between' },
       withQuery: { ...query, winnerId: '40000000001', authorityId: '90000000001' },
     });
     const text = container.textContent ?? '';
     expect(text.indexOf('the panel')).toBeGreaterThan(-1);
-    expect(text.indexOf('the panel')).toBeLessThan(text.indexOf('Winner a'));
+    expect(text.indexOf('the panel')).toBeLessThan(text.indexOf(en.awards.table.price));
     const hidden = (name: string) =>
       container.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`)?.value;
     expect(hidden('winnerId')).toBe('40000000001');

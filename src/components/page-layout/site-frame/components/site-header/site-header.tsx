@@ -2,9 +2,10 @@
 
 import NextLink from 'next/link';
 import { Suspense } from 'react';
-import { AppHeader, Link } from '@nativefirst/ui';
+import { AppHeader, Link, SchemeSwitch, Stack } from '@nativefirst/ui';
 import { LanguageSwitcher } from './components/language-switcher';
 import { LanguageSwitcherWithQuery } from './components/language-switcher-with-query';
+import { SiteLogo } from '@/components/page-layout/site-frame/components/site-logo';
 import { useSiteHeader } from '@/hooks/site-header.hook';
 import type { Locale } from '@/lib/i18n/locales';
 
@@ -19,7 +20,7 @@ export interface SiteHeaderProps {
  * The sticky header. It is a client component to know the current page, for the marked link
  * and the language links. The language is a menu in the bar from `md`, and every language at
  * once in the foot of the phone menu (the package's guide: a menu there would open downward,
- * past the foot).
+ * past the foot). The colour scheme (System, Light, Dark) sits beside it, kept in the browser.
  */
 export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) => {
   const { currentHref } = useSiteHeader({
@@ -40,15 +41,25 @@ export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) 
       sticky
       logo={
         <Link as={NextLink} href={`/${locale}`} tone="inherit" underline="hover">
-          {appName}
+          <SiteLogo name={appName} />
         </Link>
       }
       items={items}
       currentHref={currentHref}
       navLabel={labels.mainNav}
       menuLabel={labels.menu}
-      wideActions={languages('menu')}
-      menuFoot={languages('switch')}
+      wideActions={
+        <Stack direction="row" gap="sm" align="center">
+          <SchemeSwitch />
+          {languages('menu')}
+        </Stack>
+      }
+      menuFoot={
+        <Stack gap="lg">
+          {languages('switch')}
+          <SchemeSwitch showText showLabel size="md" />
+        </Stack>
+      }
     />
   );
 };

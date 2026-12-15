@@ -1,7 +1,8 @@
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
-import { Footer, PageLayout } from '@nativefirst/ui';
+import { Footer, Link, PageLayout } from '@nativefirst/ui';
 import { SiteHeader } from './components/site-header';
+import { SiteLogo } from './components/site-logo';
 import { REPO_URL, SOURCE_URLS } from '@/constants/app';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
@@ -34,8 +35,13 @@ export const SiteFrame = ({
     footer={
       <Footer
         navLabel={text.footerNav}
-        brand={siteName}
-        bottom={text.footerNote}
+        logo={
+          <Link as={NextLink} href={`/${locale}`} tone="inherit" underline="hover">
+            <SiteLogo name={siteName} />
+          </Link>
+        }
+        tagline={text.footerTagline}
+        copyright={text.footerNote}
         externalLabel={text.externalLabel}
         columns={[
           {
