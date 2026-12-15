@@ -16,7 +16,7 @@ test('the list names its description, canonical address and its address in each 
   );
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /^Publiskie iepirkumi, kuros piešķirtas/
+    /^Visi publisko iepirkumu līgumu piešķīrumi Latvijā/
   );
   await expect(page).toHaveTitle('Piešķirtie līgumi | Pretkorupcijas datubāze');
 });

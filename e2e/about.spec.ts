@@ -8,12 +8,13 @@ test('the page that says how to read the data is in each language, with its own 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kā lasīt šos datus');
   await expect(page).toHaveTitle('Kā lasīt šos datus | Pretkorupcijas datubāze');
   await expect(page.getByRole('heading', { level: 2, name: 'Atzīmes' })).toBeVisible();
-  // The badges are quoted as the table shows them.
-  await expect(page.getByText('“līgums 2,0×”')).toBeVisible();
-  await expect(page.getByText('“bez apgrozījuma”')).toBeVisible();
+  // Each mark shows its badge as the table draws it; the long text is folded under "Sīkāk".
+  await expect(page.getByText('līgums 2,0×', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sīkāk' }).nth(1).click();
+  await expect(page.getByText('“bez apgrozījuma”', { exact: false })).toBeVisible();
   await page.goto('/en/about');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('How to read this data');
-  await expect(page.getByText('“contract 2.0×”')).toBeVisible();
+  await expect(page.getByText('contract 2.0×', { exact: true })).toBeVisible();
   await page.goto('/ru/about');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Как читать эти данные');
 });
