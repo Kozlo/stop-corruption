@@ -121,7 +121,7 @@ describe('AwardsView', () => {
     });
     const text = container.textContent ?? '';
     expect(text.indexOf('the panel')).toBeGreaterThan(-1);
-    expect(text.indexOf('the panel')).toBeLessThan(text.indexOf('Winner a'));
+    expect(text.indexOf('the panel')).toBeLessThan(text.indexOf(en.awards.table.price));
     const hidden = (name: string) =>
       container.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`)?.value;
     expect(hidden('winnerId')).toBe('40000000001');

@@ -151,7 +151,6 @@ export const en = {
       price: 'Contract price, € excl. VAT',
       offers: 'Bidders',
       decided: 'Decision',
-      tender: 'Tender',
       eis: 'EIS',
       eisFor: 'EIS: {authority}',
       person: 'Private person',

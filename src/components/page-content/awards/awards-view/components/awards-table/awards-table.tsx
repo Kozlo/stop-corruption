@@ -1,5 +1,5 @@
 import NextLink from 'next/link';
-import { Table, type TableColumn, type TableSortDirection } from '@nativefirst/ui';
+import { Stack, Table, Text, type TableColumn, type TableSortDirection } from '@nativefirst/ui';
 import { BuyerCell } from './components/buyer-cell';
 import { EisCell } from './components/eis-cell';
 import { FigureCell } from './components/figure-cell';
@@ -80,12 +80,13 @@ const awardColumns = ({
     sortable: true,
     defaultDirection: 'descending',
     nowrap: true,
-    render: (row) => formatDate({ day: row.decided, locale }),
-  },
-  {
-    key: 'tender',
-    header: text.tender,
-    render: (row) => <EisCell row={row} text={text} externalLabel={externalLabel} />,
+    // The tender's link sits under its decision date: a column of its own did not fit the page.
+    render: (row) => (
+      <Stack gap="xs">
+        <Text as="span">{formatDate({ day: row.decided, locale })}</Text>
+        {row.eisUrl && <EisCell row={row} text={text} externalLabel={externalLabel} />}
+      </Stack>
+    ),
   },
 ];
 
