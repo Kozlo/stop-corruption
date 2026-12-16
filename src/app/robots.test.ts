@@ -25,6 +25,11 @@ describe('robots.txt', () => {
     expect(disallowed('/ru?page=2&authorityId=EU-1&sort=price')).toBe(true);
   });
 
+  it('keeps every agent off the CSV download and the feeds', () => {
+    expect(disallowed('/api/awards/csv?lang=lv')).toBe(true);
+    expect(disallowed('/api/awards/feed?single=1&lang=en')).toBe(true);
+  });
+
   it('leaves the list and its other filters to the crawlers', () => {
     expect(disallowed('/lv')).toBe(false);
     expect(disallowed('/lv/about')).toBe(false);

@@ -224,11 +224,11 @@ tailored to auditors.
 | Ready-made views with explanations                           | Built on 15 December 2026: the page "Where to look" and a note above the list                         |
 | One buyer and one company meeting again with one tender      | Built on 15 December 2026 as a filter                                                                 |
 | Small purchases from one company that together pass a limit  | Measured (section 3). Waits for the owner: it adds prices up                                          |
-| A feed (RSS or Atom) of new contracts in any view            | Proposed: needs no account, unlike alerts                                                             |
+| A feed (RSS or Atom) of new contracts in any view            | Built on 16 December 2026: an Atom feed for any filter set, linked under the list and on each view    |
 | One winner's share of a buyer's contracts                    | Waits for a definition of a sum                                                                       |
 | Taxes paid and the tax office's rating beside the turnover   | Planned. Both are open data by registration number                                                    |
 | Who else submitted a tender                                  | Research first. The procurement system publishes yearly files of opened tenders, without prices       |
-| Download of the filtered rows                                | Planned, and the next step after the views                                                            |
+| Download of the filtered rows                                | Built on 16 December 2026: CSV, the first 5,000 rows in the list's order, headings in the language    |
 | A public API                                                 | To decide: for whom. The download comes first                                                         |
 | Companies that share an officer or an owner                  | On hold. It touches data about persons, and the law on public access to it changed in autumn 2026     |
 | Party donations joined to winners                            | On hold for the same reason. The donations database has no bulk file                                  |

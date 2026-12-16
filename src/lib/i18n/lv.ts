@@ -1,5 +1,6 @@
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import { lvAbout } from '@/lib/i18n/lv-about';
+import { lvDownload } from '@/lib/i18n/lv-download';
 import { lvViews } from '@/lib/i18n/lv-views';
 
 export const lv: Dictionary = {
@@ -255,4 +256,5 @@ export const lv: Dictionary = {
   },
   about: lvAbout,
   views: lvViews,
+  download: lvDownload,
 };
