@@ -242,17 +242,21 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   "small purchases that add up", the owner's exception of 2026-12-16): only a price that is the
   contract's own, each procedure once at its largest price. Anywhere else the rule of
   `docs/RESEARCH.md` section 3 holds: the site never sums prices.
-- **The winner's turnover next to the price** is read in one place, the
-  `report` join and `COMPARABLE` in `src/services/awards.ts`; the row, the
+- **The winner's turnover against the price** is read in one place, the
+  `report` join and `COMPARABLE` in `src/services/awards.ts`; the row's mark, the
   `share` filter and the `share` sort all use it, and `awards-fixture*.ts`
   repeats the rule for the browser checks. `awards-database.test.ts` runs the
   list's SQL on the test database (`src/test-support/test-database.ts`). A
   definition with a TypeScript twin in `src/utils` (one year's part of the price
   and the term, `contract-term.ts`; the kind of procedure and the mark "one
   tender", `procedure-kind.ts`) changes in both places, and
-  `awards-definitions-database.test.ts` fails until they agree. The
-  price, the turnover and the tenders cells are one component (`figure-cell`, with `kind`):
-  the table's `components/` folder was full at five entries.
+  `awards-definitions-database.test.ts` fails until they agree.
+- **A mark on a row** (since 2026-12-16) goes in the column "Worth a look",
+  `marks-cell`, written out in full, and nowhere else in the row: a figure's
+  cell says what the figure is and no more. A new mark is a badge there, in
+  the order of the columns before it. The price and the tenders cells are
+  one component (`figure-cell`, with `kind`): the table's `components/`
+  folder is full at five entries.
 - **An environment variable.** Add it to the zod schema in `src/lib/env.ts` and
   to `.env.example`, and read it through `env`, never `process.env` elsewhere.
   `src/instrumentation.ts` loads the schema at start, so a wrong value stops the
