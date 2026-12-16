@@ -18,6 +18,8 @@ const DEFAULTS: AwardsQuery = {
   share: undefined,
   procedure: undefined,
   single: undefined,
+  limit: undefined,
+  repeat: undefined,
   winnerId: undefined,
   authorityId: undefined,
   sort: 'decided',
@@ -39,6 +41,8 @@ const FULL = {
   share: 'whole',
   procedure: 'direct',
   single: '1',
+  limit: '1',
+  repeat: '1',
   sort: 'price',
   direction: 'asc',
   page: '3',
@@ -64,6 +68,8 @@ describe('parseAwardsQuery', () => {
       share: 'whole',
       procedure: 'direct',
       single: true,
+      limit: true,
+      repeat: true,
       sort: 'price',
       direction: 'asc',
       page: 3,
@@ -83,6 +89,8 @@ describe('parseAwardsQuery', () => {
       share: 'triple',
       procedure: 'tender',
       single: 'yes',
+      limit: 'on',
+      repeat: 'true',
       sort: 'random',
       direction: 'up',
       page: '0',
@@ -127,6 +135,24 @@ describe('parseAwardsQuery', () => {
       expect(parseAwardsQuery({ single: bad }).single).toBeUndefined();
     }
     expect(awardsQueryToParams({ ...DEFAULTS, single: false }).single).toBeUndefined();
+  });
+
+  it('reads "at the limit" and "repeated single tenders" only as `1`, and writes them back', () => {
+    expect(parseAwardsQuery({ limit: '1', repeat: '1' })).toMatchObject({
+      limit: true,
+      repeat: true,
+    });
+    for (const bad of ['0', 'yes', '1 ']) {
+      expect(parseAwardsQuery({ limit: bad, repeat: bad })).toMatchObject({
+        limit: undefined,
+        repeat: undefined,
+      });
+    }
+    expect(awardsQueryToParams({ ...DEFAULTS, limit: true, repeat: true })).toMatchObject({
+      limit: '1',
+      repeat: '1',
+    });
+    expect(awardsQueryToParams({ ...DEFAULTS, limit: false }).limit).toBeUndefined();
   });
 
   it('reads the two exact ids, and ignores one that is not an id', () => {

@@ -140,7 +140,7 @@ It proves the SQL, not Neon's server (its version, limits, timeouts).
 `02-guides/migrating-to-cache-components.md`). Every page is prerendered at build time
 as a static shell, and what depends on the request or on data that is not cached streams in
 behind a `Suspense` boundary. `yarn build:check` prints `◐` for `/[locale]` (`/lv`, `/en`,
-`/ru`) and for `/[locale]/[...rest]`, `ƒ` for `/api/import`, `/api/reports` and `/unknown-address`, `○` for
+`/ru`), for `/[locale]/flags` (its counts stream in) and for `/[locale]/[...rest]`, `ƒ` for `/api/import`, `/api/reports` and `/unknown-address`, `○` for
 robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no shell.
 
 - **The list page** (`(list)/page.tsx`) awaits `searchParams` below the boundary that
@@ -218,6 +218,12 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   view is made with `awardsQueryToParams`. The view's addresses are kept from crawlers in
   `robots.ts`, not by the page's metadata: `generateMetadata` reads no `searchParams`, which would
   take the title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
+- **A ready-made view** (the page "Where to look", `/flags`, and the note above the list):
+  its id in `AWARD_VIEW_IDS` (`src/constants/award-views.ts`), its filters and strength in
+  `AWARD_VIEWS` (`src/utils/award-view.ts`), and its text in `views.items` of every
+  dictionary. The list shows a view's note only when its filters are exactly the view's;
+  the counts are the list's own (`getViewCounts`). A view uses existing filters: a new
+  signal is a filter first (above).
 - **The winner's turnover next to the price** is read in one place, the
   `report` join and `COMPARABLE` in `src/services/awards.ts`; the row, the
   `share` filter and the `share` sort all use it, and `awards-fixture*.ts`

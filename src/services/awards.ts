@@ -16,12 +16,16 @@ import { QueryBuilder } from 'drizzle-orm/pg-core';
 import { cacheLife, cacheTag } from 'next/cache';
 import {
   AWARDS_CACHE_TAG,
+  AT_LIMIT_PERCENT,
   AWARDS_PAGE_SIZE,
   DAYS_PER_YEAR,
   DIRECT_PROCEDURE_TYPE,
   NO_LOT_FRAMEWORK,
+  REPEAT_MIN_PROCEDURES,
   REPORT_MAX_AGE_MONTHS,
   SHARE_FACTORS,
+  SMALL_PROCUREMENT_BASIS,
+  SMALL_PROCUREMENT_LIMITS,
   VOLUNTARY_NOTICE_SUFFIX,
   YEAR_TERM_MAX_DAYS,
 } from '@/constants/awards';
@@ -129,6 +133,30 @@ export const COUNTED_COMPETITION = sql`(${awards.procedureType} is not null and 
 /** The mark: a counted competition with exactly one tender. Null (not true) when a fact is unknown. */
 export const ONE_TENDER = sql`(${awards.offers} = 1 and ${COUNTED_COMPETITION})`;
 
+/*
+ * The mark "at the limit": a small procurement (legal basis `law-9`, Public
+ * Procurement Law section 9) whose price is at least 95% of the limit below
+ * which that procedure is allowed, 170,000 for works and 42,000 for goods and
+ * services. Multiplied on both sides, never divided. A row with no price, no
+ * stated nature or another legal basis is not marked (null, not true).
+ * `small-limit.ts` in `src/utils` is the same rule in TypeScript.
+ */
+const SMALL_LIMIT = sql`(case when ${awards.nature} = 'works' then ${SMALL_PROCUREMENT_LIMITS.works}::integer when ${awards.nature} is not null then ${SMALL_PROCUREMENT_LIMITS.other}::integer end)`;
+
+export const AT_LIMIT = sql`(${awards.legalBasis} = ${SMALL_PROCUREMENT_BASIS} and ${awards.price} * 100 >= ${SMALL_LIMIT} * ${AT_LIMIT_PERCENT})`;
+
+/*
+ * The filter "repeated single tenders": a row with the mark "one tender" whose
+ * buyer and winner (both by number) met in at least three different
+ * procedures with that mark, over every row the list holds. A procedure is its
+ * procedure id, or the notice where none is stated, so the lots of one
+ * procedure count once. Only counts, never prices.
+ *
+ * The inner `awards` is the subquery's own table: its columns bind there, and
+ * the pair on the left is the outer row's.
+ */
+const REPEATED = sql`(${ONE_TENDER} and (${awards.authorityId}, ${awards.winnerCompanyId}) in (select ${awards.authorityId}, ${awards.winnerCompanyId} from ${awards} where ${LISTED} and ${ONE_TENDER} and ${awards.authorityId} is not null and ${awards.winnerCompanyId} is not null group by 1, 2 having count(distinct coalesce(${awards.procedureId}, ${awards.noticeId})) >= ${REPEAT_MIN_PROCEDURES}))`;
+
 const SORT_COLUMNS: Record<AwardSort, AnyColumn | SQL> = {
   turnover: report.turnover,
   share: SHARE,
@@ -179,6 +207,12 @@ const isProcedureKind = (kind: ProcedureKind | undefined): SQL | undefined =>
 const hasOneTender = (single: boolean | undefined): SQL | undefined =>
   single === true ? ONE_TENDER : undefined;
 
+const isAtLimit = (limit: boolean | undefined): SQL | undefined =>
+  limit === true ? AT_LIMIT : undefined;
+
+const isRepeated = (repeat: boolean | undefined): SQL | undefined =>
+  repeat === true ? REPEATED : undefined;
+
 /** One winner's or one buyer's contracts, by exact id (an unset filter leaves every row in). */
 const exactly = ({ column, id }: { column: AnyColumn; id: string | undefined }): SQL | undefined =>
   id === undefined ? undefined : eq(column, id);
@@ -200,6 +234,8 @@ export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
     atLeastShare(query.share),
     isProcedureKind(query.procedure),
     hasOneTender(query.single),
+    isAtLimit(query.limit),
+    isRepeated(query.repeat),
     exactly({ column: awards.winnerCompanyId, id: query.winnerId }),
     exactly({ column: awards.authorityId, id: query.authorityId })
   );
@@ -242,6 +278,7 @@ const ROW = {
   procedureKind: PROCEDURE_KIND,
   // An unknown number of tenders makes the mark unknown (null): not marked.
   oneTender: sql<boolean>`coalesce(${ONE_TENDER}, false)`.mapWith(Boolean),
+  atLimit: sql<boolean>`coalesce(${AT_LIMIT}, false)`.mapWith(Boolean),
   // (A new `sql`: `mapWith` sets the decoder on the object it is called on.)
   termDays: sql`${TERM_DAYS}`.mapWith((days: number | string): number | null => Number(days)),
 };

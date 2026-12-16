@@ -31,6 +31,8 @@ const SPECIAL: AwardRow[] = [
     authorityName:
       'Valsts sabiedrība ar ierobežotu atbildību "Latvijas Nacionālais simfoniskais orķestris"',
     price: 41999,
+    // A small procurement at its limit: the mark "at the limit".
+    legalBasis: 'law-9',
     report: { start: '2026-04-02', end: '2026-08-31', turnover: 0, employees: 0 },
     offers: 1,
     decided: '2026-11-26',
@@ -139,21 +141,46 @@ const REPEAT_WINNER = {
 };
 const REPEAT_WINNER_INDEXES = [4, 17, 30];
 
+// Three generated rows (all in January, all for "Jelgavas pilsētas pašvaldība") go to one
+// company with one tender each: the filter "repeated single tenders" finds exactly these.
+const SINGLE_TENDER_WINNER = {
+  name: 'Sabiedrība ar ierobežotu atbildību "VIENĪGAIS PIEDĀVĀTĀJS"',
+  companyId: '40103999002',
+  registered: '2013-02-11',
+};
+const SINGLE_TENDER_INDEXES = [10, 20, 40];
+
+/** The winner of a generated row, and its one tender where the row is one of the three above. */
+const winnerOf = ({ index, n }: { index: number; n: number }) => {
+  if (SINGLE_TENDER_INDEXES.includes(index))
+    return {
+      winnerName: SINGLE_TENDER_WINNER.name,
+      winnerCompanyId: SINGLE_TENDER_WINNER.companyId,
+      registered: SINGLE_TENDER_WINNER.registered,
+      offers: 1,
+    };
+  if (REPEAT_WINNER_INDEXES.includes(index))
+    return {
+      winnerName: REPEAT_WINNER.name,
+      winnerCompanyId: REPEAT_WINNER.companyId,
+      registered: REPEAT_WINNER.registered,
+    };
+  const month = 1 + (index % 11);
+  return {
+    winnerName: `Sabiedrība ar ierobežotu atbildību "${WINNERS[index % 5]} ${n}"`,
+    winnerCompanyId: `4010${String(1000000 + n * 91).slice(-7)}`,
+    registered: `20${10 + (index % 14)}-${String(month).padStart(2, '0')}-1${index % 9}`,
+  };
+};
+
 const generated = (index: number): AwardRow => {
   const n = 10 + index;
   const repeated = REPEAT_WINNER_INDEXES.includes(index);
-  const month = 1 + (index % 11);
   const price = 5000 + ((index * 7919) % 90) * 4000;
-  const registered = `20${10 + (index % 14)}-${String(month).padStart(2, '0')}-1${index % 9}`;
   return row({
     n,
-    winnerName: repeated
-      ? REPEAT_WINNER.name
-      : `Sabiedrība ar ierobežotu atbildību "${WINNERS[index % 5]} ${n}"`,
-    winnerCompanyId: repeated
-      ? REPEAT_WINNER.companyId
-      : `4010${String(1000000 + n * 91).slice(-7)}`,
-    registered: repeated ? REPEAT_WINNER.registered : registered,
+    offers: index % 7 === 0 ? null : 1 + (index % 6),
+    ...winnerOf({ index, n }),
     authorityName: `${BUYERS[index % 5]}`,
     price,
     report: repeated
@@ -165,7 +192,6 @@ const generated = (index: number): AwardRow => {
             turnover: Math.round(price * (TURNOVER_PER_PRICE[index % 5] ?? 1)),
             employees: index % 6 === 0 ? null : 3 + index * 2,
           },
-    offers: index % 7 === 0 ? null : 1 + (index % 6),
     decided: `2026-${String(1 + (index % 10)).padStart(2, '0')}-${String(1 + (index % 27)).padStart(2, '0')}`,
   });
 };
