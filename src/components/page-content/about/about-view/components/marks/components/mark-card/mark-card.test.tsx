@@ -19,4 +19,19 @@ describe('MarkCard', () => {
     expect(container.textContent).toContain('First paragraph.');
     expect(container.textContent).toContain('Second paragraph.');
   });
+
+  it('leaves out "In the list" when the picture already shows what the list writes', () => {
+    const { container } = render(
+      <MarkCard
+        title="The kind of procedure"
+        summary="How the contract was awarded."
+        diagram={<p>picture</p>}
+        details={['First paragraph.']}
+        detailsFigure={<p>second picture</p>}
+        labels={{ inList: 'In the list', details: 'The details' }}
+      />
+    );
+    expect(container.textContent).not.toContain('In the list');
+    expect(container.textContent).toContain('second picture');
+  });
 });

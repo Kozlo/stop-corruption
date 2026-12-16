@@ -2,7 +2,8 @@
 export const enAbout = {
   metaTitle: 'How to read this data',
   title: 'How to read this data',
-  description: 'Where each figure comes from, what each mark means and what it does not mean.',
+  description:
+    'What the list holds, what each mark means and what it does not, and what is missing.',
   toc: 'On this page',
   steps: {
     notices: {
@@ -20,17 +21,17 @@ export const enAbout = {
   },
   what: {
     title: 'What this is',
-    body: 'Every public procurement contract award published by the Procurement Monitoring Bureau since 25 October 2023, one row per winner of each lot, joined to the Register of Enterprises’ open data. Updated every night.',
+    body: 'Every contract award the Procurement Monitoring Bureau has published since 25 October 2023, one row per winner of each lot, joined to the Register of Enterprises. Updated every night.',
     links:
-      'A winner’s name and a buyer’s name in the list are links to that company’s or that buyer’s own page, with its contracts. That page is titled with its name and starts with its figures: for a company, its facts from the register and its turnover by year; for a buyer, the number of its contracts, the number of different winners and the share of its competitions with one tender.',
+      'A winner’s or a buyer’s name in the list opens its own page, with its contracts and its figures.',
   },
   mark: {
     title: 'A mark is a question, not an answer',
-    body: 'The marks on this site point at contracts that may be worth a closer look. They are not evidence that anyone did anything wrong. A new company can be a spin-off of an old one; a small company can win a large contract together with subcontractors; one tender can be all a small market has. Before drawing any conclusion, read the procurement’s documents (the EIS link on each row) and ask the buyer.',
+    body: 'A mark points at a contract that may be worth a closer look. It is not evidence that anyone did anything wrong: each mark also has ordinary explanations, under “The details”. Before drawing a conclusion, read the procurement’s documents (the EIS link on each row) and ask the buyer.',
   },
   marks: {
     title: 'The marks',
-    lead: 'Each mark shows in the list as a small badge, as below. The figures in the pictures are made up.',
+    lead: 'In the list each mark is a small badge, as below. The figures in the pictures are made up.',
     inList: 'In the list',
     details: 'The details',
     age: {
@@ -100,13 +101,19 @@ export const enAbout = {
         'Missing project procurements (Cabinet Regulation No. 104) and utilities’ procurements under guidelines: roughly 6 to 12 of every 100 contracts',
       completeKey: 'Every kind of procurement',
     },
-    body: 'Two kinds of procurement for 25 October 2023 to the end of 2025 (the timeline above says which); everything before 25 October 2023; who else submitted a tender (the notices name winners only); owners and board members (this site names no private person).',
-    reports:
-      'About one winner in twenty has no annual report in the open data (foreign companies, farms, sole traders, public bodies).',
+    lead: 'The list does not hold:',
+    items: {
+      kinds: 'Two kinds of procurement until the end of 2025, shown on the bar above.',
+      before: 'Anything published before 25 October 2023.',
+      bidders: 'Who else tendered: the notices name only the winners.',
+      people: 'Owners and board members: this site names no private person.',
+      reports:
+        'An annual report for about one winner in twenty: foreign companies, farms, sole traders and public bodies.',
+    },
   },
   sources: {
     title: 'Sources and licence',
-    body: 'The Procurement Monitoring Bureau’s open data; the Register of Enterprises’ open data on data.gov.lv, licence CC0. The code is open. Found a mistake? Open an issue on GitHub.',
+    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). The code is open: found a mistake? Report it on GitHub.',
     iub: 'Procurement Monitoring Bureau: open data',
     register: 'Register of Enterprises: open data',
     repo: 'Source code on GitHub',

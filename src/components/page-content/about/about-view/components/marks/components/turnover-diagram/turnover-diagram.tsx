@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Stack, Text } from '@nativefirst/ui';
+import { Text } from '@nativefirst/ui';
 import { formatCompactEuros } from '@/utils/format-date';
 
 interface Bar {
@@ -45,14 +45,17 @@ const caption = (label: string) => (
 );
 
 /**
- * Two made-up comparisons as bars on one scale: a contract twice the winner's turnover, and a
- * three-year contract of which one year is set against the turnover. Each caption says it in
- * words; the bars are hidden from assistive technology. Its look is in `globals.css` (`.sc-rows`).
+ * A made-up comparison as bars on one scale: `price`, a contract twice the winner's turnover;
+ * `term`, a three-year contract of which one year is set against the turnover. The caption says
+ * it in words; the bars are hidden from assistive technology. Its look is in `globals.css`
+ * (`.sc-rows`).
  */
 export const TurnoverDiagram = ({
+  kind,
   locale,
   text,
 }: {
+  kind: 'price' | 'term';
   locale: string;
   text: {
     label: string;
@@ -64,8 +67,8 @@ export const TurnoverDiagram = ({
   };
 }) => {
   const euros = (amount: number) => formatCompactEuros({ amount, locale });
-  return (
-    <Stack gap="lg">
+  if (kind === 'price') {
+    return (
       <figure className="sc-figure">
         {rows({
           bars: [
@@ -87,29 +90,31 @@ export const TurnoverDiagram = ({
         })}
         {caption(text.label)}
       </figure>
-      <figure className="sc-figure">
-        {rows({
-          bars: [
-            {
-              key: 'turnover',
-              label: text.turnover,
-              size: 1 / 3,
-              value: euros(1_000_000),
-              tone: 'neutral',
-            },
-            {
-              key: 'whole',
-              label: text.whole,
-              size: 1,
-              value: euros(3_600_000),
-              tone: 'neutral',
-              parts: 3,
-            },
-            { key: 'year', label: text.year, size: 1 / 3, value: euros(1_200_000), tone: 'accent' },
-          ],
-        })}
-        {caption(text.longLabel)}
-      </figure>
-    </Stack>
+    );
+  }
+  return (
+    <figure className="sc-figure">
+      {rows({
+        bars: [
+          {
+            key: 'turnover',
+            label: text.turnover,
+            size: 1 / 3,
+            value: euros(1_000_000),
+            tone: 'neutral',
+          },
+          {
+            key: 'whole',
+            label: text.whole,
+            size: 1,
+            value: euros(3_600_000),
+            tone: 'neutral',
+            parts: 3,
+          },
+          { key: 'year', label: text.year, size: 1 / 3, value: euros(1_200_000), tone: 'accent' },
+        ],
+      })}
+      {caption(text.longLabel)}
+    </figure>
   );
 };

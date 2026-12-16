@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import NextLink from 'next/link';
-import { Alert, ArticlePage, Heading, Link, Stack, Steps, Text } from '@nativefirst/ui';
+import { ArticlePage, Heading, Link, Prose, Stack, Text } from '@nativefirst/ui';
 import { CoverageTimeline } from './components/coverage-timeline';
 import { Marks } from './components/marks';
 import { REPO_URL, SOURCE_URLS } from '@/constants/app';
@@ -10,7 +10,6 @@ import { listPath } from '@/utils/list-href';
 /** The ids of the page's sections, for the table of contents and for links from the list (`#missing`). */
 const IDS = {
   what: 'what',
-  mark: 'not-a-verdict',
   marks: 'marks',
   missing: 'missing',
   sources: 'sources',
@@ -48,11 +47,15 @@ const sourceLinks = ({
   </Stack>
 );
 
+const MISSING = ['kinds', 'before', 'bidders', 'people', 'reports'] as const;
+
 /**
- * The page that says where each figure comes from and what each mark does and does not mean:
- * how the list is made as three steps, the warning that a mark is a question, each mark as a card
- * with a picture and its badge (the full text folded under it), what is missing as a timeline,
- * and the sources. A table of contents stays beside the text on a wide screen.
+ * The page that says where each figure comes from and what each mark does and does not mean,
+ * kept short enough to skim: what the list is in two sentences (the three steps of how it is made
+ * are on the home page), the marks (the warning that a
+ * mark is a question first, then each mark as a card with a picture and its badge, the full text
+ * folded under it), what is missing as a timeline and a short list, and the sources. A table of
+ * contents stays beside the text on a wide screen.
  */
 export const AboutView = ({
   text,
@@ -73,7 +76,6 @@ export const AboutView = ({
     tocLabel={text.toc}
     toc={[
       { id: IDS.what, label: text.what.title },
-      { id: IDS.mark, label: text.mark.title },
       { id: IDS.marks, label: text.marks.title },
       { id: IDS.missing, label: text.missing.title },
       { id: IDS.sources, label: text.sources.title },
@@ -86,32 +88,14 @@ export const AboutView = ({
         children: (
           <>
             <Text>{text.what.body}</Text>
-            <Steps
-              variant="rule"
-              headingLevel={3}
-              items={(['notices', 'register', 'marks'] as const).map((key) => ({
-                key,
-                title: text.steps[key].title,
-                description: text.steps[key].body,
-              }))}
-            />
-            <Text>{text.what.links}</Text>
+            <Text tone="secondary">{text.what.links}</Text>
           </>
-        ),
-      })}
-      {part({
-        id: IDS.mark,
-        title: text.mark.title,
-        children: (
-          <Alert tone="warning" role="note">
-            {text.mark.body}
-          </Alert>
         ),
       })}
       {part({
         id: IDS.marks,
         title: text.marks.title,
-        children: <Marks text={text.marks} table={table} locale={locale} />,
+        children: <Marks text={text.marks} warning={text.mark} table={table} locale={locale} />,
       })}
       {part({
         id: IDS.missing,
@@ -119,8 +103,14 @@ export const AboutView = ({
         children: (
           <>
             <CoverageTimeline text={text.missing.timeline} />
-            <Text>{text.missing.body}</Text>
-            <Text>{text.missing.reports}</Text>
+            <Prose>
+              <p>{text.missing.lead}</p>
+              <ul>
+                {MISSING.map((key) => (
+                  <li key={key}>{text.missing.items[key]}</li>
+                ))}
+              </ul>
+            </Prose>
           </>
         ),
       })}
