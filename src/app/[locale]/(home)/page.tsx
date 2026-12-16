@@ -37,11 +37,15 @@ const countedFigures = async ({
   text: Dictionary['home']['figures'];
 }) => {
   await connection();
-  const [page, counts, importedDay] = await Promise.all([
+  // The figures are an extra: when the database cannot answer, the page stays and they are left
+  // out, rather than the error page taking the place of the whole landing page.
+  const read = await Promise.all([
     getAwardsPage({ query: parseAwardsQuery({}) }),
     getViewCounts(),
     getLastImportedDay(),
-  ]);
+  ]).catch(() => null);
+  if (read === null) return null;
+  const [page, counts, importedDay] = read;
   return (
     <HomeFigures
       text={text}
