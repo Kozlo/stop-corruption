@@ -5,13 +5,14 @@ export const lvViews: Dictionary['views'] = {
   metaTitle: 'Kur skatīties: gatavi līgumu skati',
   title: 'Kur skatīties',
   description:
-    'Gatavi līgumu skati, kurus varētu būt vērts aplūkot tuvāk: ko katrs no tiem rāda un kāpēc līgums tajā tomēr var būt kārtībā.',
+    'Gatavi līgumu skati, kurus varētu būt vērts aplūkot tuvāk, un kāpēc līgums tajos tomēr var būt kārtībā.',
   question:
-    'Katrs skats ir jautājums, nevis atbilde. Tas atrod līgumus ar pazīmi, ko pētījumi vai uzraugi saista ar risku, un katrai pazīmei ir arī parasti izskaidrojumi. Pirms izdarāt secinājumus, izlasiet iepirkuma dokumentus.',
+    'Skats ir jautājums, nevis atbilde: tas atrod pazīmi, ko saista ar risku, un katrai pazīmei ir arī parasti izskaidrojumi.',
   viewsTitle: 'Skati',
   shows: 'Ko tas rāda',
   why: 'Kāpēc tas var būt svarīgi',
   innocent: 'Kāpēc tas var būt kārtībā',
+  more: 'Sīkāk',
   open: {
     zero: 'Rādīt {count} līgumus',
     one: 'Rādīt {count} līgumu',
@@ -29,6 +30,7 @@ export const lvViews: Dictionary['views'] = {
   items: {
     single: {
       short: 'Viens pretendents',
+      summary: 'Konkurss, kurā iesniegts viens piedāvājums.',
       title: 'Viens pretendents konkursā',
       shows:
         'Līgumi no atklāta konkursa, kas nav vispārīgā vienošanās, kurā tika iesniegts tieši viens piedāvājums.',
@@ -38,6 +40,7 @@ export const lvViews: Dictionary['views'] = {
     },
     repeat: {
       short: 'Tas pats pāris, atkal viens pretendents',
+      summary: 'Tas pats pasūtītājs un uzņēmums, ar vienu pretendentu, vismaz trīs reizes.',
       title: 'Tas pats pasūtītājs, tas pats uzņēmums, atkal viens pretendents',
       shows:
         'Līgumi ar vienu pretendentu, kur šis pasūtītājs un šis uzņēmums tikušies vismaz trīs iepirkumos, katrā ar vienu piedāvājumu.',
@@ -47,6 +50,7 @@ export const lvViews: Dictionary['views'] = {
     },
     limit: {
       short: 'Pie mazā iepirkuma robežas',
+      summary: 'Mazais iepirkums ar cenu tieši zem robežas, virs kuras vajag pilnāku procedūru.',
       title: 'Cena pie mazā iepirkuma robežas',
       shows:
         'Mazie iepirkumi (Publisko iepirkumu likuma 9. pants) ar cenu vismaz 95% no robežas: no 39 900 € precēm un pakalpojumiem, kur robeža ir 42 000 €, un no 161 500 € būvdarbiem, kur tā ir 170 000 €.',
@@ -56,6 +60,7 @@ export const lvViews: Dictionary['views'] = {
     },
     split: {
       short: 'Mazie pirkumi, kas summējas',
+      summary: 'Mazie pirkumi no viena uzņēmuma, kas gada laikā kopā pārsniedz robežu.',
       title: 'Mazie pirkumi no viena uzņēmuma, kas kopā pārsniedz robežu',
       shows:
         'Viena pasūtītāja mazie iepirkumi (9. pants) no viena uzņēmuma vienā kalendāra gadā, vismaz divi iepirkumi, kuru cenas kopā sasniedz robežu: 42 000 € precēm un pakalpojumiem vai 170 000 € būvdarbiem. Saskaita tikai līguma paša cenu: bez vispārīgajām vienošanām, bez uzņēmumu apvienībām, un katru iepirkumu vienreiz, pēc tā lielākās cenas, tāpēc summa nekad nav lielāka par nopirkto.',
@@ -65,6 +70,7 @@ export const lvViews: Dictionary['views'] = {
     },
     'young-single': {
       short: 'Jauns uzņēmums, viens pretendents',
+      summary: 'Viens pretendents, un uzvar uzņēmums, kas jaunāks par gadu.',
       title: 'Jauns uzņēmums, viens pretendents',
       shows:
         'Līgumi no konkursa ar vienu piedāvājumu, ko uzvarējis uzņēmums, kas reģistrēts mazāk nekā gadu pirms lēmuma.',
@@ -74,6 +80,7 @@ export const lvViews: Dictionary['views'] = {
     },
     direct: {
       short: 'Bez uzaicinājuma',
+      summary: 'Piešķirts bez publicēta uzaicinājuma piedalīties.',
       title: 'Bez uzaicinājuma piedalīties konkursā',
       shows:
         'Līgumi, kas piešķirti bez publicēta uzaicinājuma: sarunu procedūrā bez dalības uzaicinājuma vai ar brīvprātīgu paziņojumu par tiešu piešķiršanu.',
@@ -83,6 +90,7 @@ export const lvViews: Dictionary['views'] = {
     },
     young: {
       short: 'Jauns uzņēmums',
+      summary: 'Uzvar uzņēmums, kas jaunāks par gadu.',
       title: 'Uzņēmums, kas jaunāks par gadu',
       shows: 'Līgumi, ko uzvarējis uzņēmums, kas reģistrēts mazāk nekā gadu pirms lēmuma.',
       why: 'Uzņēmums, kas izveidots īsi pirms līguma, var būt čaula. Viens pētījums saista jaunus uzņēmumus ar vienu pretendentu.',
@@ -91,6 +99,7 @@ export const lvViews: Dictionary['views'] = {
     },
     turnover: {
       short: 'Lielāks par uzņēmumu',
+      summary: 'Līgums ir vismaz tikpat liels kā uzvarētāja gada apgrozījums.',
       title: 'Līgums lielāks par uzņēmumu',
       shows:
         'Līgumi, kuru cena (ilgākam līgumam — viena gada daļa) ir vismaz uzvarētāja apgrozījums tā pēdējā gadā pirms lēmuma.',
@@ -101,19 +110,19 @@ export const lvViews: Dictionary['views'] = {
   },
   next: {
     title: 'Atradāt ko vērts jautāt?',
-    lead: 'Skats dod iemeslu paskatīties, nevis secinājumu. Šie soļi ved no līguma pie tiem, kas var rīkoties.',
+    lead: 'Skats dod iemeslu paskatīties, nevis secinājumu. Trīs soļi ved no līguma pie tiem, kas var rīkoties.',
     steps: {
       read: {
         title: 'Izlasiet dokumentus',
-        body: 'EIS saite katrā rindā atver iepirkumu: nolikumu, uzdotos jautājumus, vērtēšanas ziņojumu un to, kas vēl iesniedza piedāvājumus.',
+        body: 'EIS saite katrā rindā atver iepirkumu: nolikumu, vērtēšanu un to, kas vēl iesniedza piedāvājumus.',
       },
       ask: {
         title: 'Pajautājiet pasūtītājam',
-        body: 'Ikviens var pieprasīt informāciju, kas ir iestādes rīcībā; tai jāatbild 15 darbdienu laikā.',
+        body: 'Ikviens var pieprasīt iestādei informāciju, kas ir tās rīcībā; tai jāatbild 15 darbdienu laikā.',
       },
       report: {
         title: 'Pastāstiet tiem, kas var izmeklēt',
-        body: 'Korupcijas novēršanas un apkarošanas birojs (KNAB) pieņem ziņojumus par korupciju, arī tiešsaistē. Konkurences padome pieņem ziņojumus par vienošanos iepirkumos un karteļiem, arī anonīmi.',
+        body: 'KNAB pieņem ziņojumus par korupciju. Konkurences padome pieņem ziņojumus par vienošanos iepirkumos, arī anonīmi.',
       },
     },
     knab: 'Kā ziņot KNAB',
