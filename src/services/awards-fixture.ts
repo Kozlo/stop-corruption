@@ -5,9 +5,12 @@ import {
   PANEL_REPORTS_SHOWN,
   REPEAT_MIN_PROCEDURES,
   SHARE_FACTORS,
+  SMALL_PROCUREMENT_LIMITS,
+  SPLIT_MIN_PROCEDURES,
 } from '@/constants/awards';
 import { FIXTURE_LOT_FRAMEWORKS } from '@/services/awards-fixture-row';
 import { FIXTURE_REPORTS, FIXTURE_ROWS, FIXTURE_TERMINATED } from '@/services/awards-fixture-rows';
+import { FIXTURE_SMALL_PROCUREMENTS } from '@/services/awards-fixture-split';
 import type {
   AgeLimit,
   AwardRow,
@@ -73,10 +76,50 @@ const REPEATED_PAIRS = (() => {
   );
 })();
 
-/** The two marks' filters: "at the limit" and "repeated single tenders" (`isAtLimit` and `isRepeated` in `awards.ts`). */
+/** A small procurement's group for "small purchases that add up": buyer, company, kind, year; null for a row not summed. */
+const splitKeyOf = (row: AwardRow): string | null => {
+  const kind = FIXTURE_SMALL_PROCUREMENTS[row.id];
+  const summed =
+    kind !== undefined &&
+    row.price !== null &&
+    row.decided !== null &&
+    row.parties === 1 &&
+    !row.framework &&
+    row.authorityId !== null &&
+    row.winnerCompanyId !== null;
+  return summed ? `${pairOf(row)}|${kind}|${(row.decided ?? '').slice(0, 4)}` : null;
+};
+
+/**
+ * The groups of `SPLIT` in `awards.ts`: at least two procedures (each made-up
+ * row is its own) whose prices reach the limit of their kind.
+ */
+const SPLIT_GROUPS = (() => {
+  const groups = new Map<string, { count: number; sum: number; limit: number }>();
+  for (const row of FIXTURE_ROWS) {
+    const key = splitKeyOf(row);
+    if (key === null) continue;
+    const kind = FIXTURE_SMALL_PROCUREMENTS[row.id] ?? 'other';
+    const group = groups.get(key) ?? { count: 0, sum: 0, limit: SMALL_PROCUREMENT_LIMITS[kind] };
+    groups.set(key, { ...group, count: group.count + 1, sum: group.sum + (row.price ?? 0) });
+  }
+  return new Set(
+    [...groups]
+      .filter(([, group]) => group.count >= SPLIT_MIN_PROCEDURES && group.sum >= group.limit)
+      .map(([key]) => key)
+  );
+})();
+
+const isSplitPart = (row: AwardRow): boolean => {
+  const key = splitKeyOf(row);
+  return key !== null && SPLIT_GROUPS.has(key);
+};
+
+/** The marks' filters: "at the limit", "repeated single tenders" and "small purchases that add up" (`isAtLimit`, `isRepeated` and `isSplit` in `awards.ts`). */
 const matchesMarks = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
   (query.limit !== true || row.atLimit) &&
-  (query.repeat !== true || (row.oneTender && REPEATED_PAIRS.has(pairOf(row))));
+  (query.repeat !== true || (row.oneTender && REPEATED_PAIRS.has(pairOf(row)))) &&
+  (query.split !== true || isSplitPart(row));
 
 /** The kind of buyer, the kind of procedure and the mark (`isProcedureKind` and `hasOneTender` in `awards.ts`). */
 const matchesKinds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>

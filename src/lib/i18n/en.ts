@@ -119,6 +119,7 @@ export const en = {
       single: 'Only competitions with one tender',
       limit: 'Only small procurements at their limit',
       repeat: 'Only repeated single tenders',
+      split: 'Only small purchases that add up past the limit',
       buyerKind: 'Kind of buyer',
       anyBuyerKind: 'Any',
       rangeFrom: 'from',

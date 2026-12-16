@@ -3,6 +3,7 @@ export const AWARD_VIEW_IDS = [
   'single',
   'repeat',
   'limit',
+  'split',
   'young-single',
   'direct',
   'young',

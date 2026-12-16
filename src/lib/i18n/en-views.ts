@@ -53,6 +53,15 @@ export const enViews = {
       innocent:
         'Many of these prices are a ceiling for a term contract that the buyer set at the most the procedure allows, not what was paid.',
     },
+    split: {
+      short: 'Small purchases that add up',
+      title: 'Small purchases from one company that add up past the limit',
+      shows:
+        'Small procurements (section 9) of one buyer from one company in one calendar year, at least two procedures, whose prices together reach the limit of €42,000 for goods and services or €170,000 for works. Only a price that is the contract’s own is added: no framework agreements, no groups of companies, and each procedure once, at its largest price, so the sum is never more than what was bought.',
+      why: 'The law forbids splitting one purchase into parts to stay under a limit (the EU procurement directive says the same). Several small contracts with the same company in one year is what splitting looks like from outside.',
+      innocent:
+        'The purchases may be of different things that are rightly bought apart, the buyer may have planned them as one and used the open procedure for the rest, or one may be a ceiling for a term contract rather than what was paid. This site sums prices only here; read the contracts before drawing a conclusion.',
+    },
     'young-single': {
       short: 'New company, one tender',
       title: 'A new company, one tender',

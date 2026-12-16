@@ -9,7 +9,8 @@ import { openTestDatabase } from '@/test-support/test-database';
 import type { AwardsQuery } from '@/types/award';
 import { viewQuery } from '@/utils/award-view';
 
-// The mark "at the limit" and the filter "repeated single tenders", on the list's own SQL (PGlite).
+// The mark "at the limit" and the filters "repeated single tenders" and "small purchases that
+// add up", on the list's own SQL (PGlite).
 
 const client = new PGlite({ extensions: { pg_trgm } });
 
@@ -115,6 +116,73 @@ describe('the filter "repeated single tenders"', () => {
         award({ n: 4, company: 1, ...one, notice: 4, procedure: 11 }),
       ]);
     expect(await total({ repeat: true })).toBe(0);
+  });
+});
+
+describe('the filter "small purchases that add up"', () => {
+  const buyer = '90000000001';
+  const other = '90000000002';
+  const small = { legalBasis: 'law-9', nature: 'services', authorityId: buyer } as const;
+
+  it('keeps the small purchases of one buyer from one company in a year that reach the limit together', async () => {
+    await database()
+      .insert(awards)
+      .values([
+        // Company 1: 25,000 and 20,000 in 2026, each its own procedure: 45,000, past 42,000.
+        award({ n: 1, company: 1, ...small, price: 25_000, notice: 1 }),
+        award({ n: 2, company: 1, ...small, price: 20_000, notice: 2 }),
+        // Company 2: 30,000 and 12,000 is exactly the limit.
+        award({ n: 3, company: 2, ...small, price: 30_000, notice: 3 }),
+        award({ n: 4, company: 2, ...small, price: 12_000, notice: 4 }),
+        // Company 3: 41,000 and 1,000 are short only because they are two buyers.
+        award({ n: 5, company: 3, ...small, price: 41_000, notice: 5 }),
+        award({ n: 6, company: 3, ...small, authorityId: other, price: 1_000, notice: 6 }),
+        // Company 4: two years.
+        award({ n: 7, company: 4, ...small, price: 30_000, notice: 7 }),
+        award({ n: 8, company: 4, ...small, price: 30_000, notice: 8, decided: '2025-06-01' }),
+        // Company 5: works against goods, two limits.
+        award({ n: 9, company: 5, ...small, price: 30_000, notice: 9 }),
+        award({ n: 10, company: 5, ...small, nature: 'works', price: 30_000, notice: 10 }),
+      ]);
+    expect(await found({ split: true })).toEqual([
+      'Paraugs 1',
+      'Paraugs 2',
+      'Paraugs 3',
+      'Paraugs 4',
+    ]);
+    expect(await total({ split: true })).toBe(4);
+    expect(await total({ split: true, authorityId: other })).toBe(0);
+  });
+
+  it('counts one procedure once, at its largest price, and needs two procedures', async () => {
+    await database()
+      .insert(awards)
+      .values([
+        // Three lots of one procedure repeating a price: one procedure, never 3 × 20,000.
+        award({ n: 1, company: 1, ...small, price: 20_000, notice: 1, procedure: 10 }),
+        award({ n: 2, company: 1, ...small, price: 20_000, notice: 2, procedure: 10 }),
+        award({ n: 3, company: 1, ...small, price: 20_000, notice: 3, procedure: 10 }),
+        // One procedure alone above the limit is the mark "at the limit"'s, not this one's.
+        award({ n: 4, company: 2, ...small, price: 50_000, notice: 4 }),
+      ]);
+    expect(await total({ split: true })).toBe(0);
+  });
+
+  it('adds up only a price that is the contract’s own', async () => {
+    const base = { company: 1, ...small, price: 25_000 } as const;
+    await database()
+      .insert(awards)
+      .values([
+        award({ n: 1, ...base, notice: 1 }),
+        // A group's price, a framework agreement, a framework lot, another legal basis, no price.
+        award({ n: 2, ...base, notice: 2, parties: 2 }),
+        award({ n: 3, ...base, notice: 3, framework: true }),
+        award({ n: 4, ...base, notice: 4, lotFramework: 'fa-wo-rc' }),
+        award({ n: 5, ...base, notice: 5, legalBasis: 'pil-under' }),
+        award({ n: 6, ...base, notice: 6, price: null }),
+        award({ n: 7, ...base, notice: 7, nature: null }),
+      ]);
+    expect(await total({ split: true })).toBe(0);
   });
 });
 

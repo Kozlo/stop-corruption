@@ -26,6 +26,7 @@ import {
   SHARE_FACTORS,
   SMALL_PROCUREMENT_BASIS,
   SMALL_PROCUREMENT_LIMITS,
+  SPLIT_MIN_PROCEDURES,
   VOLUNTARY_NOTICE_SUFFIX,
   YEAR_TERM_MAX_DAYS,
 } from '@/constants/awards';
@@ -157,6 +158,28 @@ export const AT_LIMIT = sql`(${awards.legalBasis} = ${SMALL_PROCUREMENT_BASIS} a
  */
 const REPEATED = sql`(${ONE_TENDER} and (${awards.authorityId}, ${awards.winnerCompanyId}) in (select ${awards.authorityId}, ${awards.winnerCompanyId} from ${awards} where ${LISTED} and ${ONE_TENDER} and ${awards.authorityId} is not null and ${awards.winnerCompanyId} is not null group by 1, 2 having count(distinct coalesce(${awards.procedureId}, ${awards.noticeId})) >= ${REPEAT_MIN_PROCEDURES}))`;
 
+/*
+ * The filter "small purchases that add up" (the owner's exception, of 16
+ * December 2026, to the rule of never adding prices up; `docs/RESEARCH.md`).
+ * Only the rows whose price is the contract's own are summed: a small
+ * procurement (`law-9`) with a price, a stated nature and a decision day,
+ * won by one company alone (no group, whose price would be the group's), not
+ * a framework agreement (no price of its own), and with both numbers. A
+ * procedure counts once, at its largest price, so the lots of one procedure
+ * that repeat a price are not added twice: the sum is never more than what
+ * was bought. A group is one buyer, one company, one calendar year and one
+ * kind of limit (works, or goods and services); it is found when it has at
+ * least two procedures and their sum reaches that limit. The filter keeps the
+ * rows of such groups.
+ */
+const SMALL_KIND = sql`(case when ${awards.nature} = 'works' then 'works' else 'other' end)`;
+
+const SPLIT_PART = sql`(${awards.legalBasis} = ${SMALL_PROCUREMENT_BASIS} and ${awards.price} is not null and ${awards.nature} is not null and ${awards.decided} is not null and ${awards.parties} = 1 and not ${awards.framework} and coalesce(${awards.lotFramework}, ${NO_LOT_FRAMEWORK}) = ${NO_LOT_FRAMEWORK} and ${awards.authorityId} is not null and ${awards.winnerCompanyId} is not null)`;
+
+const SPLIT_KEY = sql`${awards.authorityId}, ${awards.winnerCompanyId}, ${SMALL_KIND}, extract(year from ${awards.decided})`;
+
+const SPLIT = sql`(${SPLIT_PART} and (${SPLIT_KEY}) in (select authority_id, winner_company_id, kind, year from (select ${SPLIT_KEY}, coalesce(${awards.procedureId}, ${awards.noticeId}) as procedure, max(${awards.price}) as price from ${awards} where ${LISTED} and ${SPLIT_PART} group by 1, 2, 3, 4, 5) as procedures (authority_id, winner_company_id, kind, year, procedure, price) group by 1, 2, 3, 4 having count(*) >= ${SPLIT_MIN_PROCEDURES}::integer and sum(price) >= case when kind = 'works' then ${SMALL_PROCUREMENT_LIMITS.works}::integer else ${SMALL_PROCUREMENT_LIMITS.other}::integer end))`;
+
 const SORT_COLUMNS: Record<AwardSort, AnyColumn | SQL> = {
   turnover: report.turnover,
   share: SHARE,
@@ -213,6 +236,9 @@ const isAtLimit = (limit: boolean | undefined): SQL | undefined =>
 const isRepeated = (repeat: boolean | undefined): SQL | undefined =>
   repeat === true ? REPEATED : undefined;
 
+const isSplit = (split: boolean | undefined): SQL | undefined =>
+  split === true ? SPLIT : undefined;
+
 /** One winner's or one buyer's contracts, by exact id (an unset filter leaves every row in). */
 const exactly = ({ column, id }: { column: AnyColumn; id: string | undefined }): SQL | undefined =>
   id === undefined ? undefined : eq(column, id);
@@ -236,6 +262,7 @@ export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
     hasOneTender(query.single),
     isAtLimit(query.limit),
     isRepeated(query.repeat),
+    isSplit(query.split),
     exactly({ column: awards.winnerCompanyId, id: query.winnerId }),
     exactly({ column: awards.authorityId, id: query.authorityId })
   );
