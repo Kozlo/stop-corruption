@@ -19,6 +19,7 @@ const ACTIVE_FIELDS = [
   'single',
   'limit',
   'repeat',
+  'split',
 ] as const;
 
 const text = (value: boolean | number | string | undefined): string =>
@@ -49,7 +50,7 @@ const procedureFields = ({
   </>
 );
 
-/** The fields behind "More filters": the bidders, the decision dates (two cells wide, see globals.css), the kind of buyer and the two marks of the views "at the limit" and "repeated single tenders". */
+/** The fields behind "More filters": the bidders, the decision dates (two cells wide, see globals.css), the kind of buyer and the marks of the views "at the limit", "repeated single tenders" and "small purchases that add up". */
 const moreFields = ({
   labels,
   buyerKinds,
@@ -97,6 +98,7 @@ const moreFields = ({
       value="1"
       defaultChecked={query.repeat === true}
     />
+    <Checkbox label={labels.split} name="split" value="1" defaultChecked={query.split === true} />
   </>
 );
 

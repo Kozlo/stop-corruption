@@ -223,7 +223,7 @@ tailored to auditors.
 | Prices just under a threshold                                | Built on 15 December 2026 for small procurements (the mark "at the limit"); not for the EU thresholds |
 | Ready-made views with explanations                           | Built on 15 December 2026: the page "Where to look" and a note above the list                         |
 | One buyer and one company meeting again with one tender      | Built on 15 December 2026 as a filter                                                                 |
-| Small purchases from one company that together pass a limit  | Measured (section 3). Waits for the owner: it adds prices up                                          |
+| Small purchases from one company that together pass a limit  | Built on 16 December 2026 as a filter and a view, by the owner's exception to never adding prices     |
 | A feed (RSS or Atom) of new contracts in any view            | Built on 16 December 2026: an Atom feed for any filter set, linked under the list and on each view    |
 | One winner's share of a buyer's contracts                    | Waits for a definition of a sum                                                                       |
 | Taxes paid and the tax office's rating beside the turnover   | Planned. Both are open data by registration number                                                    |

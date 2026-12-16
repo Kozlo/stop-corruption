@@ -59,6 +59,12 @@ export interface AwardsQuery {
    * such procedures (`repeat=1`; see `REPEATED` in `awards.ts`).
    */
   repeat?: boolean | undefined;
+  /**
+   * Only small procurements whose buyer bought from the same company, in one
+   * calendar year and of one kind, in at least two procedures that together
+   * reach the small-procurement limit (`split=1`; see `SPLIT` in `awards.ts`).
+   */
+  split?: boolean | undefined;
   /** Only this winner's contracts: a Latvian company's 11-digit number. Not a field of the form (kept as a hidden input). */
   winnerId?: string | undefined;
   /** Only this buyer's contracts: its registration number as stored. Not a field of the form either. */
