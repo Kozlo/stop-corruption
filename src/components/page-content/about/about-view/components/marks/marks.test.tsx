@@ -6,7 +6,9 @@ import { lv } from '@/lib/i18n/lv';
 
 describe('Marks', () => {
   it('has a card for each of the four marks', () => {
-    render(<Marks text={en.about.marks} table={en.awards.table} locale="en" />);
+    render(
+      <Marks text={en.about.marks} warning={en.about.mark} table={en.awards.table} locale="en" />
+    );
     const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(titles).toEqual([
       en.about.marks.age.title,
@@ -18,9 +20,16 @@ describe('Marks', () => {
 
   it('draws the badges in the table’s own words and the page’s language', () => {
     const { container } = render(
-      <Marks text={lv.about.marks} table={lv.awards.table} locale="lv" />
+      <Marks text={lv.about.marks} warning={lv.about.mark} table={lv.awards.table} locale="lv" />
     );
     expect(container.textContent).toContain(lv.awards.table.oneTender);
     expect(container.textContent).toContain('2,0');
+  });
+
+  it('starts with the warning that a mark is a question', () => {
+    render(
+      <Marks text={en.about.marks} warning={en.about.mark} table={en.awards.table} locale="en" />
+    );
+    expect(screen.getByRole('note').textContent).toContain(en.about.mark.body);
   });
 });

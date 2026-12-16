@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Badge, Card, DescriptionList, Heading, Stack } from '@nativefirst/ui';
+import { Accordion, Badge, Card, DescriptionList, Heading, Stack, Text } from '@nativefirst/ui';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardViewId, ViewStrength } from '@/types/award-view';
 
@@ -16,8 +16,10 @@ const STRENGTH_TONES: Record<ViewStrength, 'accent' | 'info' | 'neutral'> = {
 
 /**
  * One ready-made view, as a card that can be linked to (`#id`): its name, how
- * well tested it is, what it shows, why it can matter and why a contract in it
- * may be in order, and the way to the list with its filters (`action`).
+ * well tested it is, what it finds in one sentence and the way to the list with
+ * its filters (`action`). What exactly it shows, why it can matter and why a
+ * contract in it may be in order are folded under one heading, so the page can
+ * be skimmed and nothing of the full text is lost.
  */
 export const ViewCard = ({
   id,
@@ -33,7 +35,7 @@ export const ViewCard = ({
   const item = text.items[id];
   return (
     <Card as="article" id={id} padding="lg">
-      <Stack gap="md" align="start">
+      <Stack gap="md">
         <Stack gap="xs" align="start">
           <Heading level={3} size="sm">
             {item.title}
@@ -42,15 +44,18 @@ export const ViewCard = ({
             {text.strengths[strength]}
           </Badge>
         </Stack>
-        <DescriptionList
-          layout="stacked"
-          items={[
-            { key: 'shows', term: text.shows, description: item.shows },
-            { key: 'why', term: text.why, description: item.why },
-            { key: 'innocent', term: text.innocent, description: item.innocent },
-          ]}
-        />
+        <Text>{item.summary}</Text>
         {action}
+        <Accordion title={text.more} headingLevel={4} variant="divided">
+          <DescriptionList
+            layout="stacked"
+            items={[
+              { key: 'shows', term: text.shows, description: item.shows },
+              { key: 'why', term: text.why, description: item.why },
+              { key: 'innocent', term: text.innocent, description: item.innocent },
+            ]}
+          />
+        </Accordion>
       </Stack>
     </Card>
   );

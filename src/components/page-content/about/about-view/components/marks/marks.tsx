@@ -1,4 +1,4 @@
-import { Badge, Grid, Stack, Text } from '@nativefirst/ui';
+import { Alert, Badge, Grid, Stack, Text } from '@nativefirst/ui';
 import { AgeDiagram } from './components/age-diagram';
 import { MarkCard } from './components/mark-card';
 import { ProcedureDiagram } from './components/procedure-diagram';
@@ -30,23 +30,30 @@ const turnoverBadges = ({ table, locale }: { table: TableText; locale: string })
 );
 
 /**
- * The four marks as cards, two side by side from 900px: each with its picture, the badge the
- * list draws for it, and its full explanation folded under it. The badges are made with the
- * table's own words, so the page and the list always agree.
+ * The warning that a mark is a question, then the four marks as cards, two side by side from
+ * 900px: each with its picture, the badge the list draws for it, and its full explanation folded
+ * under it. The badges are made with the table's own words, so the page and the list always
+ * agree. The turnover card shows the plain comparison; the one for a long contract is folded
+ * with the text that explains it.
  */
 export const Marks = ({
   text,
+  warning,
   table,
   locale,
 }: {
   text: MarksText;
+  warning: Dictionary['about']['mark'];
   table: TableText;
   locale: string;
 }) => {
   const labels = { inList: text.inList, details: text.details };
   return (
     <Stack gap="lg">
-      <Text>{text.lead}</Text>
+      <Alert tone="warning" role="note" title={warning.title}>
+        {warning.body}
+      </Alert>
+      <Text tone="secondary">{text.lead}</Text>
       <Grid columns={{ xs: 1, md: 2 }} gap="lg">
         <MarkCard
           title={text.age.title}
@@ -63,9 +70,12 @@ export const Marks = ({
         <MarkCard
           title={text.turnover.title}
           summary={text.turnover.summary}
-          diagram={<TurnoverDiagram locale={locale} text={text.turnover.diagram} />}
+          diagram={<TurnoverDiagram kind="price" locale={locale} text={text.turnover.diagram} />}
           example={turnoverBadges({ table, locale })}
           details={[text.turnover.body, text.turnover.term, text.turnover.limits]}
+          detailsFigure={
+            <TurnoverDiagram kind="term" locale={locale} text={text.turnover.diagram} />
+          }
           labels={labels}
         />
         <MarkCard
@@ -84,11 +94,6 @@ export const Marks = ({
               text={text.procedure.diagram}
               shown={{ direct: table.procedureDirect, unstated: table.procedureUnstated }}
             />
-          }
-          example={
-            <Text as="span" size="sm" tone="secondary">
-              {table.procedureDirect}
-            </Text>
           }
           details={[text.procedure.body, text.procedure.unstated]}
           labels={labels}

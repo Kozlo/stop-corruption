@@ -5,7 +5,7 @@ import { REPO_URL } from '@/constants/app';
 import { en } from '@/lib/i18n/en';
 
 describe('AboutView', () => {
-  it('has one h1, the sections as h2, and the three steps and the four marks as h3', () => {
+  it('has one h1, the sections as h2, and the four marks as h3', () => {
     render(
       <AboutView
         text={en.about}
@@ -17,8 +17,8 @@ describe('AboutView', () => {
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
       en.about.title,
     ]);
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5);
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(7);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
   });
 
   it('has the section the list’s "What is missing" link goes to', () => {
@@ -47,5 +47,18 @@ describe('AboutView', () => {
     expect(issues.getAttribute('target')).toBe('_blank');
     const repo = screen.getByRole('link', { name: new RegExp(en.about.sources.repo) });
     expect(repo.getAttribute('href')).toBe(REPO_URL);
+  });
+
+  it('lists each thing that is not here', () => {
+    render(
+      <AboutView
+        text={en.about}
+        table={en.awards.table}
+        locale="en"
+        externalLabel="opens in a new tab"
+      />
+    );
+    const missing = screen.getAllByRole('listitem').map((item) => item.textContent);
+    for (const item of Object.values(en.about.missing.items)) expect(missing).toContain(item);
   });
 });

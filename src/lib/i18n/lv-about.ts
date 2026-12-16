@@ -4,7 +4,7 @@ import type { Dictionary } from '@/lib/i18n/dictionary';
 export const lvAbout: Dictionary['about'] = {
   metaTitle: 'Kā lasīt šos datus',
   title: 'Kā lasīt šos datus',
-  description: 'No kurienes nāk katrs skaitlis, ko nozīmē katra atzīme un ko tā nenozīmē.',
+  description: 'Ko satur saraksts, ko nozīmē katra atzīme un ko tā nenozīmē, un kā tajā nav.',
   toc: 'Šajā lapā',
   steps: {
     notices: {
@@ -22,17 +22,17 @@ export const lvAbout: Dictionary['about'] = {
   },
   what: {
     title: 'Kas tas ir',
-    body: 'Visi publisko iepirkumu līgumu piešķiršanas rezultāti, ko Iepirkumu uzraudzības birojs publicējis kopš 2023. gada 25. oktobra: viena rinda katram uzvarētājam katrā iepirkuma daļā, ar pievienotiem Uzņēmumu reģistra atvērtajiem datiem. Dati tiek atjaunoti katru nakti.',
+    body: 'Visi līgumu piešķiršanas rezultāti, ko Iepirkumu uzraudzības birojs publicējis kopš 2023. gada 25. oktobra, pa rindai katram uzvarētājam katrā iepirkuma daļā, ar Uzņēmumu reģistra datiem. Atjauno katru nakti.',
     links:
-      'Uzvarētāja un pasūtītāja nosaukums sarakstā ir saite uz attiecīgā uzņēmuma vai pasūtītāja lapu ar tā līgumiem. Šīs lapas virsraksts ir tā nosaukums, un tā sākas ar skaitļiem: uzņēmumam — reģistra dati un apgrozījums pa gadiem, pasūtītājam — līgumu skaits, dažādu uzvarētāju skaits un to konkursu daļa, kuros bija viens pretendents.',
+      'Uzvarētāja vai pasūtītāja nosaukums sarakstā atver tā lapu ar visiem tā līgumiem un skaitļiem.',
   },
   mark: {
     title: 'Atzīme ir jautājums, nevis atbilde',
-    body: 'Šīs vietnes atzīmes norāda uz līgumiem, kurus var būt vērts apskatīt tuvāk. Tās nav pierādījums, ka kāds rīkojies nepareizi. Jauns uzņēmums var būt izveidots uz vecāka uzņēmuma bāzes; mazs uzņēmums kopā ar apakšuzņēmējiem var iegūt lielu līgumu; mazā tirgū var nebūt vairāk par vienu pretendentu. Pirms izdarāt secinājumus, izlasiet iepirkuma dokumentus (EIS saite katrā rindā) un pajautājiet pasūtītājam.',
+    body: 'Atzīme norāda uz līgumu, ko varētu būt vērts aplūkot tuvāk. Tā nav pierādījums, ka kāds rīkojies nepareizi: katrai atzīmei ir arī parasti izskaidrojumi, tie ir sadaļā “Sīkāk”. Pirms izdarāt secinājumus, izlasiet iepirkuma dokumentus (EIS saite katrā rindā) un pajautājiet pasūtītājam.',
   },
   marks: {
     title: 'Atzīmes',
-    lead: 'Katra atzīme sarakstā redzama kā neliela nozīmīte, kā zemāk. Skaitļi attēlos ir izdomāti.',
+    lead: 'Sarakstā katra atzīme ir neliela nozīmīte, kā zemāk. Skaitļi attēlos ir izdomāti.',
     inList: 'Sarakstā',
     details: 'Sīkāk',
     age: {
@@ -101,13 +101,19 @@ export const lvAbout: Dictionary['about'] = {
         'Trūkst projektu iepirkumu (MK noteikumi Nr. 104) un sabiedrisko pakalpojumu sniedzēju iepirkumu pēc vadlīnijām: aptuveni 6–12 no katriem 100 līgumiem',
       completeKey: 'Visu veidu iepirkumi',
     },
-    body: 'Šeit nav: divu veidu iepirkumu no 2023. gada 25. oktobra līdz 2025. gada beigām (kuru — redzams laika joslā augstāk); nekā, kas publicēts pirms 2023. gada 25. oktobra; ziņu par to, kas vēl iesniedza piedāvājumu (paziņojumos ir minēti tikai uzvarētāji); īpašnieku un valdes locekļu (šī vietne nenosauc nevienu fizisku personu).',
-    reports:
-      'Aptuveni vienam uzvarētājam no divdesmit atvērtajos datos nav gada pārskata (ārvalstu uzņēmumi, zemnieku saimniecības, individuālie komersanti, publiskās iestādes).',
+    lead: 'Šeit nav:',
+    items: {
+      kinds: 'Divu veidu iepirkumu līdz 2025. gada beigām (redzams laika joslā augstāk).',
+      before: 'Nekā, kas publicēts pirms 2023. gada 25. oktobra.',
+      bidders: 'Ziņu par to, kas vēl iesniedza piedāvājumu: paziņojumos minēti tikai uzvarētāji.',
+      people: 'Īpašnieku un valdes locekļu: šī vietne nenosauc nevienu fizisku personu.',
+      reports:
+        'Gada pārskata aptuveni vienam uzvarētājam no divdesmit (ārvalstu uzņēmumi, zemnieku saimniecības, individuālie komersanti, publiskās iestādes).',
+    },
   },
   sources: {
     title: 'Avoti un licence',
-    body: 'Iepirkumu uzraudzības biroja atvērtie dati; Uzņēmumu reģistra atvērtie dati vietnē data.gov.lv, licence CC0. Pirmkods ir atvērts. Atradāt kļūdu? Izveidojiet pieteikumu vietnē GitHub.',
+    body: 'Iepirkumu uzraudzības biroja un Uzņēmumu reģistra atvērtie dati (data.gov.lv, licence CC0). Pirmkods ir atvērts: atradāt kļūdu? Ziņojiet par to vietnē GitHub.',
     iub: 'Iepirkumu uzraudzības birojs: atvērtie dati',
     register: 'Uzņēmumu reģistrs: atvērtie dati',
     repo: 'Pirmkods vietnē GitHub',
