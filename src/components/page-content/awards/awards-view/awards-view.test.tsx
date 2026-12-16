@@ -37,6 +37,7 @@ const renderView = ({
       locale="en"
       text={en.awards}
       views={en.views}
+      download={en.download}
       externalLabel="opens in a new tab"
       query={withQuery}
       result={result}
@@ -167,5 +168,19 @@ describe('AwardsView', () => {
   it('warns when the data was never imported', () => {
     renderView({ result: page({ rows: [makeRow('a')] }), importedDay: null });
     expect(screen.getByText(en.awards.freshness.none)).toBeTruthy();
+  });
+
+  it('links the CSV download and the feed with the filters and the language', () => {
+    renderView({
+      result: page({ rows: [makeRow('a')] }),
+      withQuery: { ...query, winner: '', single: true, sort: 'price', direction: 'asc' },
+    });
+    expect(screen.getByRole('link', { name: 'Download CSV' }).getAttribute('href')).toBe(
+      '/api/awards/csv?single=1&sort=price&direction=asc&lang=en'
+    );
+    // The feed is always newest first, so its address has no order.
+    expect(screen.getByRole('link', { name: 'Follow with RSS' }).getAttribute('href')).toBe(
+      '/api/awards/feed?single=1&lang=en'
+    );
   });
 });

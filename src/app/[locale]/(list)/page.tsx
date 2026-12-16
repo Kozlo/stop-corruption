@@ -44,7 +44,10 @@ export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Prom
 export default async function HomePage({ params, searchParams }: PageProps<'/[locale]'>) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [{ awards, frame, views }, raw] = await Promise.all([getDictionary(locale), searchParams]);
+  const [{ awards, frame, views, download }, raw] = await Promise.all([
+    getDictionary(locale),
+    searchParams,
+  ]);
   const query = parseAwardsQuery(raw);
   const [result, importedDay, panels] = await Promise.all([
     getAwardsPage({ query }),
@@ -61,6 +64,7 @@ export default async function HomePage({ params, searchParams }: PageProps<'/[lo
       locale={locale}
       text={awards}
       views={views}
+      download={download}
       externalLabel={frame.externalLabel}
       query={query}
       result={result}

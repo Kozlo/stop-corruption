@@ -140,7 +140,7 @@ It proves the SQL, not Neon's server (its version, limits, timeouts).
 `02-guides/migrating-to-cache-components.md`). Every page is prerendered at build time
 as a static shell, and what depends on the request or on data that is not cached streams in
 behind a `Suspense` boundary. `yarn build:check` prints `◐` for `/[locale]` (`/lv`, `/en`,
-`/ru`), for `/[locale]/flags` (its counts stream in) and for `/[locale]/[...rest]`, `ƒ` for `/api/import`, `/api/reports` and `/unknown-address`, `○` for
+`/ru`), for `/[locale]/flags` (its counts stream in) and for `/[locale]/[...rest]`, `ƒ` for `/api/awards/csv`, `/api/awards/feed`, `/api/import`, `/api/reports` and `/unknown-address`, `○` for
 robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no shell.
 
 - **The list page** (`(list)/page.tsx`) awaits `searchParams` below the boundary that
@@ -218,6 +218,12 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   view is made with `awardsQueryToParams`. The view's addresses are kept from crawlers in
   `robots.ts`, not by the page's metadata: `generateMetadata` reads no `searchParams`, which would
   take the title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
+- **The CSV download and the feed** (`/api/awards/csv`, `/api/awards/feed`): the list's own
+  parameters plus `lang=`, parsed by `parseAwardsQuery`, read through `getAwardRows`
+  (`src/services/awards-export.ts`, cached as the list is), written by `src/lib/awards-export.ts`.
+  A new column goes in `AWARD_CSV_COLUMNS` and `download.columns` of every dictionary. The feed is
+  always newest first (`feedQuery`), so its address carries no order. `robots.ts` keeps `/api/`
+  from crawlers.
 - **A ready-made view** (the page "Where to look", `/flags`, and the note above the list):
   its id in `AWARD_VIEW_IDS` (`src/constants/award-views.ts`), its filters and strength in
   `AWARD_VIEWS` (`src/utils/award-view.ts`), and its text in `views.items` of every

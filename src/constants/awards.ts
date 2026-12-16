@@ -79,6 +79,12 @@ export const WINNER_KINDS = ['company', 'foreign', 'person'] as const;
 
 export const AWARDS_PAGE_SIZE = 25;
 
+/** A CSV download holds at most this many rows, the first in the list's order. */
+export const AWARDS_EXPORT_MAX = 5_000;
+
+/** A feed holds this many of the newest rows. */
+export const AWARDS_FEED_SIZE = 50;
+
 /** A longer name search is cut to this many characters (code points). */
 export const AWARDS_SEARCH_MAX_LENGTH = 100;
 

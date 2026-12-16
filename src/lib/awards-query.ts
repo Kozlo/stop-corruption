@@ -13,6 +13,7 @@ import {
   SHARE_LIMITS,
   SORT_DIRECTIONS,
 } from '@/constants/awards';
+import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n/locales';
 import type { AwardsQuery } from '@/types/award';
 import type { AwardViewId } from '@/types/award-view';
 import { viewQuery } from '@/utils/award-view';
@@ -175,3 +176,33 @@ export const awardsQueryToParams = (query: AwardsQuery): Record<string, string |
 /** The address of a ready-made view in the list, under a base path (`/en`). */
 export const viewHref = ({ basePath, id }: { basePath: string; id: AwardViewId }): string =>
   `${basePath}${buildQueryString({ params: awardsQueryToParams(viewQuery({ id })) })}`;
+
+/** The feed's rows: the query's filters, newest decision first, from the first row. */
+export const feedQuery = (query: AwardsQuery): AwardsQuery => ({
+  ...query,
+  sort: 'decided',
+  direction: 'desc',
+  page: 1,
+});
+
+/** The language of a download or a feed: `lang=` in its address, else the default. */
+export const exportLocale = ({ lang }: { lang: string | null }): Locale =>
+  lang !== null && isLocale(lang) ? lang : DEFAULT_LOCALE;
+
+/**
+ * The address of the CSV download or the feed of a query, in a language. The
+ * download keeps the query's order; the feed's is always newest first, so its
+ * address leaves the order out and one filter set is one feed.
+ */
+export const exportHref = ({
+  kind,
+  query,
+  locale,
+}: {
+  kind: 'csv' | 'feed';
+  query: AwardsQuery;
+  locale: Locale;
+}): string => {
+  const params = awardsQueryToParams(kind === 'feed' ? feedQuery(query) : query);
+  return `/api/awards/${kind}${buildQueryString({ params: { ...params, lang: locale } })}`;
+};
