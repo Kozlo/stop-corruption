@@ -26,6 +26,7 @@ import { buildQueryString } from '@/utils/build-query-string';
 import { formatMessage } from '@/utils/format-message';
 import type { EntityHeading } from '@/utils/entity-heading';
 import { pluralise } from '@/utils/pluralise';
+import { listPath } from '@/utils/list-href';
 
 /** The way back from one company's or buyer's contracts to all of them. */
 const entityBreadcrumbs = ({
@@ -65,13 +66,15 @@ const viewNote = ({
   query,
   views,
   basePath,
+  locale,
 }: {
   query: AwardsQuery;
   views: Dictionary['views'];
   basePath: string;
+  locale: string;
 }) => {
   const id = viewOf({ query });
-  const viewsHref = `${basePath}/flags`;
+  const viewsHref = `/${locale}/flags`;
   if (id === null) {
     return (
       <Stack direction="row" gap="sm" align="center" wrap as="nav" aria-label={views.title}>
@@ -214,7 +217,7 @@ export const AwardsView = ({
   /** What the page says about that winner or buyer: under the title, above the filters. */
   panel: ReactNode;
 }) => {
-  const basePath = `/${locale}`;
+  const basePath = listPath({ locale });
   const params = awardsQueryToParams(query);
   // The fields are uncontrolled: a new key per query makes them show it again after Clear or Back.
   const formKey = JSON.stringify(params);
@@ -232,9 +235,9 @@ export const AwardsView = ({
               today={today}
               locale={locale}
               text={text}
-              aboutHref={`${basePath}/about`}
+              aboutHref={`/${locale}/about`}
             />
-            {viewNote({ query, views, basePath })}
+            {viewNote({ query, views, basePath, locale })}
           </Stack>
         }
         resultsLabel={text.resultsLabel}

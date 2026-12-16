@@ -25,3 +25,14 @@ test('/ goes to Latvian when no language of the visitor is supported', async ({ 
   expect(german.status).toBe(307);
   expect(new URL(german.location, 'http://localhost').pathname).toBe('/lv');
 });
+
+test('an old address of the list (the home page with a query) goes to the list for good', async ({
+  request,
+}) => {
+  const response = await request.get('/en?winnerId=40103999001&sort=price', { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  const location = new URL(response.headers()['location'] ?? '', 'http://localhost');
+  expect(`${location.pathname}${location.search}`).toBe(
+    '/en/contracts?winnerId=40103999001&sort=price'
+  );
+});

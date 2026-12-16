@@ -8,13 +8,13 @@ test('an unknown path under a locale shows the not-found page in that locale, wi
   await expect(page.locator('html')).toHaveAttribute('lang', 'lv');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lapa nav atrasta');
 
-  // The home link in the header is not marked as the current page: every path is below it.
+  // The list's link in the header is not marked as the current page here.
   await expect(page.getByRole('banner').getByRole('link', { name: 'Līgumi' })).not.toHaveAttribute(
     'aria-current'
   );
 
   await page.getByRole('link', { name: 'Uz līgumu sarakstu' }).click();
-  await expect(page).toHaveURL(/\/lv$/);
+  await expect(page).toHaveURL(/\/lv\/contracts$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Piešķirtie līgumi');
   await expect(page.getByRole('banner').getByRole('link', { name: 'Līgumi' })).toHaveAttribute(
     'aria-current',
@@ -68,7 +68,14 @@ test('an unknown path with no language gets a language, then a 404 status', asyn
 test('a page that exists still answers 200, with its query and an unreadable one', async ({
   request,
 }) => {
-  for (const path of ['/lv', '/en', '/ru', '/en?page=abc', '/en?sort=nonsense&from=2025-02-30']) {
+  for (const path of [
+    '/lv',
+    '/en',
+    '/ru',
+    '/en/contracts',
+    '/en/contracts?page=abc',
+    '/en/contracts?sort=nonsense&from=2025-02-30',
+  ]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(200);
   }

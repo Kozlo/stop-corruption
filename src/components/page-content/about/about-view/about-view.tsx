@@ -5,6 +5,7 @@ import { CoverageTimeline } from './components/coverage-timeline';
 import { Marks } from './components/marks';
 import { REPO_URL, SOURCE_URLS } from '@/constants/app';
 import type { Dictionary } from '@/lib/i18n/dictionary';
+import { listPath } from '@/utils/list-href';
 
 /** The ids of the page's sections, for the table of contents and for links from the list (`#missing`). */
 const IDS = {
@@ -130,7 +131,7 @@ export const AboutView = ({
           <>
             <Text>{text.sources.body}</Text>
             {sourceLinks({ text, externalLabel })}
-            <Link as={NextLink} href={`/${locale}`}>
+            <Link as={NextLink} href={listPath({ locale })}>
               {text.back}
             </Link>
           </>

@@ -1,6 +1,7 @@
 import type { UiLabels } from '@nativefirst/ui';
 import type { PluralForms } from '@/types/i18n';
 import { enAbout } from '@/lib/i18n/en-about';
+import { enHome } from '@/lib/i18n/en-home';
 import { enDownload } from '@/lib/i18n/en-download';
 import { enViews } from '@/lib/i18n/en-views';
 
@@ -38,7 +39,7 @@ export const en = {
     menu: 'Menu',
     footerNav: 'Footer',
     language: 'Language',
-    home: 'Contracts',
+    contracts: 'Contracts',
     views: 'Where to look',
     about: 'How to read this',
     externalLabel: 'opens in a new tab',
@@ -257,6 +258,7 @@ export const en = {
       current: 'Page {page}, current page',
     },
   },
+  home: enHome,
   about: enAbout,
   views: enViews,
   download: enDownload,
