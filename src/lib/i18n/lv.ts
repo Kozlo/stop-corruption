@@ -25,7 +25,7 @@ export const lv: Dictionary = {
     schemeDark: 'Tumša',
   },
   site: {
-    name: 'Pretkorupciju.lv',
+    name: 'Pretkorupcija',
   },
   frame: {
     skipToContent: 'Pāriet uz galveno saturu',

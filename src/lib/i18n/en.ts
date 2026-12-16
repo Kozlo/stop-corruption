@@ -31,7 +31,7 @@ export const en = {
     schemeDark: 'Dark',
   } satisfies UiLabels,
   site: {
-    name: 'Pretkorupciju.lv',
+    name: 'Anti-Corruption',
   },
   frame: {
     skipToContent: 'Skip to main content',
