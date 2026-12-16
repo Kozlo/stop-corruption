@@ -6,7 +6,7 @@ test('the page that says how to read the data is in each language, with its own 
   await page.goto('/lv/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'lv');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kā lasīt šos datus');
-  await expect(page).toHaveTitle('Kā lasīt šos datus | Pretkorupcijas datubāze');
+  await expect(page).toHaveTitle('Kā lasīt šos datus | Pretkorupciju.lv');
   await expect(page.getByRole('heading', { level: 2, name: 'Atzīmes' })).toBeVisible();
   // Each mark shows its badge as the table draws it; the long text is folded under "Sīkāk".
   await expect(page.getByText('līgums 2,0×', { exact: true })).toBeVisible();
@@ -24,7 +24,7 @@ test('the list, the header and the footer link to it, and its canonical address 
   baseURL,
 }) => {
   await page.goto('/lv/contracts');
-  await page.getByRole('link', { name: 'Kā to lasīt' }).first().click();
+  await page.getByRole('link', { name: 'Par datiem' }).first().click();
   await expect(page).toHaveURL(/\/lv\/about$/);
   await page.reload();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -35,12 +35,12 @@ test('the list, the header and the footer link to it, and its canonical address 
     'href',
     `${baseURL}/ru/about`
   );
-  await expect(page.getByRole('banner').getByRole('link', { name: 'Kā to lasīt' })).toHaveAttribute(
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Par datiem' })).toHaveAttribute(
     'aria-current',
     'page'
   );
   await expect(
-    page.getByRole('contentinfo').getByRole('link', { name: 'Kā to lasīt' })
+    page.getByRole('contentinfo').getByRole('link', { name: 'Par datiem' })
   ).toHaveAttribute('href', '/lv/about');
   await page.getByRole('banner').getByRole('link', { name: 'Līgumi' }).click();
   await expect(page).toHaveURL(/\/lv\/contracts$/);

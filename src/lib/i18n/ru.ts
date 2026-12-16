@@ -30,7 +30,7 @@ export const ru: Dictionary = {
     schemeDark: 'Тёмная',
   },
   site: {
-    name: 'Антикоррупционная база данных',
+    name: 'Pretkorupciju.lv',
   },
   frame: {
     skipToContent: 'Перейти к основному содержимому',
@@ -39,8 +39,8 @@ export const ru: Dictionary = {
     footerNav: 'Нижняя часть страницы',
     language: 'Язык',
     contracts: 'Договоры',
-    views: 'Куда смотреть',
-    about: 'Как это читать',
+    views: 'Признаки риска',
+    about: 'О данных',
     externalLabel: 'открывается в новой вкладке',
     footerSources: 'Источники',
     footerProject: 'Проект',
