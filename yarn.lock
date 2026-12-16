@@ -927,9 +927,9 @@
     globals "^17.14.0"
     typescript-eslint "^8.74.0"
 
-"@nativefirst/ui@file:./vendor/nativefirst-ui-0.24.0.tgz":
-  version "0.24.0"
-  resolved "file:./vendor/nativefirst-ui-0.24.0.tgz#5372c244f659f430ee7ae8f6bbd370c535e0d52e"
+"@nativefirst/ui@file:./vendor/nativefirst-ui-0.29.0.tgz":
+  version "0.29.0"
+  resolved "file:./vendor/nativefirst-ui-0.29.0.tgz#80fc3130a217688d940b392dbb14b7e257c61e22"
   dependencies:
     "@base-ui/react" "1.9.0"
 

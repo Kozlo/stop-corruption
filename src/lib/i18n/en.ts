@@ -162,6 +162,8 @@ export const en = {
       price: 'Contract price, € excl. VAT',
       offers: 'Bidders',
       decided: 'Decision',
+      // The column that holds every mark of a row, each written out in full.
+      marks: 'Worth a look',
       eis: 'EIS',
       eisFor: 'EIS: {authority}',
       person: 'Private person',
@@ -172,6 +174,8 @@ export const en = {
       ageMonths: '{months} mo. old',
       ageYears: '{years} y old',
       ageYearsMonths: '{years} y {months} mo. old',
+      // A mark: the winner's age on the decision day, one of the four above.
+      winnerAge: 'winner {age}',
       turnover: 'Turnover',
       turnoverLabel: 'Winner’s turnover',
       reportMonths: '{months} mo.',
@@ -179,7 +183,8 @@ export const en = {
         one: '{count} employee',
         other: '{count} employees',
       } as PluralForms,
-      // The words after the times are read aloud only: the badge is short so that the table fits.
+      // In the column of marks the badge is the two parts together; the explanation of the marks
+      // shows the first part alone.
       turnoverTimes: 'contract {times}×',
       turnoverTimesRest: ' the turnover',
       // The badge of a long contract says it is one year of it that is compared.
@@ -199,7 +204,7 @@ export const en = {
         one: 'for {count} month',
         other: 'for {count} months',
       } as PluralForms,
-      noTurnover: 'no turnover',
+      noTurnover: 'winner had no turnover',
       // Under the price of a small procurement priced at 95% of its limit or more.
       atLimit: 'at the limit',
       atLimitRest: ' of a small procurement',

@@ -7,12 +7,13 @@ import { listHref } from '@/utils/list-href';
 import { shortenLegalForm } from '@/utils/shorten-legal-form';
 
 /**
- * The winner: the name with the legal form shortened and the company number
- * below it. The name links to the list of this winner's contracts, for a
+ * The winner: the name with the legal form shortened, and "foreign company"
+ * below a foreign one. The company number is on the winner's own page, which
+ * the name links to: in the list it was one more line to read on every row.
+ * The name links to the list of this winner's contracts, for a
  * Latvian company with an 11-digit number only: a foreign company has no
  * number to filter by. A person is never named (the data holds no name): the
- * cell says "private person" in the page's language, shows no number and has
- * no link.
+ * cell says "private person" in the page's language and has no link.
  */
 export const WinnerCell = ({
   row,
@@ -24,7 +25,6 @@ export const WinnerCell = ({
   text: Dictionary['awards']['table'];
 }) => {
   if (row.winnerKind === 'person') return <Text as="span">{text.person}</Text>;
-  const second = row.winnerCompanyId ?? (row.winnerKind === 'foreign' ? text.foreign : null);
   const name = row.winnerName ? shortenLegalForm({ name: row.winnerName }) : '—';
   const id = row.winnerCompanyId;
   const linked = row.winnerName !== null && id !== null && isWinnerId({ id });
@@ -37,9 +37,9 @@ export const WinnerCell = ({
       ) : (
         <Text as="span">{name}</Text>
       )}
-      {second && (
+      {row.winnerKind === 'foreign' && (
         <Text as="span" size="sm" tone="secondary">
-          {second}
+          {text.foreign}
         </Text>
       )}
     </Stack>
