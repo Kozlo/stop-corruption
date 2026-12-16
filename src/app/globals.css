@@ -4,6 +4,11 @@ body {
   background: var(--ds-color-bg-canvas);
 }
 
+/* The ending of the site's name, ".lv", quieter than the word (`site-logo`). */
+.sc-logo-ending {
+  color: var(--ds-color-text-secondary);
+}
+
 /*
  * The decision dates take two cells of the filter grid (the package has no option for a wide
  * field): in one cell two dates do not fit side by side and stack in their box. The class is the
