@@ -37,6 +37,11 @@ describe('AwardsFilters', () => {
     expect(repeat?.checked).toBe(false);
   });
 
+  it('checks "small purchases that add up" when the address sets it', () => {
+    const { container } = renderFilters({ ...base, split: true });
+    expect(container.querySelector<HTMLInputElement>('input[name="split"]')?.checked).toBe(true);
+  });
+
   it('draws each from–to pair as one named group whose inputs post the same names as before', () => {
     const { container } = renderFilters({
       ...base,

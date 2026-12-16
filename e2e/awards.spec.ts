@@ -7,7 +7,7 @@ test('a filter typed and sent with Enter narrows the list in place and lands in 
   page,
 }) => {
   await page.goto('/en');
-  await expect(page.getByText('69 contracts')).toBeVisible();
+  await expect(page.getByText('71 contracts')).toBeVisible();
   await waitForHydration(page);
   // A value on `window` is lost by a document navigation.
   await page.evaluate(() => Object.assign(window, { stillTheSameDocument: true }));
@@ -173,7 +173,7 @@ test('before the script has loaded the selects are the native ones: a filter and
   // The app's script files never arrive, so the page is never hydrated; its stylesheets do.
   await blockScripts(page);
   await page.goto('/en');
-  await expect(page.getByText('69 contracts')).toBeVisible();
+  await expect(page.getByText('71 contracts')).toBeVisible();
   // The stylesheets arrived: the page is not the browser's bare one (the body has the theme's canvas).
   await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   // Before hydration the field its label finds is the native <select>, which posts with the form.
@@ -182,7 +182,7 @@ test('before the script has loaded the selects are the native ones: a filter and
   await share.selectOption({ label: 'At least twice the turnover' });
   await page.getByRole('button', { name: 'Show' }).click();
   await expect(page).toHaveURL(/[?&]share=double(&|$)/);
-  await expect(page.getByText('69 contracts')).toHaveCount(0);
+  await expect(page.getByText('71 contracts')).toHaveCount(0);
   await expect(share).toHaveValue('double');
 
   const sort = page.getByRole('combobox', { name: 'Sort by' });
@@ -207,7 +207,7 @@ test('Clear empties the fields that were typed in', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Clear' }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.getByText('69 contracts')).toBeVisible();
+  await expect(page.getByText('71 contracts')).toBeVisible();
   await expect(page.getByRole('searchbox', { name: 'Buyer' })).toHaveValue('');
 });
 
@@ -251,7 +251,7 @@ test('the share filter keeps only comparable rows with a contract at least twice
   page,
 }) => {
   await page.goto('/en');
-  await expect(page.getByText('69 contracts')).toBeVisible();
+  await expect(page.getByText('71 contracts')).toBeVisible();
   await waitForHydration(page);
   // The select draws its own list: open it and click the option, as a person does.
   await page.getByRole('combobox', { name: 'Contract against the winner’s turnover' }).click();
@@ -261,7 +261,7 @@ test('the share filter keeps only comparable rows with a contract at least twice
   await expect(page).toHaveURL(/\/en\?share=double$/);
   const rows = rowHeaders(page);
   await expect(rows.first()).toBeVisible();
-  expect(await rows.count()).toBeLessThan(69);
+  expect(await rows.count()).toBeLessThan(71);
   // Every row left is marked; a group, a framework agreement and a row with no report are not among them.
   const marked = page.getByRole('row').filter({ hasText: /contract (per year )?\d|no turnover/ });
   await expect(marked).toHaveCount(await rows.count());

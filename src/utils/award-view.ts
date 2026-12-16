@@ -15,6 +15,11 @@ export const AWARD_VIEWS: Record<AwardViewId, AwardView> = {
     sort: { sort: 'authority', direction: 'asc' },
     strength: 'pattern',
   },
+  split: {
+    filters: { split: true },
+    sort: { sort: 'authority', direction: 'asc' },
+    strength: 'pattern',
+  },
   limit: {
     filters: { limit: true },
     sort: { sort: 'price', direction: 'desc' },
@@ -47,6 +52,7 @@ const FILTER_FIELDS = [
   'single',
   'limit',
   'repeat',
+  'split',
 ] as const satisfies ReadonlyArray<keyof ViewFilters>;
 
 /** An unset field, an empty name and an unchecked box are the same: not set. */

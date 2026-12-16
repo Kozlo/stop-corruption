@@ -114,6 +114,7 @@ export const lv: Dictionary = {
       single: 'Tikai konkursi ar vienu pretendentu',
       limit: 'Tikai mazie iepirkumi pie robežas',
       repeat: 'Tikai atkārtoti viens pretendents',
+      split: 'Tikai mazie pirkumi, kas kopā pārsniedz robežu',
       buyerKind: 'Pasūtītāja veids',
       anyBuyerKind: 'Jebkurš',
       rangeFrom: 'no',

@@ -1,5 +1,6 @@
 import 'server-only';
 import { row, YEAR_2025 } from '@/services/awards-fixture-row';
+import { SPLIT_PARTS } from '@/services/awards-fixture-split';
 import type { AwardRow, PanelReport } from '@/types/award';
 
 /**
@@ -7,7 +8,8 @@ import type { AwardRow, PanelReport } from '@/types/award';
  * here is real data. The first rows are the cases the page has to show (a
  * young winner, a person, a foreign company, a framework agreement, a company
  * registered after the decision); the generated ones fill three pages; the
- * last seven are the cases of the kind of procedure and the contract's term.
+ * next seven are the cases of the kind of procedure and the contract's term, and the last two
+ * are the small purchases that add up.
  */
 
 const SPECIAL: AwardRow[] = [
@@ -302,6 +304,7 @@ export const FIXTURE_ROWS: AwardRow[] = [
   PERSON_BUYER,
   ...Array.from({ length: 53 }, (_, index) => generated(index)),
   ...PROCEDURE_AND_TERM,
+  ...SPLIT_PARTS,
 ];
 
 /**

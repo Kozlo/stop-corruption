@@ -41,7 +41,7 @@ interface ActionArgs extends ButtonArgs {
 /**
  * One view's button with its count. The counts are the database's: read at
  * request time (`connection()`), so the build never asks the database, and
- * cached as the list is (`getViewCounts`: one request for all seven).
+ * cached as the list is (`getViewCounts`: one request for all of them).
  */
 const countedButton = async ({ id, locale, text }: ButtonArgs) => {
   await connection();
