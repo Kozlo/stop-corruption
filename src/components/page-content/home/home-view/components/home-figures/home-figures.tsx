@@ -28,25 +28,21 @@ export const HomeFigures = ({
           key: 'contracts',
           label: text.contracts,
           value: shown(values ? formatCount({ count: values.contracts, locale }) : ''),
-          description: text.contractsNote,
         },
         {
           key: 'single',
           label: text.single,
           value: shown(values ? formatCount({ count: values.single, locale }) : ''),
-          description: text.singleNote,
         },
         {
           key: 'limit',
           label: text.limit,
           value: shown(values ? formatCount({ count: values.limit, locale }) : ''),
-          description: text.limitNote,
         },
         {
           key: 'updated',
           label: text.updated,
           value: shown(values ? formatDate({ day: values.importedDay, locale }) : ''),
-          description: text.updatedNote,
         },
       ]}
     />
