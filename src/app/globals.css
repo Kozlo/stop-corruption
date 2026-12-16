@@ -364,3 +364,8 @@ body {
     display: none;
   }
 }
+
+/* The band of figures goes when they do: the page leaves them out when the database cannot answer. */
+.sc-figures:not(:has(dl)) {
+  display: none;
+}

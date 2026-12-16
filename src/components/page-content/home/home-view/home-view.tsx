@@ -165,7 +165,7 @@ export const HomeView = ({
 }) => (
   <>
     {heroBand({ locale, text, table })}
-    <Band tone="subtle" size="lg" padding="xl">
+    <Band tone="subtle" size="lg" padding="xl" className="sc-figures">
       <Stack as="section" aria-label={text.figures.label}>
         {figures}
       </Stack>
