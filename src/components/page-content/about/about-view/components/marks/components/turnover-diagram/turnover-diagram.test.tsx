@@ -6,19 +6,19 @@ import { en } from '@/lib/i18n/en';
 const text = en.about.marks.turnover.diagram;
 
 describe('TurnoverDiagram', () => {
-  it('captions both comparisons in words', () => {
-    const { container } = render(<TurnoverDiagram locale="en" text={text} />);
-    const captions = [...container.querySelectorAll('figcaption')].map((c) => c.textContent);
-    expect(captions).toEqual([text.label, text.longLabel]);
-  });
-
-  it('draws the contract twice as long as the turnover, and the long contract in three years', () => {
-    const { container } = render(<TurnoverDiagram locale="en" text={text} />);
+  it('draws the contract twice as long as the turnover, captioned in words', () => {
+    const { container } = render(<TurnoverDiagram kind="price" locale="en" text={text} />);
+    expect(container.querySelector('figcaption')?.textContent).toBe(text.label);
     const sizes = [...container.querySelectorAll<HTMLElement>('.sc-rows__track')].map((track) =>
       track.style.getPropertyValue('--sc-size')
     );
-    expect(sizes.slice(0, 2)).toEqual(['50%', '100%']);
-    const parts = container.querySelectorAll('figure')[1]?.querySelectorAll('.sc-rows__row')[1];
-    expect(parts?.querySelectorAll('.sc-rows__bar')).toHaveLength(3);
+    expect(sizes).toEqual(['50%', '100%']);
+  });
+
+  it('draws the long contract in three years, one of them set against the turnover', () => {
+    const { container } = render(<TurnoverDiagram kind="term" locale="en" text={text} />);
+    expect(container.querySelector('figcaption')?.textContent).toBe(text.longLabel);
+    const whole = container.querySelectorAll('.sc-rows__row')[1];
+    expect(whole?.querySelectorAll('.sc-rows__bar')).toHaveLength(3);
   });
 });
