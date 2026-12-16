@@ -57,3 +57,16 @@ test('the page is in Latvian and Russian, and links to the places to report', as
   await page.goto('/ru/flags');
   await expect(page.getByRole('heading', { level: 1, name: 'Куда смотреть' })).toBeVisible();
 });
+
+test('the view of small purchases that add up shows the parts of one buyer and one company', async ({
+  page,
+}) => {
+  await page.goto('/en/flags');
+  const card = page.locator('article#split');
+  await expect(card).toContainText('Small purchases from one company that add up past the limit');
+  await card.getByRole('link', { name: 'Show 2 contracts' }).click();
+  await expect(page).toHaveURL(/\/en\?split=1&sort=authority&direction=asc$/);
+  await expect(page.getByRole('note')).toContainText('The law forbids splitting');
+  await expect(page.getByRole('rowheader')).toHaveCount(2);
+  await expect(page.getByRole('row').filter({ hasText: 'DAĻĀS PIEGĀDĀTS' })).toHaveCount(2);
+});

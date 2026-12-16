@@ -117,3 +117,6 @@ export const AT_LIMIT_PERCENT = 95;
 
 /** The filter "repeated single tenders": the buyer and the company met at least this many times in competitions with one tender. */
 export const REPEAT_MIN_PROCEDURES = 3;
+
+/** The filter "small purchases that add up": at least this many procedures of one buyer from one company in one year. */
+export const SPLIT_MIN_PROCEDURES = 2;

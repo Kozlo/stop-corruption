@@ -54,6 +54,15 @@ export const lvViews: Dictionary['views'] = {
       innocent:
         'Daudzas no šīm cenām ir termiņlīguma griesti, ko pasūtītājs noteicis tik augstus, cik procedūra atļauj, nevis samaksātā summa.',
     },
+    split: {
+      short: 'Mazie pirkumi, kas summējas',
+      title: 'Mazie pirkumi no viena uzņēmuma, kas kopā pārsniedz robežu',
+      shows:
+        'Viena pasūtītāja mazie iepirkumi (9. pants) no viena uzņēmuma vienā kalendāra gadā, vismaz divi iepirkumi, kuru cenas kopā sasniedz robežu: 42 000 € precēm un pakalpojumiem vai 170 000 € būvdarbiem. Saskaita tikai līguma paša cenu: bez vispārīgajām vienošanām, bez uzņēmumu apvienībām, un katru iepirkumu vienreiz, pēc tā lielākās cenas, tāpēc summa nekad nav lielāka par nopirkto.',
+      why: 'Likums aizliedz sadalīt vienu pirkumu daļās, lai paliktu zem robežas (to pašu nosaka ES iepirkumu direktīva). Vairāki mazi līgumi ar vienu uzņēmumu vienā gadā ir tas, kā sadalīšana izskatās no malas.',
+      innocent:
+        'Pirkumi var būt par dažādām lietām, ko pamatoti pērk atsevišķi, pasūtītājs tos var būt plānojis kopā un pārējam izmantojis atklātu procedūru, vai kāda cena var būt termiņlīguma griesti, nevis samaksātais. Šī vietne cenas saskaita tikai šeit; pirms secinājumiem izlasiet līgumus.',
+    },
     'young-single': {
       short: 'Jauns uzņēmums, viens pretendents',
       title: 'Jauns uzņēmums, viens pretendents',

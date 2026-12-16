@@ -230,6 +230,10 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   dictionary. The list shows a view's note only when its filters are exactly the view's;
   the counts are the list's own (`getViewCounts`). A view uses existing filters: a new
   signal is a filter first (above).
+- **Adding prices up** happens in one place only, `SPLIT` in `src/services/awards.ts` (the filter
+  "small purchases that add up", the owner's exception of 2026-12-16): only a price that is the
+  contract's own, each procedure once at its largest price. Anywhere else the rule of
+  `docs/RESEARCH.md` section 3 holds: the site never sums prices.
 - **The winner's turnover next to the price** is read in one place, the
   `report` join and `COMPARABLE` in `src/services/awards.ts`; the row, the
   `share` filter and the `share` sort all use it, and `awards-fixture*.ts`

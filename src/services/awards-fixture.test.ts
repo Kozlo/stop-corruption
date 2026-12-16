@@ -60,6 +60,14 @@ describe('the fixture rows of the kind of procedure and the term', () => {
     );
   });
 
+  it('answer "small purchases that add up" with the two parts of one buyer and one company', () => {
+    const split = listFixtureAwards({ query: { ...ALL, split: true } });
+    expect(split.rows.map((row) => [row.id, row.price])).toEqual([
+      ['fixture:70', 26000],
+      ['fixture:71', 19500],
+    ]);
+  });
+
   it('compare one year’s part of a long contract, and a contract with no end whole', () => {
     const double = names({ share: 'double' }).join();
     expect(double).toMatch(/TRĪSGADU APKOPE/);
