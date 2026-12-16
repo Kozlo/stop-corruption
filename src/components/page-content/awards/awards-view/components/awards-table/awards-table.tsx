@@ -3,7 +3,7 @@ import { Stack, Table, Text, type TableColumn, type TableSortDirection } from '@
 import { BuyerCell } from './components/buyer-cell';
 import { EisCell } from './components/eis-cell';
 import { FigureCell } from './components/figure-cell';
-import { RegisteredCell } from './components/registered-cell';
+import { MarksCell } from './components/marks-cell';
 import { WinnerCell } from './components/winner-cell';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardRow, AwardSort, SortDirection } from '@/types/award';
@@ -21,7 +21,12 @@ type ColumnText = {
   locale: string;
 };
 
-/** The table's columns, each cell drawn by its own component. */
+/**
+ * The table's columns, each cell drawn by its own component, in the order a contract is read:
+ * who won, from whom, for how much, against how many, what is worth a look, and when. Each
+ * figure says what it is and no more; every mark is in the one column "Worth a look". The
+ * winner's registration date and turnover are on the winner's page, and both stay sorts.
+ */
 const awardColumns = ({
   text,
   buyerKinds,
@@ -34,14 +39,6 @@ const awardColumns = ({
     sortable: true,
     rowHeader: true,
     render: (row) => <WinnerCell row={row} locale={locale} text={text} />,
-  },
-  {
-    key: 'registered',
-    header: text.registered,
-    sortable: true,
-    defaultDirection: 'descending',
-    nowrap: true,
-    render: (row) => <RegisteredCell row={row} locale={locale} text={text} />,
   },
   {
     key: 'authority',
@@ -60,19 +57,16 @@ const awardColumns = ({
     render: (row) => <FigureCell kind="price" row={row} locale={locale} text={text} />,
   },
   {
-    key: 'turnover',
-    header: text.turnover,
-    label: text.turnoverLabel,
-    sortable: true,
-    defaultDirection: 'descending',
-    render: (row) => <FigureCell kind="turnover" row={row} locale={locale} text={text} />,
-  },
-  {
     key: 'offers',
     header: text.offers,
     sortable: true,
     align: 'end',
     render: (row) => <FigureCell kind="offers" row={row} locale={locale} text={text} />,
+  },
+  {
+    key: 'marks',
+    header: text.marks,
+    render: (row) => <MarksCell row={row} locale={locale} text={text} />,
   },
   {
     key: 'decided',

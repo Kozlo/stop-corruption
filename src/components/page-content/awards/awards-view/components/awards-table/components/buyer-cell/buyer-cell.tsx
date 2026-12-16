@@ -7,9 +7,9 @@ import { listHref } from '@/utils/list-href';
 import { shortenLegalForm } from '@/utils/shorten-legal-form';
 
 /**
- * The buyer: its name, its number, and a short tag when the procurement is not
- * a public body's own. The name links to the list of this buyer's contracts; a
- * buyer who is a private person has no name or number and no link.
+ * The buyer: its name, and a short tag when the procurement is not a public
+ * body's own. The name links to the list of this buyer's contracts, where its
+ * number is; a buyer who is a private person has no name and no link.
  */
 export const BuyerCell = ({
   row,
@@ -34,11 +34,6 @@ export const BuyerCell = ({
         </Link>
       ) : (
         <Text as="span">{name}</Text>
-      )}
-      {id && (
-        <Text as="span" size="sm" tone="secondary">
-          {id}
-        </Text>
       )}
       {row.buyerKind !== 'public' && <Badge variant="tint">{kinds[row.buyerKind]}</Badge>}
     </Stack>

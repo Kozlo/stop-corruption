@@ -32,7 +32,7 @@ test('a buyer who is a private person says so, has no number, and is last in eit
 }) => {
   await page.goto('/en/contracts');
   const buyer = page.getByRole('row').filter({ hasText: 'PRIVĀTPERSONAS PIEGĀDE' });
-  await expect(buyer.getByRole('cell').nth(1)).toHaveText('Private person');
+  await expect(buyer.getByRole('cell').nth(0)).toHaveText('Private person');
   await expect(buyer.getByRole('link', { name: /^EIS:/ })).toHaveAccessibleName(
     /^EIS: Private person/
   );
@@ -116,28 +116,26 @@ test('a person is shown as a private person, with no name and no number', async 
   });
   await expect(person).toHaveCount(1);
   await expect(person.getByRole('rowheader')).toHaveText('Private person');
-  // No registration date either: the winner's company number is not stored for a person.
-  await expect(person.getByRole('cell').first()).toHaveText('—');
   // The fixture row carries a name, to prove that the page never shows it.
   await expect(page.getByText('Neparādāmais')).toHaveCount(0);
 });
 
-test('a company under two years old gets an age badge; one registered after the decision gets none', async ({
+test('a company under two years old is marked with its age; one registered after the decision says so instead', async ({
   page,
 }) => {
   await page.goto('/en/contracts');
   const young = page.getByRole('row').filter({ hasText: 'JAUNAIS SPĒLMANIS' });
-  await expect(young).toContainText('7 mo. old');
+  await expect(young).toContainText('winner 7 mo. old');
   const later = page.getByRole('row').filter({ hasText: 'PĒC LĒMUMA' });
-  await expect(later).toContainText('15/12/2026');
   await expect(later).toContainText('registered after the decision');
+  await expect(later).not.toContainText('mo. old');
 });
 
 test('legal forms are shortened, a framework agreement says so, and an empty search says so', async ({
   page,
 }) => {
   await page.goto('/en/contracts');
-  await expect(rowHeaders(page).first()).toHaveText('SIA "ROYAL BŪVE"44103077246');
+  await expect(rowHeaders(page).first()).toHaveText('SIA "ROYAL BŪVE"');
   await expect(page.getByText('framework agreement')).toBeVisible();
 
   await page.goto('/en/contracts?winner=zzzzzz');
@@ -217,7 +215,7 @@ test('a phone gets cards, each value labelled, with no sideways scroll', async (
   await page.goto('/lv/contracts');
   const first = page.getByRole('row').filter({ hasText: 'ROYAL BŪVE' });
   // The labels are drawn by CSS from `data-label`, so they are not in the text.
-  await expect(first.getByRole('cell').nth(2)).toHaveAttribute(
+  await expect(first.getByRole('cell').nth(1)).toHaveAttribute(
     'data-label',
     'Līgumcena, € bez PVN'
   );
@@ -237,14 +235,13 @@ test('the page says how fresh its data is, in the language of the page', async (
   await expect(page.getByText(/^Данные по \d{2}\.\d{2}\.\d{4}$/)).toBeVisible();
 });
 
-test('a row shows the winner’s turnover beside the price, with a badge where the contract is at least as large', async ({
+test('a row is marked where the contract is at least as large as the winner’s turnover, and the turnover is on the winner’s page', async ({
   page,
 }) => {
   await page.goto('/en/contracts?winner=ROYAL');
   const row = page.getByRole('row').filter({ hasText: 'ROYAL BŪVE' });
-  await expect(row).toContainText('1,185,026');
-  await expect(row).toContainText('2025, 140 employees');
   await expect(row).toContainText('contract 2.0× the turnover');
+  await expect(row).not.toContainText('1,185,026');
 });
 
 test('the share filter keeps only comparable rows with a contract at least twice the turnover, in place', async ({
@@ -263,7 +260,9 @@ test('the share filter keeps only comparable rows with a contract at least twice
   await expect(rows.first()).toBeVisible();
   expect(await rows.count()).toBeLessThan(71);
   // Every row left is marked; a group, a framework agreement and a row with no report are not among them.
-  const marked = page.getByRole('row').filter({ hasText: /contract (per year )?\d|no turnover/ });
+  const marked = page
+    .getByRole('row')
+    .filter({ hasText: /contract (per year )?\d|had no turnover/ });
   await expect(marked).toHaveCount(await rows.count());
   await expect(page.getByText('PROJEKTU BŪVNIEKS')).toHaveCount(0);
   await expect(page.getByText('Komunālie un partneri')).toHaveCount(0);
@@ -279,7 +278,7 @@ test('the largest share sorts first with a turnover of 0 on top, and rows that c
   await expect(page.getByRole('row').last()).not.toContainText('contract is');
 });
 
-test('with the winner’s turnover beside the price the table still fits at 1280 pixels, in Latvian', async ({
+test('with the marks written out in full the table still fits at 1280 pixels, in Latvian', async ({
   browser,
 }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
