@@ -41,7 +41,9 @@ const freshness = ({
 /**
  * One line of facts under the page's title, in place of the paragraphs that stood there: how
  * fresh the data is, what part of it is incomplete (the rest is on the page that says how to read
- * it), and the way to that page. A stale or missing import is a warning above the line.
+ * it), and the way to that page. The two links are in the line's own small text, alike, a dot
+ * between them: a larger second link beside a smaller first read as two sizes of one thing. A
+ * stale or missing import is a warning above the line.
  */
 export const IntroFacts = ({
   day,
@@ -64,9 +66,10 @@ export const IntroFacts = ({
       <Link as={NextLink} href={`${aboutHref}#missing`} underline="always">
         {text.intro.coverageLink}
       </Link>
+      {' · '}
+      <Link as={NextLink} href={aboutHref} underline="always">
+        {text.intro.howToRead}
+      </Link>
     </Text>
-    <Link as={NextLink} href={aboutHref}>
-      {text.intro.howToRead}
-    </Link>
   </Stack>
 );
