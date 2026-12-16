@@ -23,10 +23,13 @@ test('an unknown path under a locale shows the not-found page in that locale, wi
 });
 
 test('an unknown locale is a 404, with no redirect on the way', async ({ page }) => {
-  // A dot in the path keeps the proxy out of it, so the locale guard is what answers.
+  // A dot in the path keeps the proxy out of it, and `next.config.ts` rewrites a first segment
+  // that is no language to `src/app/unknown-address`, which answers. In a browser, as a visitor
+  // gets it: Chrome replaces an error answer with no body by its own page, and `goto` then fails.
   const response = await page.goto('/xx/page.html');
   expect(response?.request().redirectedFrom()).toBeNull();
   expect(response?.status()).toBe(404);
+  await expect(page.locator('body')).toHaveText('Not found');
 });
 
 // Under Cache Components a `notFound()` called after the shell has been sent answers 200
