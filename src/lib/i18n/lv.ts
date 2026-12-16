@@ -25,7 +25,7 @@ export const lv: Dictionary = {
     schemeDark: 'Tumša',
   },
   site: {
-    name: 'Pretkorupcijas datubāze',
+    name: 'Pretkorupciju.lv',
   },
   frame: {
     skipToContent: 'Pāriet uz galveno saturu',
@@ -34,8 +34,8 @@ export const lv: Dictionary = {
     footerNav: 'Kājene',
     language: 'Valoda',
     contracts: 'Līgumi',
-    views: 'Kur skatīties',
-    about: 'Kā to lasīt',
+    views: 'Riska pazīmes',
+    about: 'Par datiem',
     externalLabel: 'atveras jaunā cilnē',
     footerSources: 'Avoti',
     footerProject: 'Projekts',
