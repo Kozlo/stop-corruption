@@ -140,17 +140,25 @@ It proves the SQL, not Neon's server (its version, limits, timeouts).
 `02-guides/migrating-to-cache-components.md`). Every page is prerendered at build time
 as a static shell, and what depends on the request or on data that is not cached streams in
 behind a `Suspense` boundary. `yarn build:check` prints `◐` for `/[locale]` (`/lv`, `/en`,
-`/ru`), for `/[locale]/flags` (its counts stream in) and for `/[locale]/[...rest]`, `ƒ` for `/api/awards/csv`, `/api/awards/feed`, `/api/import`, `/api/reports` and `/unknown-address`, `○` for
+`/ru`: the home page, whose figures stream in), for `/[locale]/contracts` (the list), for
+`/[locale]/flags` (its counts stream in) and for `/[locale]/[...rest]`, `ƒ` for `/api/awards/csv`, `/api/awards/feed`, `/api/import`, `/api/reports` and `/unknown-address`, `○` for
 robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no shell.
 
-- **The list page** (`(list)/page.tsx`) awaits `searchParams` below the boundary that
-  `(list)/loading.tsx` is (the skeleton is its shell), so the build never asks the database.
+- **The list page** (`contracts/page.tsx`, at `/lv/contracts`: `LIST_PATH` in `src/constants/app.ts`, and
+  `listPath`/`listHref` in `src/utils/list-href.ts` for every link to it) awaits `searchParams`
+  below the boundary that `contracts/loading.tsx` is (the skeleton is its shell), so the build never asks the database.
   Its data comes from `getAwardsPage` and `getLastImportedDay`, which start with `'use cache'`,
   `cacheLife('minutes')` and `cacheTag(AWARDS_CACHE_TAG)`. The query is an argument, so each
   distinct filter set is one cache entry (an entry per typed search; they expire after the
   profile's time). A cached function cannot read `searchParams`, `cookies()` or `headers()`:
   read them outside and pass the value in. Entries live in one server instance and one
   deployment: they are not a store. **A visitor can see rows up to the `minutes` profile old.**
+- **The home page** (`(home)/page.tsx`, since 2026-12-16; before that the home page was the
+  list) is a landing page: `Band`s with a `Hero`, sections and a closing panel, its text in
+  `home` of every dictionary (`xx-home.ts`), built in `page-content/home/home-view`. Only its row
+  of figures reads data, behind its own `Suspense`. The old addresses of the list (the home page
+  with a query, `/lv?winnerId=…`) are sent to `/lv/contracts` with the query by `src/proxy.ts`
+  (308), and `/xx/data` by `next.config.ts`. The home page itself never takes a query.
 - **The daily import** (`src/app/api/import/route.ts`) calls `revalidateTag(AWARDS_CACHE_TAG,
 'max')` after each run: the first visit after it to each query is still served the old
   entry while a new one is made, and the next gets the new rows. A mutation that must show at

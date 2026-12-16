@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatEuros, formatPercent, formatTimes } from '@/utils/format-date';
+import {
+  formatCount,
+  formatDate,
+  formatEuros,
+  formatPercent,
+  formatTimes,
+} from '@/utils/format-date';
 
 describe('formatDate', () => {
   it('writes the day in the language, without a shift', () => {
@@ -43,5 +49,17 @@ describe('formatPercent', () => {
     expect(formatPercent({ share: 1, locale: 'en' })).toBe('100%');
     expect(formatPercent({ share: 0, locale: 'en' })).toBe('0%');
     expect(formatPercent({ share: 0.38, locale: 'en' })).toBe('38%');
+  });
+});
+
+describe('formatCount', () => {
+  it('groups from four digits in each language', () => {
+    expect(formatCount({ count: 8200, locale: 'lv' })).toBe('8 200');
+    expect(formatCount({ count: 84655, locale: 'en' })).toBe('84,655');
+    expect(formatCount({ count: 84655, locale: 'ru' })).toBe('84 655');
+  });
+
+  it('leaves a small count as it is', () => {
+    expect(formatCount({ count: 7, locale: 'lv' })).toBe('7');
   });
 });

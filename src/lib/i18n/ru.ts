@@ -1,5 +1,6 @@
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import { ruAbout } from '@/lib/i18n/ru-about';
+import { ruHome } from '@/lib/i18n/ru-home';
 import { ruDownload } from '@/lib/i18n/ru-download';
 import { ruViews } from '@/lib/i18n/ru-views';
 
@@ -37,7 +38,7 @@ export const ru: Dictionary = {
     menu: 'Меню',
     footerNav: 'Нижняя часть страницы',
     language: 'Язык',
-    home: 'Договоры',
+    contracts: 'Договоры',
     views: 'Куда смотреть',
     about: 'Как это читать',
     externalLabel: 'открывается в новой вкладке',
@@ -262,6 +263,7 @@ export const ru: Dictionary = {
       current: 'Страница {page}, текущая',
     },
   },
+  home: ruHome,
   about: ruAbout,
   views: ruViews,
   download: ruDownload,

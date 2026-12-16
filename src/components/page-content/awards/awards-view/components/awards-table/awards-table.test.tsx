@@ -60,8 +60,8 @@ describe('AwardsTable', () => {
       .map((link) => link.getAttribute('href'));
     // The winner's and the buyer's contracts, then the tender in the EIS.
     expect(hrefs).toEqual([
-      '/en?winnerId=40003000001',
-      '/en?authorityId=90000000001',
+      '/en/contracts?winnerId=40003000001',
+      '/en/contracts?authorityId=90000000001',
       'https://eis.example/tender/1',
     ]);
   });

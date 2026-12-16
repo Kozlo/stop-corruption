@@ -11,6 +11,7 @@ import { env } from '@/lib/env';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { getAwardRows } from '@/services/awards-export';
 import { buildQueryString } from '@/utils/build-query-string';
+import { listPath } from '@/utils/list-href';
 
 /**
  * The newest rows of a filter set as an Atom feed, for a feed reader: no account,
@@ -24,7 +25,7 @@ export const GET = async (request: Request): Promise<Response> => {
   const query = feedQuery(parseAwardsQuery(Object.fromEntries(searchParams)));
   const dictionary = await getDictionary(locale);
   const rows = await getAwardRows({ query, limit: AWARDS_FEED_SIZE });
-  const pageHref = `${env.SITE_URL}/${locale}${buildQueryString({ params: awardsQueryToParams(query) })}`;
+  const pageHref = `${env.SITE_URL}${listPath({ locale })}${buildQueryString({ params: awardsQueryToParams(query) })}`;
   const xml = awardsFeed({
     rows,
     dictionary,

@@ -46,7 +46,7 @@ describe('BuyerCell', () => {
       <BuyerCell row={makeAwardRow(stateCompany)} locale="ru" kinds={kinds} person={person} />
     );
     const link = container.querySelector('a');
-    expect(link?.getAttribute('href')).toBe('/ru?authorityId=90000000001');
+    expect(link?.getAttribute('href')).toBe('/ru/contracts?authorityId=90000000001');
     expect(link?.textContent).toBe('VSIA "Paraugs"');
   });
 

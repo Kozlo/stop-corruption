@@ -23,7 +23,7 @@ test('the list, the header and the footer link to it, and its canonical address 
   page,
   baseURL,
 }) => {
-  await page.goto('/lv');
+  await page.goto('/lv/contracts');
   await page.getByRole('link', { name: 'Kā to lasīt' }).first().click();
   await expect(page).toHaveURL(/\/lv\/about$/);
   await page.reload();
@@ -43,7 +43,7 @@ test('the list, the header and the footer link to it, and its canonical address 
     page.getByRole('contentinfo').getByRole('link', { name: 'Kā to lasīt' })
   ).toHaveAttribute('href', '/lv/about');
   await page.getByRole('banner').getByRole('link', { name: 'Līgumi' }).click();
-  await expect(page).toHaveURL(/\/lv$/);
+  await expect(page).toHaveURL(/\/lv\/contracts$/);
 });
 
 test('the sitemap lists the page in every language', async ({ request, baseURL }) => {

@@ -82,10 +82,10 @@ describe('AwardsView', () => {
     expect(screen.queryByRole('note')).toBeNull();
     expect(
       screen.getByRole('link', { name: en.views.items['young-single'].short }).getAttribute('href')
-    ).toBe('/en?age=1y&single=1');
+    ).toBe('/en/contracts?age=1y&single=1');
     expect(
       screen.getByRole('link', { name: en.views.items.turnover.short }).getAttribute('href')
-    ).toBe('/en?share=whole&sort=share');
+    ).toBe('/en/contracts?share=whole&sort=share');
   });
 
   it('uses the singular for one contract', () => {
@@ -97,7 +97,7 @@ describe('AwardsView', () => {
     renderView({ result: page({ rows: [] }) });
     expect(screen.getByText(en.awards.empty.title)).toBeTruthy();
     const links = screen.getAllByRole('link', { name: en.awards.filters.clear });
-    expect(links.some((link) => link.getAttribute('href') === '/en')).toBe(true);
+    expect(links.some((link) => link.getAttribute('href') === '/en/contracts')).toBe(true);
   });
 
   it('shows page links only when there is more than one page, and they keep the filter', () => {
@@ -131,7 +131,7 @@ describe('AwardsView', () => {
     });
     expect(screen.getByRole('heading', { level: 1, name: 'SIA "Alfa"' })).toBeTruthy();
     expect(screen.getByRole('link', { name: en.awards.entity.all }).getAttribute('href')).toBe(
-      '/en'
+      '/en/contracts'
     );
     expect(screen.getByText('the panel')).toBeTruthy();
   });
@@ -161,7 +161,7 @@ describe('AwardsView', () => {
     const { container } = renderView({ result: page({ rows: [makeRow('a')] }) });
     expect(container.querySelector('input[type="hidden"]')).toBeNull();
     expect(screen.getByRole('link', { name: en.awards.filters.clear }).getAttribute('href')).toBe(
-      '/en'
+      '/en/contracts'
     );
   });
 

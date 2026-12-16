@@ -330,3 +330,42 @@ body {
   background: var(--ds-color-feedback-success-bg);
   border: 1px solid var(--ds-color-feedback-success-border);
 }
+
+/*
+ * The home page's quiet backdrop (`home-view`): a grid of dots behind the hero, fading out
+ * towards the far side, and the same dots in the closing panel in its own text colour. A
+ * decoration layer of the package's `Hero` and `CallToAction`: hidden, unclickable, clipped.
+ */
+.sc-hero-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--ds-color-border-strong) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 80% at 100% 30%, #000 0%, transparent 70%);
+  opacity: 0.6;
+}
+
+.sc-hero-dots--panel {
+  background-image: radial-gradient(currentColor 1px, transparent 1.5px);
+  mask-image: radial-gradient(ellipse 60% 120% at 100% 50%, #000 0%, transparent 75%);
+  opacity: 0.25;
+}
+
+/* The made-up contract beside the hero: no wider than a card in the list's own panel. */
+.sc-sample {
+  width: 100%;
+  max-width: 28rem;
+  justify-self: end;
+}
+
+/* Under 900px the made-up contract sits under the text, and dots would sit behind the words. */
+@media (max-width: 899px) {
+  .sc-hero-dots:not(.sc-hero-dots--panel) {
+    display: none;
+  }
+}
+
+/* The band of figures goes when they do: the page leaves them out when the database cannot answer. */
+.sc-figures:not(:has(dl)) {
+  display: none;
+}

@@ -31,10 +31,10 @@ const config: NextConfig = {
     AWARDS_SOURCE: usesFixtures ? 'e2e-fixtures' : '',
   },
   redirects: async () =>
-    // The old app's one page was /data.
+    // The old app's one page was /data; the list is /contracts (src/constants/app.ts, LIST_PATH).
     ['lv', 'en', 'ru'].map((locale) => ({
       source: `/${locale}/data`,
-      destination: `/${locale}`,
+      destination: `/${locale}/contracts`,
       permanent: true,
     })),
   // A path with a dot skips the proxy (src/proxy.ts), and one whose first segment is no

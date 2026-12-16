@@ -1,5 +1,6 @@
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import { lvAbout } from '@/lib/i18n/lv-about';
+import { lvHome } from '@/lib/i18n/lv-home';
 import { lvDownload } from '@/lib/i18n/lv-download';
 import { lvViews } from '@/lib/i18n/lv-views';
 
@@ -32,7 +33,7 @@ export const lv: Dictionary = {
     menu: 'Izvēlne',
     footerNav: 'Kājene',
     language: 'Valoda',
-    home: 'Līgumi',
+    contracts: 'Līgumi',
     views: 'Kur skatīties',
     about: 'Kā to lasīt',
     externalLabel: 'atveras jaunā cilnē',
@@ -255,6 +256,7 @@ export const lv: Dictionary = {
       current: '{page}. lapa, pašreizējā lapa',
     },
   },
+  home: lvHome,
   about: lvAbout,
   views: lvViews,
   download: lvDownload,

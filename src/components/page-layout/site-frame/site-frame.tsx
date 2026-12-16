@@ -6,6 +6,7 @@ import { SiteLogo } from './components/site-logo';
 import { REPO_URL, SOURCE_URLS } from '@/constants/app';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
+import { listPath } from '@/utils/list-href';
 
 /** The frame of every page: skip link, sticky header, the page, footer with the sources. */
 export const SiteFrame = ({
@@ -26,7 +27,7 @@ export const SiteFrame = ({
         appName={siteName}
         locale={locale}
         items={[
-          { label: text.home, href: `/${locale}` },
+          { label: text.contracts, href: listPath({ locale }) },
           { label: text.views, href: `/${locale}/flags` },
           { label: text.about, href: `/${locale}/about` },
         ]}
@@ -55,6 +56,7 @@ export const SiteFrame = ({
           {
             title: text.footerProject,
             links: [
+              { label: text.contracts, href: listPath({ locale }) },
               { label: text.views, href: `/${locale}/flags` },
               { label: text.about, href: `/${locale}/about` },
               { label: text.sourceRepo, href: REPO_URL, external: true },

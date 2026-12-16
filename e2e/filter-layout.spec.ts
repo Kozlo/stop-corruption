@@ -29,7 +29,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       colorScheme,
     });
     const page = await context.newPage();
-    await page.goto('/en');
+    await page.goto('/en/contracts');
     await page.getByText('More filters').click();
     // The panel opens with an animation: measure once it has finished.
     await page
