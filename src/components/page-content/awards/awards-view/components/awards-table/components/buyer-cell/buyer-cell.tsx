@@ -26,8 +26,9 @@ export const BuyerCell = ({
   const id = row.authorityId;
   const name = row.authorityName === null ? person : shortenLegalForm({ name: row.authorityName });
   const linked = row.authorityName !== null && id !== null && isAuthorityId({ id });
+  // `align="start"`: the tag is as wide as its words, not the column.
   return (
-    <Stack gap="xs">
+    <Stack gap="xs" align="start">
       {linked ? (
         <Link as={NextLink} href={listHref({ locale, params: { authorityId: id } })}>
           {name}
