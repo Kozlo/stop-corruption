@@ -16,12 +16,14 @@ import { AwardsSummary } from './components/awards-summary';
 import { IntroFacts } from './components/intro-facts';
 import { AwardsTable } from './components/awards-table';
 import { AWARD_VIEW_IDS } from '@/constants/award-views';
-import { awardsQueryToParams, viewHref } from '@/lib/awards-query';
+import { AWARDS_EXPORT_MAX, AWARDS_FEED_SIZE } from '@/constants/awards';
+import { awardsQueryToParams, exportHref, viewHref } from '@/lib/awards-query';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 import type { AwardsPage, AwardsQuery } from '@/types/award';
 import { viewOf } from '@/utils/award-view';
 import { buildQueryString } from '@/utils/build-query-string';
+import { formatMessage } from '@/utils/format-message';
 import type { EntityHeading } from '@/utils/entity-heading';
 import { pluralise } from '@/utils/pluralise';
 
@@ -103,6 +105,74 @@ const viewNote = ({
   );
 };
 
+/**
+ * Under the results: the same rows as a CSV file and as a feed, both from the
+ * address's filters. Plain links: the download is a file, the feed is for a reader.
+ */
+const exportLinks = ({
+  query,
+  locale,
+  text,
+}: {
+  query: AwardsQuery;
+  locale: Locale;
+  text: Dictionary['download'];
+}) => (
+  <Stack direction="row" gap="md" align="center" wrap as="nav" aria-label={text.label}>
+    <Text as="span" size="sm" tone="secondary">
+      {text.label}
+    </Text>
+    <Link href={exportHref({ kind: 'csv', query, locale })} download underline="always">
+      {text.csv}
+    </Link>
+    <Text as="span" size="sm" tone="secondary">
+      {formatMessage({ template: text.csvNote, values: { max: AWARDS_EXPORT_MAX } })}
+    </Text>
+    <Link
+      href={exportHref({ kind: 'feed', query, locale })}
+      type="application/atom+xml"
+      underline="always"
+    >
+      {text.feed}
+    </Link>
+    <Text as="span" size="sm" tone="secondary">
+      {formatMessage({ template: text.feedNote, values: { size: AWARDS_FEED_SIZE } })}
+    </Text>
+  </Stack>
+);
+
+/** Under the results: the page links when there is more than one page, then the export links. */
+const listEnd = ({
+  text,
+  download,
+  basePath,
+  params,
+  query,
+  locale,
+  result,
+}: {
+  text: Dictionary['awards'];
+  download: Dictionary['download'];
+  basePath: string;
+  params: Record<string, string | undefined>;
+  query: AwardsQuery;
+  locale: Locale;
+  result: AwardsPage;
+}) => (
+  <Stack gap="lg">
+    {result.pageCount > 1 && (
+      <AwardsPagination
+        text={text.pagination}
+        basePath={basePath}
+        params={params}
+        page={result.page}
+        pageCount={result.pageCount}
+      />
+    )}
+    {exportLinks({ query, locale, text: download })}
+  </Stack>
+);
+
 /** The columns a company's or a buyer's page leaves out: the name its title already gives. */
 const hiddenColumns = ({ query }: { query: AwardsQuery }): Array<'winner' | 'authority'> => [
   ...(query.winnerId === undefined ? [] : ['winner' as const]),
@@ -119,6 +189,7 @@ export const AwardsView = ({
   locale,
   text,
   views,
+  download,
   externalLabel,
   query,
   result,
@@ -131,6 +202,8 @@ export const AwardsView = ({
   text: Dictionary['awards'];
   /** The names and explanations of the ready-made views. */
   views: Dictionary['views'];
+  /** The links to the CSV download and the feed under the results. */
+  download: Dictionary['download'];
   externalLabel: string;
   query: AwardsQuery;
   result: AwardsPage;
@@ -189,17 +262,7 @@ export const AwardsView = ({
           </ListToolbar>
         }
         empty={emptyState({ text, basePath })}
-        pagination={
-          result.pageCount > 1 && (
-            <AwardsPagination
-              text={text.pagination}
-              basePath={basePath}
-              params={params}
-              page={result.page}
-              pageCount={result.pageCount}
-            />
-          )
-        }
+        pagination={listEnd({ text, download, basePath, params, query, locale, result })}
       >
         <AwardsTable
           text={text.table}

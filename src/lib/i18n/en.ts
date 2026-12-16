@@ -1,6 +1,7 @@
 import type { UiLabels } from '@nativefirst/ui';
 import type { PluralForms } from '@/types/i18n';
 import { enAbout } from '@/lib/i18n/en-about';
+import { enDownload } from '@/lib/i18n/en-download';
 import { enViews } from '@/lib/i18n/en-views';
 
 /**
@@ -257,4 +258,5 @@ export const en = {
   },
   about: enAbout,
   views: enViews,
+  download: enDownload,
 };

@@ -138,6 +138,18 @@ const byQuery =
     return sign * (byValue || first.id.localeCompare(second.id));
   };
 
+/** What `listAwardRows` answers when the browser checks run: the made-up rows, filtered, sorted and cut. */
+export const fixtureAwardRows = ({
+  query,
+  limit,
+}: {
+  query: AwardsQuery;
+  limit: number;
+}): AwardRow[] =>
+  FIXTURE_ROWS.filter((row) => matches({ row, query }))
+    .sort(byQuery(query))
+    .slice(0, limit);
+
 /** What `listAwards` answers when the browser checks run: the made-up rows, filtered, sorted and paged. */
 export const listFixtureAwards = ({ query }: { query: AwardsQuery }): AwardsPage => {
   const found = FIXTURE_ROWS.filter((row) => matches({ row, query })).sort(byQuery(query));

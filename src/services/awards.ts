@@ -286,6 +286,28 @@ const ROW = {
 const joinCompanies = eq(companies.companyId, awards.winnerCompanyId);
 const joinReport = sql`true`;
 
+/** At most `limit` rows of the query, in its order, after the first `offset`. */
+export const selectAwards = ({
+  db,
+  query,
+  limit,
+  offset,
+}: {
+  db: Database;
+  query: AwardsQuery;
+  limit: number;
+  offset: number;
+}) =>
+  db
+    .select(ROW)
+    .from(awards)
+    .leftJoin(companies, joinCompanies)
+    .leftJoinLateral(report, joinReport)
+    .where(awardsFilter(query))
+    .orderBy(...awardsOrder(query))
+    .limit(limit)
+    .offset(offset);
+
 /** One page of rows, `page` counted from 1. */
 export const selectAwardsPage = ({
   db,
@@ -295,16 +317,7 @@ export const selectAwardsPage = ({
   db: Database;
   query: AwardsQuery;
   page: number;
-}) =>
-  db
-    .select(ROW)
-    .from(awards)
-    .leftJoin(companies, joinCompanies)
-    .leftJoinLateral(report, joinReport)
-    .where(awardsFilter(query))
-    .orderBy(...awardsOrder(query))
-    .limit(AWARDS_PAGE_SIZE)
-    .offset((page - 1) * AWARDS_PAGE_SIZE);
+}) => selectAwards({ db, query, limit: AWARDS_PAGE_SIZE, offset: (page - 1) * AWARDS_PAGE_SIZE });
 
 /** How many rows the query finds in all. */
 export const countAwards = ({ db, query }: { db: Database; query: AwardsQuery }) => {
