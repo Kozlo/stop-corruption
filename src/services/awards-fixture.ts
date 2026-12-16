@@ -3,6 +3,7 @@ import {
   AWARDS_PAGE_SIZE,
   DAYS_PER_YEAR,
   PANEL_REPORTS_SHOWN,
+  REPEAT_MIN_PROCEDURES,
   SHARE_FACTORS,
 } from '@/constants/awards';
 import { FIXTURE_LOT_FRAMEWORKS } from '@/services/awards-fixture-row';
@@ -54,11 +55,35 @@ const matchesShare = ({ row, query }: { row: AwardRow; query: AwardsQuery }): bo
     : price * factors.price >= turnover * factors.turnover;
 };
 
+const pairOf = (row: AwardRow): string => `${row.authorityId ?? ''}|${row.winnerCompanyId ?? ''}`;
+
+/**
+ * The pairs of a buyer and a winner, both by number, that met in at least three
+ * procedures with the mark "one tender" (`REPEATED` in `awards.ts`; each made-up
+ * row is its own procedure).
+ */
+const REPEATED_PAIRS = (() => {
+  const counts = new Map<string, number>();
+  for (const row of FIXTURE_ROWS) {
+    if (!row.oneTender || row.authorityId === null || row.winnerCompanyId === null) continue;
+    counts.set(pairOf(row), (counts.get(pairOf(row)) ?? 0) + 1);
+  }
+  return new Set(
+    [...counts].filter(([, count]) => count >= REPEAT_MIN_PROCEDURES).map(([pair]) => pair)
+  );
+})();
+
+/** The two marks' filters: "at the limit" and "repeated single tenders" (`isAtLimit` and `isRepeated` in `awards.ts`). */
+const matchesMarks = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  (query.limit !== true || row.atLimit) &&
+  (query.repeat !== true || (row.oneTender && REPEATED_PAIRS.has(pairOf(row))));
+
 /** The kind of buyer, the kind of procedure and the mark (`isProcedureKind` and `hasOneTender` in `awards.ts`). */
 const matchesKinds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
   (query.buyerKind === undefined || row.buyerKind === query.buyerKind) &&
   (query.procedure === undefined || row.procedureKind === query.procedure) &&
-  (query.single !== true || row.oneTender);
+  (query.single !== true || row.oneTender) &&
+  matchesMarks({ row, query });
 
 /** The two exact filters: one winner, one buyer. */
 const matchesIds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>

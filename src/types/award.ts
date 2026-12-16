@@ -52,6 +52,13 @@ export interface AwardsQuery {
   procedure?: ProcedureKind | undefined;
   /** Only rows marked "one tender in a competition" (`single=1` in the address; see `awards.ts`). */
   single?: boolean | undefined;
+  /** Only small procurements priced at 95% of their limit or more (`limit=1`; see `AT_LIMIT` in `awards.ts`). */
+  limit?: boolean | undefined;
+  /**
+   * Only rows marked "one tender" whose buyer and winner met in at least three
+   * such procedures (`repeat=1`; see `REPEATED` in `awards.ts`).
+   */
+  repeat?: boolean | undefined;
   /** Only this winner's contracts: a Latvian company's 11-digit number. Not a field of the form (kept as a hidden input). */
   winnerId?: string | undefined;
   /** Only this buyer's contracts: its registration number as stored. Not a field of the form either. */
@@ -96,6 +103,8 @@ export interface AwardRow {
   procedureKind: ProcedureKind;
   /** One tender in a competition, not a framework (see `awards.ts`). */
   oneTender: boolean;
+  /** A small procurement priced at 95% of its limit or more (see `src/utils/small-limit.ts`). */
+  atLimit: boolean;
   /**
    * Days from the contract's start (or else its conclusion) to its end; null
    * when the end, or both of the others, are not stated. Above 380 the
