@@ -1,17 +1,6 @@
 /** The icons of the home page's feature tiles. */
 export type HomeIconName =
-  | 'search'
-  | 'company'
-  | 'follow'
-  | 'views'
-  | 'export'
-  | 'explained'
-  | 'apart'
-  | 'pattern'
-  | 'again'
-  | 'verdict'
-  | 'persons'
-  | 'open';
+  'search' | 'company' | 'follow' | 'views' | 'apart' | 'pattern' | 'again';
 
 /** The figures the home page shows of the list, as the database has them now. */
 export interface HomeFigureValues {
