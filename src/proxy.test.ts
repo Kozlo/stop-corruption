@@ -30,6 +30,32 @@ describe('proxy', () => {
     expect(response.headers.get('location')).toBe('http://localhost:3000/lv/items?q=desk&page=2');
   });
 
+  it('sends an old list address (the home page with a query) to the list for good, keeping the query', () => {
+    const response = proxy(request({ path: '/en?winnerId=40103999001&sort=price' }));
+    expect(response.status).toBe(308);
+    expect(response.headers.get('location')).toBe(
+      'http://localhost:3000/en/contracts?winnerId=40103999001&sort=price'
+    );
+  });
+
+  it('sends an old list address with no language to the list in the preferred one', () => {
+    const response = proxy(request({ path: '/?authority=rigas', language: 'ru' }));
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(
+      'http://localhost:3000/ru/contracts?authority=rigas'
+    );
+  });
+
+  it('lets the home page through when it has no query', () => {
+    const response = proxy(request({ path: '/lv' }));
+    expect(response.headers.get('x-middleware-next')).toBe('1');
+  });
+
+  it('leaves a query on another page alone', () => {
+    const response = proxy(request({ path: '/lv/contracts?page=2' }));
+    expect(response.headers.get('x-middleware-next')).toBe('1');
+  });
+
   it('puts a language in front of a first segment that is not one', () => {
     const response = proxy(request({ path: '/xx/items', language: 'lv' }));
     expect(response.headers.get('location')).toBe('http://localhost:3000/lv/xx/items');

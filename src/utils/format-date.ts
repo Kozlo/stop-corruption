@@ -65,3 +65,10 @@ export const formatCompactEuros = ({
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
   }).format(amount);
+
+/** A count as the language writes it, grouped from four digits: `84 655`, `84,655`. */
+export const formatCount = ({ count, locale }: { count: number; locale: string }): string =>
+  new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? locale, {
+    maximumFractionDigits: 0,
+    useGrouping: 'always',
+  } as unknown as Intl.NumberFormatOptions).format(count);

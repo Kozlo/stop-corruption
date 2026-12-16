@@ -1,5 +1,8 @@
-/** The pages that search engines may list, as paths below the locale (`''` is the home page, the list). */
-export const PUBLIC_PATHS = ['', '/flags', '/about'];
+/** The list of contracts, as a path below the locale: `/lv/contracts`. Until 2026-12-16 it was the home page. */
+export const LIST_PATH = '/contracts';
+
+/** The pages that search engines may list, as paths below the locale (`''` is the home page). */
+export const PUBLIC_PATHS = ['', LIST_PATH, '/flags', '/about'];
 
 /** The project's source, for the footer. */
 export const REPO_URL = 'https://github.com/Kozlo/stop-corruption';
