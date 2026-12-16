@@ -13,6 +13,7 @@ import { buildPageMetadata } from '@/lib/page-metadata';
 import { getViewCounts } from '@/services/award-views';
 import type { AwardViewId } from '@/types/award-view';
 import { viewQuery } from '@/utils/award-view';
+import { listPath } from '@/utils/list-href';
 
 export const generateMetadata = async ({
   params,
@@ -49,7 +50,7 @@ const countedButton = async ({ id, locale, text }: ButtonArgs) => {
   return (
     <ViewButton
       count={counts[id]}
-      href={viewHref({ basePath: `/${locale}`, id })}
+      href={viewHref({ basePath: listPath({ locale }), id })}
       locale={locale}
       text={text}
     />
@@ -66,7 +67,7 @@ const action = ({ id, locale, text, feedLabel }: ActionArgs) => (
       fallback={
         <ViewButton
           count={null}
-          href={viewHref({ basePath: `/${locale}`, id })}
+          href={viewHref({ basePath: listPath({ locale }), id })}
           locale={locale}
           text={text}
         />

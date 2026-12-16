@@ -56,7 +56,7 @@ describe('WinnerCell', () => {
   it('links the name of a Latvian company to the list of its contracts, in the language of the page', () => {
     const { container } = render(<WinnerCell row={makeAwardRow()} locale="lv" text={text} />);
     const link = container.querySelector('a');
-    expect(link?.getAttribute('href')).toBe('/lv?winnerId=40003000001');
+    expect(link?.getAttribute('href')).toBe('/lv/contracts?winnerId=40003000001');
     expect(link?.textContent).toBe('SIA "Paraugs"');
   });
 

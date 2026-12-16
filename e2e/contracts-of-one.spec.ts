@@ -13,11 +13,11 @@ const contractRows = (page: Page) =>
 test('a winner’s name opens the list of its contracts, with a panel of what the register says', async ({
   page,
 }) => {
-  await page.goto('/en');
+  await page.goto('/en/contracts');
   await waitForHydration(page);
   await page.getByRole('link', { name: 'SIA "VAIRĀKU LĪGUMU BŪVE"' }).first().click();
 
-  await expect(page).toHaveURL(/\/en\?winnerId=40103999001$/);
+  await expect(page).toHaveURL(/\/en\/contracts\?winnerId=40103999001$/);
   await expect(page.getByRole('heading', { level: 1, name: REPEAT })).toBeVisible();
   await expect(page.getByRole('link', { name: 'All contracts' })).toBeVisible();
   await expect(page.getByText('3 contracts', { exact: true })).toBeVisible();
@@ -44,7 +44,7 @@ test('a winner’s name opens the list of its contracts, with a panel of what th
 test('on the list of one winner every other filter and sort still works, and Clear drops the winner', async ({
   page,
 }) => {
-  await page.goto('/en?winnerId=40103999001');
+  await page.goto('/en/contracts?winnerId=40103999001');
   await waitForHydration(page);
   // A header sort keeps the winner.
   await page.getByRole('link', { name: /Contract price/ }).click();
@@ -59,7 +59,7 @@ test('on the list of one winner every other filter and sort still works, and Cle
   await expect(page.getByRole('heading', { level: 1, name: REPEAT })).toBeVisible();
   // Clear goes to the list itself.
   await page.getByRole('link', { name: 'Clear' }).click();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/contracts$/);
   await expect(page.getByText('71 contracts')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Clear' })).toBeVisible();
 });
@@ -67,22 +67,22 @@ test('on the list of one winner every other filter and sort still works, and Cle
 test('a company with no annual reports says so, and a removed company says when it was removed', async ({
   page,
 }) => {
-  await page.goto('/en?winnerId=40203555666');
+  await page.goto('/en/contracts?winnerId=40203555666');
   await expect(page.getByText('holds no annual report for this company')).toBeVisible();
   await expect(page.getByRole('table', { name: 'Annual reports, newest first' })).toHaveCount(0);
 
-  await page.goto('/en?winnerId=40103888999');
+  await page.goto('/en/contracts?winnerId=40103888999');
   await expect(page.getByText('Removed from the register on 01/12/2026')).toBeVisible();
 });
 
 test('a number that never won says the list holds no contracts, and a malformed one is ignored', async ({
   page,
 }) => {
-  await page.goto('/en?winnerId=40999999999');
+  await page.goto('/en/contracts?winnerId=40999999999');
   await expect(page.getByText('The list holds no contracts for number 40999999999.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'No contracts match' })).toBeVisible();
 
-  await page.goto('/en?winnerId=not-a-number&authorityId=a%20b');
+  await page.goto('/en/contracts?winnerId=not-a-number&authorityId=a%20b');
   await expect(page.getByText('71 contracts')).toBeVisible();
   await expect(page.getByText('The list holds no contracts for number')).toHaveCount(0);
 });
@@ -90,11 +90,11 @@ test('a number that never won says the list holds no contracts, and a malformed 
 test('a buyer’s name opens the list of its contracts, with a panel that says it is counted over competitions', async ({
   page,
 }) => {
-  await page.goto('/en');
+  await page.goto('/en/contracts');
   await waitForHydration(page);
   await page.getByRole('link', { name: 'Rīgas dome', exact: true }).click();
 
-  await expect(page).toHaveURL(/\/en\?authorityId=4000\d{7}$/);
+  await expect(page).toHaveURL(/\/en\/contracts\?authorityId=4000\d{7}$/);
   const name = 'Rīgas dome';
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(contractRows(page)).toHaveCount(1);
@@ -109,7 +109,7 @@ test('a buyer’s name opens the list of its contracts, with a panel that says i
 test('a buyer with several contracts counts them, and the count is the list’s own', async ({
   page,
 }) => {
-  await page.goto('/en?authority=jelgavas');
+  await page.goto('/en/contracts?authority=jelgavas');
   await page.getByRole('link', { name: 'Jelgavas pilsētas pašvaldība' }).first().click();
   await expect(page).toHaveURL(/authorityId=4000\d{7}$/);
   const summary = await page
@@ -131,7 +131,7 @@ test('a buyer with several contracts counts them, and the count is the list’s 
 test('on a phone the sort select keeps the winner', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto('/en?winnerId=40103999001');
+  await page.goto('/en/contracts?winnerId=40103999001');
   await waitForHydration(page);
   await page.getByRole('combobox', { name: 'Sort by' }).focus();
   await page.keyboard.type('Bidders: fewest');

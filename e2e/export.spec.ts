@@ -8,7 +8,7 @@ test('the list links its CSV download, which holds the filtered rows with headin
   page,
   request,
 }) => {
-  await page.goto('/lv?repeat=1&sort=authority&direction=asc');
+  await page.goto('/lv/contracts?repeat=1&sort=authority&direction=asc');
   const link = page.getByRole('link', { name: 'Lejupielādēt CSV' });
   await expect(link).toHaveAttribute(
     'href',

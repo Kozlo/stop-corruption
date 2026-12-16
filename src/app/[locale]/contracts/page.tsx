@@ -13,6 +13,7 @@ import { getLastImportedDay } from '@/services/import-status';
 import { todayInRiga } from '@/utils/data-freshness';
 import { entityHeading } from '@/utils/entity-heading';
 import type { AwardsQuery } from '@/types/award';
+import { LIST_PATH } from '@/constants/app';
 
 const panelsOf = async ({ query }: { query: AwardsQuery }) => {
   const [winner, buyer] = await Promise.all([
@@ -25,13 +26,15 @@ const panelsOf = async ({ query }: { query: AwardsQuery }) => {
 // The metadata is the list's own for every address, and reads no `searchParams`: reading them
 // here takes the title and the description out of the prerendered shell. The address of one
 // winner or one buyer has the list's canonical address, and `robots.txt` keeps crawlers off it.
-export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Promise<Metadata> => {
+export const generateMetadata = async ({
+  params,
+}: PageProps<'/[locale]/contracts'>): Promise<Metadata> => {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { awards } = await getDictionary(locale);
   return buildPageMetadata({
     locale,
-    path: '',
+    path: LIST_PATH,
     title: awards.metaTitle,
     description: awards.description,
   });
@@ -41,7 +44,10 @@ export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Prom
 // `loading.tsx`, which is the `Suspense` boundary) is prerendered at build time.
 // `searchParams` is read below that boundary, so the list is made per request, from
 // `getAwardsPage` (cached per query), and the build never asks the database.
-export default async function HomePage({ params, searchParams }: PageProps<'/[locale]'>) {
+export default async function ContractsPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/contracts'>) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const [{ awards, frame, views, download }, raw] = await Promise.all([
