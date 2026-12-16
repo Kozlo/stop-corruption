@@ -159,6 +159,9 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   of figures reads data, behind its own `Suspense`. The old addresses of the list (the home page
   with a query, `/lv?winnerId=…`) are sent to `/lv/contracts` with the query by `src/proxy.ts`
   (308), and `/xx/data` by `next.config.ts`. The home page itself never takes a query.
+  Its motion is CSS in `globals.css` (`sc-enter`, `sc-reveal`, `sc-lift`): only under
+  `prefers-reduced-motion: no-preference`, and scroll reveals only where `animation-timeline:
+view()` exists, so nothing is ever hidden for a browser or visitor that runs none of it.
 - **The daily import** (`src/app/api/import/route.ts`) calls `revalidateTag(AWARDS_CACHE_TAG,
 'max')` after each run: the first visit after it to each query is still served the old
   entry while a new one is made, and the next gets the new rows. A mutation that must show at

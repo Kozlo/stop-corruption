@@ -1,15 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  Band,
-  Button,
-  CallToAction,
-  Feature,
-  Grid,
-  Hero,
-  Section,
-  Stack,
-  Steps,
-} from '@nativefirst/ui';
+import { Band, Button, CallToAction, Feature, Grid, Hero, Section, Steps } from '@nativefirst/ui';
 import { HomeIcon } from './components/home-icon';
 import { SampleContract } from './components/sample-contract';
 import { AWARD_VIEW_IDS } from '@/constants/award-views';
@@ -23,7 +13,10 @@ interface FeatureText {
   body: string;
 }
 
-/** A row of features, each with its icon: the cards of "why" and the plain tiles of the rest. */
+/**
+ * A row of features, each with its icon. Each one rises into view as it is scrolled to
+ * (`sc-reveal`, CSS only); the cards of "why" also lift a little under the pointer (`sc-lift`).
+ */
 const features = ({
   items,
   variant,
@@ -41,6 +34,7 @@ const features = ({
         headingLevel={3}
         variant={variant}
         icon={<HomeIcon name={key} />}
+        className={variant === 'card' ? 'sc-reveal sc-lift' : 'sc-reveal sc-lift-icon'}
       >
         {text.body}
       </Feature>
@@ -51,9 +45,16 @@ const features = ({
 interface BandArgs {
   locale: string;
   text: Dictionary['home'];
+  /** The header's names of the other two pages, for the buttons that lead to them. */
+  nav: Pick<Dictionary['frame'], 'views' | 'about'>;
 }
 
-const heroBand = ({ locale, text, table }: BandArgs & { table: Dictionary['awards']['table'] }) => (
+const heroBand = ({
+  locale,
+  text,
+  nav,
+  table,
+}: BandArgs & { table: Dictionary['awards']['table'] }) => (
   <Band size="lg" padding="2xl">
     <Hero
       title={text.hero.title}
@@ -61,6 +62,7 @@ const heroBand = ({ locale, text, table }: BandArgs & { table: Dictionary['award
       description={text.hero.lead}
       displaySize="xl"
       align="start"
+      className="sc-enter"
       decoration={<span className="sc-hero-dots" />}
       actions={
         <>
@@ -68,7 +70,7 @@ const heroBand = ({ locale, text, table }: BandArgs & { table: Dictionary['award
             {text.hero.primary}
           </Button>
           <Button href={`/${locale}/flags`} variant="secondary" size="lg">
-            {text.hero.secondary}
+            {nav.views}
           </Button>
         </>
       }
@@ -79,7 +81,7 @@ const heroBand = ({ locale, text, table }: BandArgs & { table: Dictionary['award
   </Band>
 );
 
-/** A landing section: a display heading, its lead, and what goes under them. */
+/** A landing section: a display heading, an optional lead, and what goes under them. */
 const sectionBand = ({
   tone,
   title,
@@ -88,7 +90,7 @@ const sectionBand = ({
 }: {
   tone: 'plain' | 'subtle';
   title: string;
-  lead: string;
+  lead?: string;
   children: ReactNode;
 }) => (
   <Band tone={tone} size="lg" padding="2xl">
@@ -101,7 +103,7 @@ const sectionBand = ({
 const usesGrid = ({ text }: { text: Dictionary['home']['uses'] }) =>
   features({
     variant: 'plain',
-    columns: { xs: 1, sm: 2, md: 3 },
+    columns: { xs: 1, sm: 2, md: 4 },
     items: [
       { key: 'search', text: text.search },
       { key: 'company', text: text.company },
@@ -116,24 +118,23 @@ const usesGrid = ({ text }: { text: Dictionary['home']['uses'] }) =>
           }),
         },
       },
-      { key: 'export', text: text.export },
-      { key: 'explained', text: text.explained },
     ],
   });
 
-const closingBand = ({ locale, text }: BandArgs) => (
+const closingBand = ({ locale, text, nav }: BandArgs) => (
   <Band size="lg" padding="2xl">
     <CallToAction
       variant="ink"
       headingLevel={2}
       title={text.closing.title}
       description={text.closing.lead}
+      className="sc-reveal"
       decoration={<span className="sc-hero-dots sc-hero-dots--panel" />}
       actions={
         <>
           <Button href={listPath({ locale })}>{text.closing.primary}</Button>
           <Button href={`/${locale}/about`} variant="secondary">
-            {text.closing.secondary}
+            {nav.about}
           </Button>
         </>
       }
@@ -142,33 +143,30 @@ const closingBand = ({ locale, text }: BandArgs) => (
 );
 
 /**
- * The home page: what the site is and why it was made, for a visitor who arrives with no
- * question yet. A hero with a made-up contract beside it, the list's figures today, why the site
- * exists, how the list is made, what a visitor can do with it, what a mark is not, and a closing
- * panel that leads to the list. The figures stream in (`figures`); everything else is static.
+ * The home page: what the site is and why it was made, in as few words as will do. A hero with
+ * a made-up contract beside it, the list's figures today, why the site exists, how the list is
+ * made, what a visitor can do with it, and a closing panel that leads to the list. The figures
+ * stream in (`figures`); everything else is static. The motion is CSS (`globals.css`, "home
+ * page"): none for a visitor who asks for less, and the page reads the same without it.
  */
 export const HomeView = ({
   locale,
   text,
+  nav,
   table,
-  steps,
   figures,
-}: {
-  locale: string;
-  text: Dictionary['home'];
+}: BandArgs & {
   /** The list's words for its marks, for the example contract. */
   table: Dictionary['awards']['table'];
-  /** How the list is made, in the words of the page that explains it. */
-  steps: Dictionary['about']['steps'];
   /** The row of figures, streamed in by the page. */
   figures: ReactNode;
 }) => (
   <>
-    {heroBand({ locale, text, table })}
+    {heroBand({ locale, text, nav, table })}
     <Band tone="subtle" size="lg" padding="xl" className="sc-figures">
-      <Stack as="section" aria-label={text.figures.label}>
+      <section aria-label={text.figures.label} className="sc-reveal">
         {figures}
-      </Stack>
+      </section>
     </Band>
     {sectionBand({
       tone: 'plain',
@@ -187,15 +185,15 @@ export const HomeView = ({
     {sectionBand({
       tone: 'subtle',
       title: text.how.title,
-      lead: text.how.lead,
       children: (
         <Steps
           variant="rule"
           headingLevel={3}
-          items={(['notices', 'register', 'marks'] as const).map((key) => ({
+          className="sc-reveal"
+          items={(['read', 'join', 'mark'] as const).map((key) => ({
             key,
-            title: steps[key].title,
-            description: steps[key].body,
+            title: text.how.steps[key].title,
+            description: text.how.steps[key].body,
           }))}
         />
       ),
@@ -203,23 +201,8 @@ export const HomeView = ({
     {sectionBand({
       tone: 'plain',
       title: text.uses.title,
-      lead: text.uses.lead,
       children: usesGrid({ text: text.uses }),
     })}
-    {sectionBand({
-      tone: 'subtle',
-      title: text.principles.title,
-      lead: text.principles.lead,
-      children: features({
-        variant: 'plain',
-        columns: { xs: 1, md: 3 },
-        items: [
-          { key: 'verdict', text: text.principles.verdict },
-          { key: 'persons', text: text.principles.persons },
-          { key: 'open', text: text.principles.open },
-        ],
-      }),
-    })}
-    {closingBand({ locale, text })}
+    {closingBand({ locale, text, nav })}
   </>
 );

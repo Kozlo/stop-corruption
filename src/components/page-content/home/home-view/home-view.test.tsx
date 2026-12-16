@@ -10,13 +10,13 @@ const view = () =>
       locale="lv"
       text={lv.home}
       table={lv.awards.table}
-      steps={lv.about.steps}
+      nav={lv.frame}
       figures={<span>figures</span>}
     />
   );
 
 describe('HomeView', () => {
-  it('has one h1, the hero’s title, and the five sections and the closing panel as h2', () => {
+  it('has one h1, the hero’s title, and the four sections and the closing panel as h2', () => {
     view();
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
       lv.home.hero.title,
@@ -25,7 +25,6 @@ describe('HomeView', () => {
       lv.home.why.title,
       lv.home.how.title,
       lv.home.uses.title,
-      lv.home.principles.title,
       lv.home.closing.title,
     ]);
   });
@@ -37,10 +36,10 @@ describe('HomeView', () => {
       '/lv/contracts',
       '/lv/contracts',
     ]);
-    expect(screen.getByRole('link', { name: lv.home.hero.secondary }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: lv.frame.views }).getAttribute('href')).toBe(
       '/lv/flags'
     );
-    expect(screen.getByRole('link', { name: lv.home.closing.secondary }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: lv.frame.about }).getAttribute('href')).toBe(
       '/lv/about'
     );
   });
