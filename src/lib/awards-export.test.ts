@@ -82,9 +82,7 @@ describe('awardsFeed', () => {
 
   it('names the view, and gives each row its winner, buyer, price and day', () => {
     const xml = feed();
-    expect(xml).toContain(
-      `<title>Anti-Corruption Database: ${en.views.items.single.title}</title>`
-    );
+    expect(xml).toContain(`<title>Pretkorupciju.lv: ${en.views.items.single.title}</title>`);
     expect(xml).toContain('<id>urn:uuid:a1</id>');
     expect(xml).toContain('Parauga pašvaldība');
     expect(xml).toContain('Price €8,200 excl. VAT. Tenders: 3. Decision 20/01/2026.');

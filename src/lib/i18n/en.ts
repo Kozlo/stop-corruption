@@ -31,7 +31,7 @@ export const en = {
     schemeDark: 'Dark',
   } satisfies UiLabels,
   site: {
-    name: 'Anti-Corruption Database',
+    name: 'Pretkorupciju.lv',
   },
   frame: {
     skipToContent: 'Skip to main content',
@@ -40,8 +40,8 @@ export const en = {
     footerNav: 'Footer',
     language: 'Language',
     contracts: 'Contracts',
-    views: 'Where to look',
-    about: 'How to read this',
+    views: 'Red flags',
+    about: 'About the data',
     externalLabel: 'opens in a new tab',
     footerSources: 'Sources',
     footerProject: 'The project',
