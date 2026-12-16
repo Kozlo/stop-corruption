@@ -21,7 +21,7 @@ test('the list names its description, canonical address and its address in each 
     'content',
     /^Visi publisko iepirkumu līgumu piešķīrumi Latvijā/
   );
-  await expect(page).toHaveTitle('Piešķirtie līgumi | Pretkorupciju.lv');
+  await expect(page).toHaveTitle('Piešķirtie līgumi | Pretkorupcija');
 });
 
 test('the home page names its own title, description and canonical address', async ({
@@ -35,7 +35,7 @@ test('the home page names its own title, description and canonical address', asy
     /^A free, open list of every public procurement contract/
   );
   await expect(page).toHaveTitle(
-    'Every public contract in Latvia, and the company behind it | Pretkorupciju.lv'
+    'Every public contract in Latvia, and the company behind it | Anti-Corruption'
   );
 });
 
@@ -60,14 +60,14 @@ test("the list of one winner or one buyer has the list's own title and canonical
   baseURL,
 }) => {
   await page.goto('/en/contracts?winnerId=44103077246');
-  await expect(page).toHaveTitle('Awarded contracts | Pretkorupciju.lv');
+  await expect(page).toHaveTitle('Awarded contracts | Anti-Corruption');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     `${baseURL}/en/contracts`
   );
 
   await page.goto('/lv/contracts?authorityId=40001000037');
-  await expect(page).toHaveTitle('Piešķirtie līgumi | Pretkorupciju.lv');
+  await expect(page).toHaveTitle('Piešķirtie līgumi | Pretkorupcija');
 
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).not.toContain('winnerId');

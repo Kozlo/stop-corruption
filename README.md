@@ -1,6 +1,6 @@
 # Stop Corruption
 
-Pretkorupciju.lv (before 2026-12-16 the Anti-Corruption Database, Pretkorupcijas datubāze): every
+Pretkorupcija (EN Anti-Corruption, RU Антикоррупция; before 2026-12-16 the Anti-Corruption Database), at pretkorupciju.lv: every
 public procurement contract awarded in Latvia since 25 October 2023, who bought,
 who won, for how much, with how many tenders, and how old the winning company
 was on the day. Built again from the Procurement Monitoring Bureau's open JSON
