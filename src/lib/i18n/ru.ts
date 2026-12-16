@@ -30,7 +30,7 @@ export const ru: Dictionary = {
     schemeDark: 'Тёмная',
   },
   site: {
-    name: 'Pretkorupciju.lv',
+    name: 'Антикоррупция',
   },
   frame: {
     skipToContent: 'Перейти к основному содержимому',

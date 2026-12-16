@@ -6,7 +6,7 @@ test('the page that says how to read the data is in each language, with its own 
   await page.goto('/lv/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'lv');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kā lasīt šos datus');
-  await expect(page).toHaveTitle('Kā lasīt šos datus | Pretkorupciju.lv');
+  await expect(page).toHaveTitle('Kā lasīt šos datus | Pretkorupcija');
   await expect(page.getByRole('heading', { level: 2, name: 'Atzīmes' })).toBeVisible();
   // Each mark shows its badge as the table draws it; the long text is folded under "Sīkāk".
   await expect(page.getByText('līgums 2,0×', { exact: true })).toBeVisible();

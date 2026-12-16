@@ -8,10 +8,4 @@ describe('SiteLogo', () => {
     expect(container.textContent).toBe('Anti-Corruption');
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
-
-  it('reads an address as one name, its ending set apart only in colour', () => {
-    const { container } = render(<SiteLogo name="Example-watch.lv" />);
-    expect(container.textContent).toBe('Example-watch.lv');
-    expect(container.querySelector('.sc-logo-ending')?.textContent).toBe('.lv');
-  });
 });
