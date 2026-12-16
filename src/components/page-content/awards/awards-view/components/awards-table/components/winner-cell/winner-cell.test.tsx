@@ -7,9 +7,9 @@ import { makeAwardRow } from '@/test-support/award-row';
 const text = en.awards.table;
 
 describe('WinnerCell', () => {
-  it('shortens the legal form and shows the company number below the name', () => {
+  it('shortens the legal form and shows the name alone: the number is on the company’s page', () => {
     const { container } = render(<WinnerCell row={makeAwardRow()} locale="lv" text={text} />);
-    expect(container.textContent).toBe('SIA "Paraugs"40003000001');
+    expect(container.textContent).toBe('SIA "Paraugs"');
   });
 
   it('never names a person: it says "private person" and shows no number', () => {
@@ -27,19 +27,21 @@ describe('WinnerCell', () => {
     expect(container.textContent).toBe(text.person);
   });
 
-  it('labels a foreign company that has no number', () => {
-    const { container } = render(
-      <WinnerCell
-        row={makeAwardRow({
-          winnerKind: 'foreign',
-          winnerName: 'Parauga GmbH',
-          winnerCompanyId: null,
-        })}
-        locale="lv"
-        text={text}
-      />
-    );
-    expect(container.textContent).toBe(`Parauga GmbH${text.foreign}`);
+  it('labels a foreign company, with a number or without', () => {
+    for (const winnerCompanyId of [null, 'EE1234']) {
+      const { container } = render(
+        <WinnerCell
+          row={makeAwardRow({
+            winnerKind: 'foreign',
+            winnerName: 'Parauga GmbH',
+            winnerCompanyId,
+          })}
+          locale="lv"
+          text={text}
+        />
+      );
+      expect(container.textContent).toBe(`Parauga GmbH${text.foreign}`);
+    }
   });
 
   it('shows a dash for a company with no name', () => {

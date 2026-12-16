@@ -10,11 +10,11 @@ const person = en.awards.table.person;
 const stateCompany = { authorityName: 'Valsts sabiedrība ar ierobežotu atbildību "Paraugs"' };
 
 describe('BuyerCell', () => {
-  it('shows the short name and the number, and no tag for a public body', () => {
+  it('shows the short name alone, and no tag for a public body', () => {
     const { container } = render(
       <BuyerCell row={makeAwardRow(stateCompany)} locale="lv" kinds={kinds} person={person} />
     );
-    expect(container.textContent).toBe('VSIA "Paraugs"90000000001');
+    expect(container.textContent).toBe('VSIA "Paraugs"');
   });
 
   it('tags a project procurement with its kind', () => {
@@ -26,10 +26,10 @@ describe('BuyerCell', () => {
         person={person}
       />
     );
-    expect(container.textContent).toBe(`VSIA "Paraugs"90000000001${kinds.project}`);
+    expect(container.textContent).toBe(`VSIA "Paraugs"${kinds.project}`);
   });
 
-  it('calls a buyer with no name a private person, and shows no number', () => {
+  it('calls a buyer with no name a private person', () => {
     const { container } = render(
       <BuyerCell
         row={makeAwardRow({ authorityName: null, authorityId: null })}

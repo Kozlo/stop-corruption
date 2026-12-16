@@ -51,9 +51,7 @@ describe('AwardsTable', () => {
     renderTable({ rows: [makeAwardRow()] });
     const row = screen.getAllByRole('row')[1] as HTMLElement;
     expect(within(row).getByText('SIA "Paraugs"')).toBeTruthy();
-    expect(within(row).getByText('40003000001')).toBeTruthy();
     expect(within(row).getByText('Parauga pašvaldība')).toBeTruthy();
-    expect(within(row).getByText('90000000001')).toBeTruthy();
     expect(within(row).getByText(/8,200/)).toBeTruthy();
     const hrefs = within(row)
       .getAllByRole('link')
@@ -64,6 +62,23 @@ describe('AwardsTable', () => {
       '/en/contracts?authorityId=90000000001',
       'https://eis.example/tender/1',
     ]);
+  });
+
+  it('reads a contract in order, with its marks in the column “Worth a look” before the date', () => {
+    const { container } = renderTable({ rows: [makeAwardRow({ oneTender: true, offers: 1 })] });
+    const headers = [...container.querySelectorAll('thead th')].map((cell) => cell.textContent);
+    expect(headers.map((header) => header?.replace(/[↑↓↕]/g, '').trim())).toEqual([
+      en.awards.table.winner,
+      en.awards.table.authority,
+      en.awards.table.price,
+      en.awards.table.offers,
+      en.awards.table.marks,
+      en.awards.table.decided,
+    ]);
+    const cells = container.querySelectorAll('tbody tr > *');
+    expect(cells[4]?.textContent).toBe(
+      `${en.awards.table.oneTender}${en.awards.table.oneTenderRest}`
+    );
   });
 
   it('makes each sortable header a link that keeps the filters', () => {
