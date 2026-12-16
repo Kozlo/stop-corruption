@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Badge, Card, DescriptionList, Stack, Text } from '@nativefirst/ui';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import { formatMessage } from '@/utils/format-message';
@@ -5,12 +6,15 @@ import { formatMessage } from '@/utils/format-message';
 /** How many months old the made-up winner was on the day of the made-up decision. */
 const SAMPLE_AGE_MONTHS = 7;
 
-const figure = ({ value, mark }: { value: string; mark: string }) => (
+/** A figure and its mark. The marks appear one after another (`sc-mark`, in order `index`). */
+const figure = ({ value, mark, index }: { value: string; mark: string; index: number }) => (
   <Stack direction="row" gap="sm" align="center" wrap>
     <Text as="span" weight="semibold">
       {value}
     </Text>
-    <Badge tone="warning">{mark}</Badge>
+    <Badge tone="warning" className="sc-mark" style={{ '--sc-i': index } as CSSProperties}>
+      {mark}
+    </Badge>
   </Stack>
 );
 
@@ -53,12 +57,12 @@ export const SampleContract = ({
             {
               key: 'price',
               term: text.price,
-              description: figure({ value: text.priceValue, mark: table.atLimit }),
+              description: figure({ value: text.priceValue, mark: table.atLimit, index: 0 }),
             },
             {
               key: 'bidders',
               term: text.bidders,
-              description: figure({ value: '1', mark: table.oneTender }),
+              description: figure({ value: '1', mark: table.oneTender, index: 1 }),
             },
             {
               key: 'registered',
@@ -69,6 +73,7 @@ export const SampleContract = ({
                   template: table.ageMonths,
                   values: { months: SAMPLE_AGE_MONTHS },
                 }),
+                index: 2,
               }),
             },
           ]}

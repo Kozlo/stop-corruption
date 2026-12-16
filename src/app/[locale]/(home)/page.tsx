@@ -60,13 +60,13 @@ const countedFigures = async ({
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { home, awards, about } = await getDictionary(locale);
+  const { home, awards, frame } = await getDictionary(locale);
   return (
     <HomeView
       locale={locale}
       text={home}
       table={awards.table}
-      steps={about.steps}
+      nav={frame}
       figures={
         <Suspense fallback={<HomeFigures text={home.figures} locale={locale} values={null} />}>
           {countedFigures({ locale, text: home.figures })}
