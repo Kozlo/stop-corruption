@@ -5,11 +5,11 @@ type Scheme = ReturnType<typeof useSchemePreference>['preference'];
 const SCHEMES: Scheme[] = ['auto', 'light', 'dark'];
 
 /**
- * The scheme menu's state: the visitor's choice (kept by the design system, as `SchemeSwitch`
- * keeps it, so both controls stay in step) and the words for each choice, from `UiProvider`'s
- * labels with the design system's English defaults.
+ * The colour scheme for the header's two controls, the bar's menu and the phone menu's choices:
+ * the visitor's choice (kept by the design system, so both stay in step) and the words for each
+ * choice, from `UiProvider`'s labels with the design system's English defaults.
  */
-export const useSchemeMenu = () => {
+export const useSchemeOptions = () => {
   const { preference, setPreference } = useSchemePreference();
   const { labels } = useUi();
   const names: Record<Scheme, string> = {
@@ -17,9 +17,11 @@ export const useSchemeMenu = () => {
     light: labels.schemeLight ?? 'Light',
     dark: labels.schemeDark ?? 'Dark',
   };
+  const groupLabel = labels.scheme ?? 'Colour scheme';
   return {
     preference,
-    label: `${labels.scheme ?? 'Colour scheme'}: ${names[preference]}`,
+    groupLabel,
+    label: `${groupLabel}: ${names[preference]}`,
     options: SCHEMES.map((scheme) => ({
       scheme,
       label: names[scheme],
