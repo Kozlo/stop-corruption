@@ -59,7 +59,7 @@ export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) 
       menuFoot={
         <Stack gap="lg">
           {languages('switch')}
-          <SchemeSwitch showText showLabel size="md" />
+          <SchemeSwitch variant="switch" showText showLabel size="md" />
         </Stack>
       }
     />
