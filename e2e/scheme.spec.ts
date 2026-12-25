@@ -47,3 +47,19 @@ for (const { locale, menu, dark } of [
     });
   }
 }
+
+// The menu's foot is pinned and only the links above it scroll, so a tall foot would hide them.
+for (const { locale, menu, link } of [
+  { locale: 'lv', menu: 'Izvēlne', link: 'Līgumi' },
+  { locale: 'ru', menu: 'Меню', link: 'Договоры' },
+]) {
+  test(`on a phone held sideways the menu still shows a link (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.goto(`/${locale}/contracts`);
+    await waitForHydration(page);
+    await page.getByRole('banner').getByRole('button', { name: menu }).click();
+    await expect(page.getByRole('dialog').getByRole('link', { name: link })).toBeInViewport({
+      ratio: 1,
+    });
+  });
+}
