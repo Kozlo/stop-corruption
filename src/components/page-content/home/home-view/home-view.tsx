@@ -63,6 +63,8 @@ const heroBand = ({
       displaySize="xl"
       align="start"
       className="sc-enter"
+      // The page's own entrance (globals.css): with the package's as well, the parts would move twice.
+      enter={false}
       decoration={<span className="sc-hero-dots" />}
       actions={
         <>
