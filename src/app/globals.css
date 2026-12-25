@@ -332,6 +332,17 @@ body {
 }
 
 /*
+ * The colour scheme's three choices in the phone menu's foot (`scheme-choice`): one to a line, and
+ * on a short screen side by side, wrapping, so the pinned foot leaves room for the links above it.
+ */
+@media (max-height: 480px) {
+  .scheme-choice [role='radiogroup'] {
+    flex-flow: row wrap;
+    column-gap: var(--ds-space-xl);
+  }
+}
+
+/*
  * The home page's quiet backdrop (`home-view`): a grid of dots behind the hero, fading out
  * towards the far side, and the same dots in the closing panel in its own text colour. A
  * decoration layer of the package's `Hero` and `CallToAction`: hidden, unclickable, clipped.
