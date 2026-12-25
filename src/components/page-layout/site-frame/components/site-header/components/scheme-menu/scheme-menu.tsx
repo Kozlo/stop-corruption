@@ -1,7 +1,7 @@
 'use client';
 
 import { IconButton, Menu } from '@nativefirst/ui';
-import { useSchemeMenu } from './scheme-menu.hook';
+import { useSchemeOptions } from '@/hooks/scheme-options.hook';
 
 const DRAWINGS = {
   auto: 'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 20h8M12 16v4',
@@ -30,11 +30,10 @@ const drawing = (scheme: keyof typeof DRAWINGS) => (
 
 /**
  * The colour scheme in the header's bar, as one icon button that opens a menu of the three
- * choices: the same choice as `SchemeSwitch` (which the phone menu keeps), in the room of one
- * button. It shows the scheme in effect and is named by it ("Colour scheme: Dark").
+ * choices: the same choice as `SchemeChoice` in the phone menu, in the room of one button. It shows the scheme in effect and is named by it ("Colour scheme: Dark").
  */
 export const SchemeMenu = () => {
-  const { preference, label, options } = useSchemeMenu();
+  const { preference, label, options } = useSchemeOptions();
   return (
     <Menu
       align="end"

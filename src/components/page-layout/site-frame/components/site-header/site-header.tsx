@@ -2,9 +2,10 @@
 
 import NextLink from 'next/link';
 import { Suspense } from 'react';
-import { AppHeader, Link, SchemeSwitch, Stack } from '@nativefirst/ui';
+import { AppHeader, Link, Stack } from '@nativefirst/ui';
 import { LanguageSwitcher } from './components/language-switcher';
 import { LanguageSwitcherWithQuery } from './components/language-switcher-with-query';
+import { SchemeChoice } from './components/scheme-choice';
 import { SchemeMenu } from './components/scheme-menu';
 import { SiteLogo } from '@/components/page-layout/site-frame/components/site-logo';
 import { useSiteHeader } from '@/hooks/site-header.hook';
@@ -22,7 +23,7 @@ export interface SiteHeaderProps {
  * and the language links. The language is a menu in the bar from `md`, and every language at
  * once in the foot of the phone menu (the package's guide: a menu there would open downward,
  * past the foot). The colour scheme (System, Light, Dark), kept in the browser, is one icon
- * button with a menu in the bar (it is seldom changed) and the full switch in the phone menu.
+ * button with a menu in the bar (it is seldom changed) and the three by name in the phone menu.
  */
 export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) => {
   const { currentHref } = useSiteHeader({
@@ -57,9 +58,9 @@ export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) 
         </Stack>
       }
       menuFoot={
-        <Stack gap="lg">
+        <Stack gap="md">
           {languages('switch')}
-          <SchemeSwitch variant="switch" showText showLabel size="md" />
+          <SchemeChoice />
         </Stack>
       }
     />
