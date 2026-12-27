@@ -267,6 +267,11 @@ describe('parseAwardsQuery', () => {
     expect(parseAwardsQuery({ winner: long }).winner).toBe('a'.repeat(AWARDS_SEARCH_MAX_LENGTH));
   });
 
+  it('trims a name that was cut at a space, so that its address reads back as itself', () => {
+    const cut = 'a'.repeat(AWARDS_SEARCH_MAX_LENGTH - 1);
+    expect(parseAwardsQuery({ winner: `${cut} b` }).winner).toBe(cut);
+  });
+
   it('swaps every range written the wrong way round', () => {
     const raw = { priceMin: '90', priceMax: '10', offersMin: '5', offersMax: '1' };
     expect(parseAwardsQuery({ ...raw, from: '2025-12-31', to: '2025-01-01' })).toMatchObject({
