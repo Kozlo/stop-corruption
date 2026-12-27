@@ -14,6 +14,7 @@ import {
   type Party,
   type Winner,
 } from '@/utils/notice-schema';
+import { registrationNumber } from '@/utils/registration-number';
 import { toSearchText } from '@/utils/search-text';
 
 /** The longest `clonedFrom` chain seen is 10 deep; this stops a loop in bad data. */
@@ -57,6 +58,9 @@ const isFramework = ({ winner, contract }: Pick<Context, 'winner' | 'contract'>)
 const isCancelled = (contract: Contract): boolean =>
   contract.status === 'canceled' || contract.status === 'cancelled';
 
+const numberOf = (id: string | null): string | null =>
+  id === null || id === '' ? null : registrationNumber({ id });
+
 /** The id and name of the winner: both null for a person, who is never stored (N4). */
 const winnerIdentity = ({ party, kind }: { party: Party; kind: AwardRecord['winnerKind'] }) =>
   kind === 'person'
@@ -64,7 +68,7 @@ const winnerIdentity = ({ party, kind }: { party: Party; kind: AwardRecord['winn
     : {
         winnerName: party.name,
         winnerSearch: party.name === null ? null : toSearchText({ text: party.name }),
-        winnerCompanyId: party.companyId === '' ? null : party.companyId,
+        winnerCompanyId: numberOf(party.companyId),
       };
 
 /** The buyer; a private person (a `mk` notice's funding recipient) is never stored (N4). */
@@ -76,7 +80,7 @@ const authorityOf = (notice: Notice) => {
   return {
     authorityName: name,
     authoritySearch: toSearchText({ text: name }),
-    authorityId: identifier,
+    authorityId: identifier === null ? null : registrationNumber({ id: identifier }),
   };
 };
 
