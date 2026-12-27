@@ -113,6 +113,9 @@ describe('a personal code is one in other words and signs too', () => {
       'FR32123456789',
       'Nr. 400030/00001',
       'Nr. 40003000001',
+      // Six digits that are no date, and a telephone number.
+      'HRB 123456/80331',
+      '40003000001, tel. +37120000000',
     ];
     for (const id of others) {
       expect(partyRow({ name: 'Paraugs', companyId: id })).toMatchObject({

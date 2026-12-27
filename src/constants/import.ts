@@ -93,13 +93,15 @@ export const FIRST_COMPANY_PREFIX = 40;
 /**
  * A Latvian personal code in its two parts, with any sign or space between
  * them, alone or among other words: `p.k. 010190/12345`. Not a part of a longer
- * number.
+ * number, and its first part is a date (ddmmyy) or starts with 32, so that two
+ * other numbers side by side, or a telephone number (371...), are not one.
  */
 export const PARTED_PERSONAL_CODE =
-  /(?<!\d)[0-3]\d{5}[\s\p{Pd}\u2212\u00AD\u200B-\u200F\u2060./_]+\d{5}(?!\d)/u;
+  /(?<!\d)(?:(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])\d{2}|32\d{4})[\s\p{Pd}\u2212\u00AD\u200B-\u200F\u2060./_]+\d{5}(?!\d)/u;
 
 /** The same code without a break. A letter right before it makes it another number: `FR32123456789`. */
-export const PERSONAL_CODE_IN_WORDS = /(?<![\p{L}\d])[0-3]\d{10}(?!\d)/u;
+export const PERSONAL_CODE_IN_WORDS =
+  /(?<![\p{L}\d])(?:(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])\d{2}|32\d{4})\d{5}(?!\d)/u;
 
 /**
  * Where a person's number has 11 digits and a company's is shorter: 8 digits in
