@@ -403,9 +403,10 @@ panel fails (and every day of the import), until it is applied.
   own count), and the buyer's share of one-tender contracts is a share of those
   rows. The panels do not follow the list's other filters.
 - The company panel has no link to the register's own search: no stable
-  address by registration number was found. Search engines are kept off the
-  per-company and per-buyer addresses by `robots.txt` (`winnerId=` and
-  `authorityId=` in the query), and those addresses have the list's own title.
+  address by registration number was found. Search engines are kept off every
+  address of the list with a query by `robots.txt`, the per-company and per-buyer
+  ones among them, and those addresses have the list's own title. The plain
+  list is indexed.
 - After choosing a language from the menu with the keyboard, focus is on the
   page body: it is lost in the navigation.
 
