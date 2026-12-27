@@ -175,7 +175,11 @@ together.
 - **Private persons** are never stored by name or id: a winner or a buyer the
   feed marks as a natural person, or whose 11-digit id starts below 40 (a
   personal code), is a "private person" row, and a CHECK constraint refuses
-  anything else.
+  a name or an id on one. So is a winner from Estonia or Lithuania with a personal
+  number of 11 digits (companies there have 8 and 9).
+- **Registration numbers** are stored as their eleven digits however the notice
+  writes them (spaces, dashes, `LV` in front: `src/utils/registration-number.ts`);
+  a foreign number stays as it is written.
 - **Registration dates** come from data.gov.lv's datastore copy of the
   Register of Enterprises, looked up for new winners at import, retried at the
   end of every run for any winner with none (and weekly for one the register
