@@ -174,12 +174,14 @@ together.
   December 2025) and in the old app's MongoDB Atlas database.
 - **Private persons** are never stored by name or id: a winner or a buyer the
   feed marks as a natural person, or whose 11-digit id starts below 40 (a
-  personal code), is a "private person" row, and a CHECK constraint refuses
-  a name or an id on one. So is a winner from Estonia or Lithuania with a personal
-  number of 11 digits (companies there have 8 and 9).
+  personal code, also with a sign between its two parts or words around it), is a
+  "private person" row, and a CHECK constraint refuses a name or an id on one. So
+  is a winner from Estonia or Lithuania with a personal number of 11 digits, told
+  by its date and its check digit (companies there have 8 and 9 digits).
 - **Registration numbers** are stored as their eleven digits however the notice
   writes them (spaces, dashes, `LV` in front: `src/utils/registration-number.ts`);
-  a foreign number stays as it is written.
+  the number of a winner from another country stays as it is written, except that
+  one from Estonia or Lithuania may have a Latvian number.
 - **Registration dates** come from data.gov.lv's datastore copy of the
   Register of Enterprises, looked up for new winners at import, retried at the
   end of every run for any winner with none (and weekly for one the register

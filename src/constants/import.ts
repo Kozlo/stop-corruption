@@ -91,14 +91,30 @@ export const COUNTRY_BEFORE_NUMBER = /^LV/i;
 export const FIRST_COMPANY_PREFIX = 40;
 
 /**
- * Where a person's number has 11 digits and a company's is shorter: 8 digits in
- * Estonia, 9 in Lithuania (the OECD's pages on the tax numbers of the two).
+ * A Latvian personal code in its two parts, with any sign or space between
+ * them, alone or among other words: `p.k. 010190/12345`. Not a part of a longer
+ * number.
  */
-export const ELEVEN_DIGIT_PERSON_COUNTRIES = ['EST', 'LTU'] as const;
+export const PARTED_PERSONAL_CODE =
+  /(?<!\d)[0-3]\d{5}[\s\p{Pd}\u2212\u00AD\u200B-\u200F\u2060./_]+\d{5}(?!\d)/u;
+
+/** The same code without a break. A letter right before it makes it another number: `FR32123456789`. */
+export const PERSONAL_CODE_IN_WORDS = /(?<![\p{L}\d])[0-3]\d{10}(?!\d)/u;
+
+/**
+ * Where a person's number has 11 digits and a company's is shorter: 8 digits in
+ * Estonia, 9 in Lithuania (the OECD's pages on the tax numbers of the two). With
+ * each, how its own code is written before a number.
+ */
+export const ELEVEN_DIGIT_PERSON_COUNTRIES: ReadonlyMap<string, RegExp> = new Map([
+  ['EST', /^(?:EST|EE)/i],
+  ['LTU', /^(?:LTU|LT)/i],
+]);
 
 /**
  * A personal number of those two that does not already start below 40: the
- * century and the sex (4 to 6), the date of birth as yymmdd, four digits more.
+ * century and the sex (4 to 6), the date of birth as yymmdd, a serial of three
+ * digits and the check digit (`src/utils/personal-number-check.ts`).
  * 40 (the years 1900 to 1909) is left out: Latvian company numbers start so,
  * and a foreign company's branch in Latvia has one.
  */
