@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import robots from '@/app/robots';
+import { LIST_PATH } from '@/constants/app';
+import { LOCALES } from '@/lib/i18n/locales';
 
 vi.mock('@/lib/env', () => ({ env: { SITE_URL: 'https://example.test' } }));
 
@@ -30,11 +32,17 @@ describe('robots.txt', () => {
     expect(disallowed('/api/awards/feed?single=1&lang=en')).toBe(true);
   });
 
-  it('leaves the list and its other filters to the crawlers', () => {
+  it('keeps every agent off the filtered, ordered and later pages of the list', () => {
+    expect(disallowed('/lv/contracts?share=whole&page=2')).toBe(true);
+    expect(disallowed('/en/contracts?winner=buve')).toBe(true);
+    expect(disallowed('/ru/contracts?page=2')).toBe(true);
+  });
+
+  it('leaves the plain list and the other pages to the crawlers', () => {
     expect(disallowed('/lv')).toBe(false);
     expect(disallowed('/lv/about')).toBe(false);
-    expect(disallowed('/lv?share=whole&page=2')).toBe(false);
-    expect(disallowed('/lv?winner=40000000001')).toBe(false);
+    expect(disallowed('/en/flags')).toBe(false);
+    for (const locale of LOCALES) expect(disallowed(`/${locale}${LIST_PATH}`)).toBe(false);
   });
 
   it('applies to every agent and names the sitemap', () => {
