@@ -4,6 +4,7 @@ import { AWARDS_CACHE_TAG } from '@/constants/awards';
 import { getDb } from '@/lib/db';
 import { selectAwards } from '@/services/awards';
 import type { AwardRow, AwardsQuery } from '@/types/award';
+import { searchedQuery } from '@/utils/searched-query';
 
 /**
  * The first `limit` rows of a query, in its order: what the CSV download and
@@ -24,12 +25,7 @@ export const listAwardRows = async ({
   return selectAwards({ db: getDb(), query, limit, offset: 0 });
 };
 
-/**
- * `listAwardRows`, cached as the list is (`getAwardsPage` in `awards.ts`): one
- * entry per query and limit, expired by the daily import's tag, and between
- * imports up to the `minutes` profile old.
- */
-export const getAwardRows = async ({
+const cachedAwardRows = async ({
   query,
   limit,
 }: {
@@ -41,3 +37,16 @@ export const getAwardRows = async ({
   cacheTag(AWARDS_CACHE_TAG);
   return listAwardRows({ query, limit });
 };
+
+/**
+ * `listAwardRows`, cached as the list is (`getAwardsPage` in `awards.ts`): one
+ * entry per query (its names as they are searched) and limit, expired by the daily
+ * import's tag, and between imports up to the `minutes` profile old.
+ */
+export const getAwardRows = ({
+  query,
+  limit,
+}: {
+  query: AwardsQuery;
+  limit: number;
+}): Promise<AwardRow[]> => cachedAwardRows({ query: searchedQuery({ query }), limit });
