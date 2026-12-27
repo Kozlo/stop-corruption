@@ -149,8 +149,8 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   below the boundary that `contracts/loading.tsx` is (the skeleton is its shell), so the build never asks the database.
   Its data comes from `getAwardsPage` and `getLastImportedDay`, which start with `'use cache'`,
   `cacheLife('minutes')` and `cacheTag(AWARDS_CACHE_TAG)`. The query is an argument, so each
-  distinct filter set is one cache entry (an entry per typed search; they expire after the
-  profile's time). A cached function cannot read `searchParams`, `cookies()` or `headers()`:
+  distinct filter set is one cache entry (an entry per search text, `searchedQuery`; they expire
+  after the profile's time). A cached function cannot read `searchParams`, `cookies()` or `headers()`:
   read them outside and pass the value in. Entries live in one server instance and one
   deployment: they are not a store. **A visitor can see rows up to the `minutes` profile old.**
 - **The home page** (`(home)/page.tsx`, since 2026-12-16; before that the home page was the
@@ -226,15 +226,20 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   its dash, is ignored), it is applied by `exactly` in `awards.ts` and its fixture copy, and it is
   not a field of the form: `AwardsFilters` keeps it as a hidden input outside `ACTIVE_FIELDS`, so
   changing another filter keeps it, and Clear (a plain link to the list) drops it. A link to the
-  view is made with `awardsQueryToParams`. The view's addresses are kept from crawlers in
-  `robots.ts`, not by the page's metadata: `generateMetadata` reads no `searchParams`, which would
+  view is made with `awardsQueryToParams`. The view's addresses, like
+  every address of the list with a query, are kept from crawlers in `robots.ts`, not by the page's metadata: `generateMetadata` reads no `searchParams`, which would
   take the title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
 - **The CSV download and the feed** (`/api/awards/csv`, `/api/awards/feed`): the list's own
   parameters plus `lang=`, parsed by `parseAwardsQuery`, read through `getAwardRows`
   (`src/services/awards-export.ts`, cached as the list is), written by `src/lib/awards-export.ts`.
   A new column goes in `AWARD_CSV_COLUMNS` and `download.columns` of every dictionary. The feed is
   always newest first (`feedQuery`), so its address carries no order. `robots.ts` keeps `/api/`
-  from crawlers.
+  from crawlers. Both routes read their address with `readExportRequest`
+  (`src/lib/awards-export-request.ts`): one that says the same as another in more or other
+  parameters is redirected (307) to the one `exportHref` writes, before any row is read, and a
+  parameter must read back from `exportHref` as itself, or the redirect repeats (the test follows
+  it). `HEAD` answers the headers alone. The answers carry `Vercel-CDN-Cache-Control`
+  (`EXPORT_CDN_CACHE`, for Vercel's CDN only) and the import's tag, `Vercel-Cache-Tag: awards`.
 - **A ready-made view** (the page "Where to look", `/flags`, and the note above the list):
   its id in `AWARD_VIEW_IDS` (`src/constants/award-views.ts`), its filters and strength in
   `AWARD_VIEWS` (`src/utils/award-view.ts`), and its text in `views.items` of every
@@ -279,6 +284,10 @@ Also: `yarn dev`, `yarn test:watch`, `yarn format` (Prettier), and `yarn e2e`
 machine; `E2E_PORT=3230 yarn e2e` for another port, it is a shell variable and
 is not read from `.env`). A production build needs `SITE_URL`: `build:check`
 supplies a placeholder when the shell has none.
+
+`yarn dev` answers this machine (`localhost`, `*.localhost`) and addresses, not names of other
+sites (`scripts/refuse-other-hosts.mjs`, which has the rule); a new script that starts `next dev`
+loads that file too.
 
 ## The hooks
 

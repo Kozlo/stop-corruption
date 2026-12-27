@@ -42,6 +42,7 @@ import type {
 } from '@/types/award';
 import { escapeLike } from '@/utils/escape-like';
 import { toSearchText } from '@/utils/search-text';
+import { searchedQuery } from '@/utils/searched-query';
 
 /** The same condition as the indexes' `WHERE`, so the planner can use them. */
 export const LISTED = sql`${awards.current} and not ${awards.cancelled}`;
@@ -390,20 +391,24 @@ export const listAwards = async ({ query }: { query: AwardsQuery }): Promise<Awa
   return { ...shown, rows: lastRows, page: pageCount };
 };
 
+const cachedAwardsPage = async ({ query }: { query: AwardsQuery }): Promise<AwardsPage> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(AWARDS_CACHE_TAG);
+  return listAwards({ query });
+};
+
 /**
  * `listAwards`, cached: what a page calls. Cache Components wants a read that is
  * not a runtime API to be cached or behind `Suspense`. The query comes in as an
- * argument (plain values), so each distinct query is its own entry and a repeated
- * visit with the same filters does not ask the database. `cacheTag('awards')` is
+ * argument (plain values), its names as they are searched (`searchedQuery`), so each
+ * distinct query is its own entry and a repeated visit with the same filters does not
+ * ask the database. `cacheTag('awards')` is
  * what the daily import expires once it has written (`revalidateTag('awards',
  * 'max')` in `src/app/api/import/route.ts`: the first visit after it is still served
  * the old entry while a new one is made). Between imports a visitor can see rows
  * up to the `minutes` profile old. Entries live in one server instance and one
  * deployment: they are not a store.
  */
-export const getAwardsPage = async ({ query }: { query: AwardsQuery }): Promise<AwardsPage> => {
-  'use cache';
-  cacheLife('minutes');
-  cacheTag(AWARDS_CACHE_TAG);
-  return listAwards({ query });
-};
+export const getAwardsPage = ({ query }: { query: AwardsQuery }): Promise<AwardsPage> =>
+  cachedAwardsPage({ query: searchedQuery({ query }) });
