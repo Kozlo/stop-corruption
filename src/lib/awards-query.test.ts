@@ -163,7 +163,7 @@ describe('parseAwardsQuery', () => {
     expect(parseAwardsQuery({ winnerId: '40000000001' }).winnerId).toBe('40000000001');
     expect(parseAwardsQuery({ authorityId: '90000000001' }).authorityId).toBe('90000000001');
     expect(parseAwardsQuery({ authorityId: 'EU-123A' }).authorityId).toBe('EU-123A');
-    for (const bad of ['4000000000', '400000000011', 'abc', '4000000000a', '', ' 40000000001']) {
+    for (const bad of ['4000000000', '400000000011', 'abc', '4000000000a', '', 'LV']) {
       expect(parseAwardsQuery({ winnerId: bad }).winnerId).toBeUndefined();
     }
     for (const bad of ['', 'a b', 'x'.repeat(21), "1'; drop table awards", '%']) {

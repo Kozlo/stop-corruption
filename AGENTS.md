@@ -222,8 +222,9 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   (`page-content/awards/awards-view/components/awards-form/components/awards-filters/`) and to the dictionary. Add the
   parse and the filter to their unit tests.
   **An exact-id filter** (`winnerId`, `authorityId`: one company's or one buyer's contracts) is
-  another kind: it is parsed in the same place (a bad value, and a personal code with or without
-  its dash, is ignored), it is applied by `exactly` in `awards.ts` and its fixture copy, and it is
+  another kind: it is parsed in the same place (its spaces, dashes and `LV` taken off with
+  `registrationNumber`, as the import does; a bad value, and a personal code, is ignored), it is
+  applied by `exactly` in `awards.ts` and its fixture copy, and it is
   not a field of the form: `AwardsFilters` keeps it as a hidden input outside `ACTIVE_FIELDS`, so
   changing another filter keeps it, and Clear (a plain link to the list) drops it. A link to the
   view is made with `awardsQueryToParams`. The view's addresses, like

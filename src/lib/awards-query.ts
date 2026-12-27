@@ -19,6 +19,7 @@ import type { AwardViewId } from '@/types/award-view';
 import { viewQuery } from '@/utils/award-view';
 import { buildQueryString } from '@/utils/build-query-string';
 import { isAuthorityId, isWinnerId } from '@/utils/exact-ids';
+import { registrationNumber } from '@/utils/registration-number';
 import { splitOrder } from '@/utils/split-order';
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -72,9 +73,14 @@ const day = z
   .optional()
   .catch(undefined);
 
-/** An exact id: anything that is not one is ignored, as an unset filter. */
+/** An exact id, read as the import stores it; anything that is not one is ignored, as an unset filter. */
 const exactId = ({ valid }: { valid: (id: string) => boolean }) =>
-  z.string().refine(valid).optional().catch(undefined);
+  z
+    .string()
+    .transform((id) => registrationNumber({ id }))
+    .refine(valid)
+    .optional()
+    .catch(undefined);
 
 /** A checkbox in the address: only `1` sets it. */
 const flag = z
