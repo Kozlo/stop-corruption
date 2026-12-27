@@ -43,14 +43,15 @@ const isControlCharacter = (character: string): boolean => {
 
 /**
  * A name as typed, without control characters, trimmed, and cut by code
- * points so that no half of a surrogate pair is left at the end.
+ * points so that no half of a surrogate pair is left at the end. Trimmed again
+ * after the cut: the address written from it reads back as the same name.
  */
 const cleanName = (text: string): string => {
   const kept = Array.from(text)
     .filter((character) => !isControlCharacter(character))
     .join('')
     .trim();
-  return Array.from(kept).slice(0, AWARDS_SEARCH_MAX_LENGTH).join('');
+  return Array.from(kept).slice(0, AWARDS_SEARCH_MAX_LENGTH).join('').trimEnd();
 };
 
 // Every field falls back to its default on a bad value, so parsing never throws.
