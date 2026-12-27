@@ -1,5 +1,6 @@
 import { LATVIAN_ID_PATTERN } from '@/constants/import';
 import { isPersonalCode } from '@/utils/classify-winner';
+import { registrationNumber } from '@/utils/registration-number';
 
 /**
  * What a buyer's registration number can look like, as the import stores it:
@@ -10,9 +11,6 @@ import { isPersonalCode } from '@/utils/classify-winner';
  */
 const AUTHORITY_ID_PATTERN = /^[0-9A-Za-z][0-9A-Za-z-]{0,19}$/;
 
-/** A Latvian personal code as it is also written, with its dash: `010190-12345`. */
-const DASHED_PERSONAL_CODE_PATTERN = /^\d{6}-\d{5}$/;
-
 /**
  * A winner's id for the list's exact filter: a Latvian company's 11 digits. A
  * personal code is refused here too: the list never holds one, and a view of
@@ -21,8 +19,10 @@ const DASHED_PERSONAL_CODE_PATTERN = /^\d{6}-\d{5}$/;
 export const isWinnerId = ({ id }: { id: string }): boolean =>
   LATVIAN_ID_PATTERN.test(id) && !isPersonalCode({ id });
 
-/** A buyer's number for the list's exact filter: never a personal code, with its dash or without. */
+/**
+ * A buyer's number for the list's exact filter: never a personal code, however
+ * it is spaced, and a Latvian number only as its eleven digits, which is how the
+ * filter reads it and how the import stores it.
+ */
 export const isAuthorityId = ({ id }: { id: string }): boolean =>
-  AUTHORITY_ID_PATTERN.test(id) &&
-  !isPersonalCode({ id }) &&
-  !DASHED_PERSONAL_CODE_PATTERN.test(id);
+  AUTHORITY_ID_PATTERN.test(id) && !isPersonalCode({ id }) && registrationNumber({ id }) === id;

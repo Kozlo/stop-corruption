@@ -2,7 +2,7 @@ import { AWARD_NOTICE_TYPES, LATVIAN_ID_PATTERN } from '@/constants/import';
 import { z } from 'zod';
 import type { BuyerKind } from '@/types/award';
 import type { AwardRecord, ExtractedDay, Replacement } from '@/types/import';
-import { classifyWinner, isPersonalCode } from '@/utils/classify-winner';
+import { classifyWinner, isPersonalCode, readsAsLatvian } from '@/utils/classify-winner';
 import { feedDateToIso } from '@/utils/feed-date';
 import {
   clonedSchema,
@@ -14,6 +14,7 @@ import {
   type Party,
   type Winner,
 } from '@/utils/notice-schema';
+import { registrationNumber } from '@/utils/registration-number';
 import { toSearchText } from '@/utils/search-text';
 
 /** The longest `clonedFrom` chain seen is 10 deep; this stops a loop in bad data. */
@@ -57,6 +58,12 @@ const isFramework = ({ winner, contract }: Pick<Context, 'winner' | 'contract'>)
 const isCancelled = (contract: Contract): boolean =>
   contract.status === 'canceled' || contract.status === 'cancelled';
 
+/** The winner's number as it is stored: a Latvian one as its digits, another country's as it is written. */
+const numberOf = ({ companyId: id, countryCode }: Party): string | null => {
+  if (id === null || id === '') return null;
+  return readsAsLatvian({ countryCode }) ? registrationNumber({ id }) : id;
+};
+
 /** The id and name of the winner: both null for a person, who is never stored (N4). */
 const winnerIdentity = ({ party, kind }: { party: Party; kind: AwardRecord['winnerKind'] }) =>
   kind === 'person'
@@ -64,7 +71,7 @@ const winnerIdentity = ({ party, kind }: { party: Party; kind: AwardRecord['winn
     : {
         winnerName: party.name,
         winnerSearch: party.name === null ? null : toSearchText({ text: party.name }),
-        winnerCompanyId: party.companyId === '' ? null : party.companyId,
+        winnerCompanyId: numberOf(party),
       };
 
 /** The buyer; a private person (a `mk` notice's funding recipient) is never stored (N4). */
@@ -76,7 +83,7 @@ const authorityOf = (notice: Notice) => {
   return {
     authorityName: name,
     authoritySearch: toSearchText({ text: name }),
-    authorityId: identifier,
+    authorityId: identifier === null ? null : registrationNumber({ id: identifier }),
   };
 };
 
