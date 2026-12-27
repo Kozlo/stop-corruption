@@ -5,7 +5,7 @@
   "type": "module",
   "prettier": "@nativefirst/eslint-config/prettier",
   "scripts": {
-    "dev": "next dev",
+    "dev": "NODE_OPTIONS=\"$NODE_OPTIONS --import \\\"$PWD/scripts/refuse-other-hosts.mjs\\\"\" next dev",
     "build": "next build",
     "build:check": "SITE_URL=${SITE_URL:-https://example.com} next build",
     "start": "next start",
