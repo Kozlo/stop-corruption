@@ -285,6 +285,10 @@ machine; `E2E_PORT=3230 yarn e2e` for another port, it is a shell variable and
 is not read from `.env`). A production build needs `SITE_URL`: `build:check`
 supplies a placeholder when the shell has none.
 
+`yarn dev` answers this machine (`localhost`, `*.localhost`) and addresses, not names of other
+sites (`scripts/refuse-other-hosts.mjs`, which has the rule); a new script that starts `next dev`
+loads that file too.
+
 ## The hooks
 
 `git commit` runs a secret scan of the staged changes (gitleaks, which must be
