@@ -2,7 +2,7 @@ import { AWARD_NOTICE_TYPES, LATVIAN_ID_PATTERN } from '@/constants/import';
 import { z } from 'zod';
 import type { BuyerKind } from '@/types/award';
 import type { AwardRecord, ExtractedDay, Replacement } from '@/types/import';
-import { classifyWinner, isPersonalCode } from '@/utils/classify-winner';
+import { classifyWinner, isPersonalCode, readsAsLatvian } from '@/utils/classify-winner';
 import { feedDateToIso } from '@/utils/feed-date';
 import {
   clonedSchema,
@@ -58,8 +58,11 @@ const isFramework = ({ winner, contract }: Pick<Context, 'winner' | 'contract'>)
 const isCancelled = (contract: Contract): boolean =>
   contract.status === 'canceled' || contract.status === 'cancelled';
 
-const numberOf = (id: string | null): string | null =>
-  id === null || id === '' ? null : registrationNumber({ id });
+/** The winner's number as it is stored: a Latvian one as its digits, another country's as it is written. */
+const numberOf = ({ companyId: id, countryCode }: Party): string | null => {
+  if (id === null || id === '') return null;
+  return readsAsLatvian({ countryCode }) ? registrationNumber({ id }) : id;
+};
 
 /** The id and name of the winner: both null for a person, who is never stored (N4). */
 const winnerIdentity = ({ party, kind }: { party: Party; kind: AwardRecord['winnerKind'] }) =>
@@ -68,7 +71,7 @@ const winnerIdentity = ({ party, kind }: { party: Party; kind: AwardRecord['winn
     : {
         winnerName: party.name,
         winnerSearch: party.name === null ? null : toSearchText({ text: party.name }),
-        winnerCompanyId: numberOf(party.companyId),
+        winnerCompanyId: numberOf(party),
       };
 
 /** The buyer; a private person (a `mk` notice's funding recipient) is never stored (N4). */
