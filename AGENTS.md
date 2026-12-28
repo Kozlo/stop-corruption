@@ -235,7 +235,8 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   there, which would take its title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
   Both draw `contracts/awards-list.tsx`. There the ready-made views are left out and the filter is
   folded (`AwardsFilters`, `folded`), so that the contracts follow the summary.
-- **What was bought** (`cpv`, the notice's main CPV code) is a line under the buyer's name, and a
+- **What was bought** (`cpv`, the notice's main CPV code: one for all its lots, the feed has none
+  per lot, so no text calls it the contract's) is a line under the buyer's name, and a
   column of its own only where the buyer's column is left out: the table has no width for both. Its
   name comes from `getCpvNames` (`src/lib/cpv/`, where the source and the licence are written) through
   `cpvName`, on the server only: a file of names is half a megabyte, so never pass one to a client

@@ -55,8 +55,8 @@ describe('AwardsTable', () => {
       rows: [makeAwardRow({ cpv: '30192000-1' }), makeAwardRow({ id: 'a2', cpv: null })],
     });
     const [head, first, second] = screen.getAllByRole('row') as HTMLElement[];
-    expect(within(first as HTMLElement).getByText('Bought: Office supplies')).toBeTruthy();
-    expect(within(second as HTMLElement).queryByText(/Bought/)).toBeNull();
+    expect(within(first as HTMLElement).getByText('Procurement: Office supplies')).toBeTruthy();
+    expect(within(second as HTMLElement).queryByText(/Procurement/)).toBeNull();
     expect(within(head as HTMLElement).queryByText(en.awards.table.cpv)).toBeNull();
   });
 

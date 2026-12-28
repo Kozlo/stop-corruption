@@ -24,6 +24,8 @@ export const enAbout = {
     body: 'Every contract award the Procurement Monitoring Bureau has published since 25 October 2023, one row per winner of each lot, joined to the Register of Enterprises. Updated every night.',
     links:
       'A winner’s or a buyer’s name in the list opens its own page, with its contracts and its figures.',
+    bought:
+      'The subject of the procurement, under the buyer’s name, is the main code (CPV) of the whole notice. A notice in several parts states one for all of them, so a contract for one part can be for something else.',
   },
   mark: {
     title: 'A mark is a question, not an answer',
@@ -113,7 +115,7 @@ export const enAbout = {
   },
   sources: {
     title: 'Sources and licence',
-    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). What was bought is named by the EU’s Common Procurement Vocabulary (CPV): © European Union, Publications Office, licence CC BY 4.0, used unchanged in Latvian and English. The Russian names are this site’s own translation and name wider groups. This site’s code is open.',
+    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). The subject of a procurement is named by the EU’s Common Procurement Vocabulary (CPV): © European Union, Publications Office, licence CC BY 4.0, used unchanged in Latvian and English. The Russian names are this site’s own translation and name wider groups. This site’s code is open.',
     iub: 'Procurement Monitoring Bureau: open data',
     register: 'Register of Enterprises: open data',
     cpv: 'Publications Office of the EU: the names of the CPV codes',

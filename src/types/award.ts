@@ -113,7 +113,7 @@ export interface AwardRow {
   employees: number | null;
   /** The price can be set against the turnover (see `awards.ts`). */
   comparable: boolean;
-  /** What was bought: the main CPV code as the notice states it (`39298000-7`); null when it states none, or on a row not read again since it was kept. */
+  /** What the procurement bought: the notice's one main CPV code (`39298000-7`), the same for all its lots, as the feed has none per lot; null when it states none, or on a row not read again since it was kept. */
   cpv: string | null;
   /** From the notice type and the procedure type; `unstated` on a row not read again since the type was kept. */
   procedureKind: ProcedureKind;

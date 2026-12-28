@@ -108,6 +108,7 @@ export const AboutView = ({
           <>
             <Text>{text.what.body}</Text>
             <Text tone="secondary">{text.what.links}</Text>
+            <Text tone="secondary">{text.what.bought}</Text>
           </>
         ),
       })}

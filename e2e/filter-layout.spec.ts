@@ -59,7 +59,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // The first row: the price range and the select beside it, on one line.
     const price = await box({ page, group: 'Contract price, €' });
-    const bought = await page.getByRole('combobox', { name: 'What was bought' }).boundingBox();
+    const bought = await page
+      .getByRole('combobox', { name: 'Subject of the procurement' })
+      .boundingBox();
     expect(bought?.y).toBeCloseTo(price.y, 0);
     await context.close();
   });

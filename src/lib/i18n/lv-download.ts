@@ -29,7 +29,7 @@ export const lvDownload: Dictionary['download'] = {
     termDays: 'Līguma termiņš, dienas',
     eisUrl: 'EIS adrese',
     id: 'Rindas id šajā vietnē',
-    cpv: 'CPV kods',
+    cpv: 'Iepirkuma CPV kods',
     cpvName: 'CPV nosaukums',
   },
   yes: 'jā',
