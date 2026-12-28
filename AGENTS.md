@@ -236,11 +236,11 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   Both draw `contracts/awards-list.tsx`. There the ready-made views are left out and the filter is
   folded (`AwardsFilters`, `folded`), so that the contracts follow the summary.
 - **What a contract is for** (`title`, since 2026-12-28) is chosen by the import, in one place:
-  `contractTitle` (`src/utils/contract-title.ts`): the contract's title, or its lot's or the
-  procurement's name where the title says nothing ("Contract No. 5"). **A title can name a private
+  `contractTitle` (`src/utils/contract-title.ts`): the contract's title, or its lot's
+  name where the title says nothing ("Contract No. 5"). **A title can name a private
   person**, so a contract that a person won or bought has none (the table's check refuses one), and
-  no contract takes a text that a person's contract, its lot or its procurement has (`personTexts`,
-  one day's notices of a procurement together). A change to the rule reaches old rows only when
+  no contract takes a text that a person's contract, its lot or its procurement has, or one with
+  the person's name in it (`personTexts`, one day's notices of a procurement together). A change to the rule reaches old rows only when
   their days are read again (README, step 8). It is shown over the line below, and `title=` finds
   every word typed, in any order (`titleHas` in `awards.ts`).
 - **What was bought** (`cpv`, the notice's main CPV code: one for all its lots, the feed has none

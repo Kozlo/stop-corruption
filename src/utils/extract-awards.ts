@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { BuyerKind } from '@/types/award';
 import type { AwardRecord, ExtractedDay, Replacement } from '@/types/import';
 import { classifyWinner, isPersonalCode, readsAsLatvian } from '@/utils/classify-winner';
-import { contractTitle, personTexts } from '@/utils/contract-title';
+import { contractTitle } from '@/utils/contract-title';
 import { feedDateToIso } from '@/utils/feed-date';
 import {
   clonedSchema,
@@ -15,6 +15,7 @@ import {
   type Party,
   type Winner,
 } from '@/utils/notice-schema';
+import { personTexts, type PersonTexts } from '@/utils/person-texts';
 import { registrationNumber } from '@/utils/registration-number';
 import { toSearchText } from '@/utils/search-text';
 
@@ -45,8 +46,8 @@ interface Context {
   contract: Contract;
   winner: Winner;
   day: string;
-  /** The texts that no title may be (`personTexts`), of the notice's whole procurement. */
-  refused: ReadonlySet<string>;
+  /** The texts that no title may be, of the notice's whole procurement. */
+  persons: PersonTexts;
 }
 
 /** The winner's own price; a zero is the buyer's way of saying it is not known. */
@@ -91,11 +92,9 @@ const authorityOf = (notice: Notice) => {
 };
 
 /** What the contract is for, and as a search matches it; null where the buyer is a private person (N4). */
-const titleOf = ({ notice, lot, contract, refused }: Omit<Context, 'winner' | 'day'>) => {
+const titleOf = ({ notice, lot, contract, persons }: Omit<Context, 'winner' | 'day'>) => {
   const title =
-    authorityOf(notice).authorityName === null
-      ? null
-      : contractTitle({ notice, lot, contract, refused });
+    authorityOf(notice).authorityName === null ? null : contractTitle({ lot, contract, persons });
   return { title, titleSearch: title === null ? null : toSearchText({ text: title }) };
 };
 
@@ -118,7 +117,7 @@ const procedureFacts = ({
 });
 
 const buildRow = ({ context, party, index }: { context: Context; party: Party; index: number }) => {
-  const { notice, lot, contract, winner, day, refused } = context;
+  const { notice, lot, contract, winner, day, persons } = context;
   const kind = classifyWinner({ party });
   const row: AwardRecord = {
     id: `${notice.identifier}:${lot.id}:${contract.id}:${winner.id}:${index}`,
@@ -141,7 +140,7 @@ const buildRow = ({ context, party, index }: { context: Context; party: Party; i
     highestOffer: lot.tenderingProcess.tenderValueHighest,
     parties: winner.winnerBusinessParties.length,
     ...procedureFacts({ notice, lot, contract }),
-    ...titleOf({ notice, lot, contract, refused }),
+    ...titleOf({ notice, lot, contract, persons }),
   };
   return row;
 };
@@ -152,7 +151,7 @@ const rowsOfWinner = (context: Context): AwardRecord[] =>
 const rowsOfContract = (context: Omit<Context, 'winner'>): AwardRecord[] =>
   context.contract.winners.flatMap((winner) => rowsOfWinner({ ...context, winner }));
 
-const rowsOfNotice = (context: Pick<Context, 'notice' | 'day' | 'refused'>): AwardRecord[] =>
+const rowsOfNotice = (context: Pick<Context, 'notice' | 'day' | 'persons'>): AwardRecord[] =>
   context.notice.lots.flatMap((lot) =>
     lot.contracts.flatMap((contract) => rowsOfContract({ ...context, lot, contract }))
   );
@@ -172,8 +171,8 @@ const byProcurement = (notices: Notice[]): Notice[][] => {
 
 const rowsOfDay = ({ notices, day }: { notices: Notice[]; day: string }): AwardRecord[] =>
   byProcurement(notices).flatMap((together) => {
-    const refused = personTexts({ notices: together });
-    return together.flatMap((notice) => rowsOfNotice({ notice, day, refused }));
+    const persons = personTexts({ notices: together });
+    return together.flatMap((notice) => rowsOfNotice({ notice, day, persons }));
   });
 
 const replacementsOf = (notice: Notice): Replacement[] =>

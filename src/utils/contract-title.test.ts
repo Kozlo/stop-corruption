@@ -44,6 +44,8 @@ describe('what a contract is for', () => {
     'Publiskā iepirkuma līgums par pakalpojumu sniegšanu',
     'Pasūtījuma līgums numurs 5',
     'IT pakalpojumi',
+    'Līgums par 2. daļu',
+    'Līgums Nr. 5, 2025. gada 3. februāris',
     'ABC-24-5236-li',
     'PRG2025_106_1e_kopsana_Paraugs',
     'NAV',
@@ -56,20 +58,19 @@ describe('what a contract is for', () => {
     expect(titled(title)).toBe('Ābolu piegāde');
   });
 
-  it.each(['Ābolu iegāde', 'Līgums par siena piegādi', 'TILTA BŪVE', '1.daļa – Santehnika'])(
-    'is a title that says something, however short: %s',
-    (title) => {
-      expect(titled(title)).toBe(title);
-    }
-  );
+  it.each([
+    'Ābolu iegāde',
+    'Olu piegāde',
+    'Līgums par siena piegādi',
+    'TILTA BŪVE',
+    '1.daļa – Santehnika',
+  ])('is a title that says something, however short: %s', (title) => {
+    expect(titled(title)).toBe(title);
+  });
 
-  it('is the procurement’s name where the lot’s says nothing either, or else null', () => {
-    const contract = { title: 'Līgums' };
-    const lot = { name: '1. daļa' };
-    expect(rowOf({ party: company, contract, lot, notice: named.notice })?.title).toBe(
-      'Augļu piegāde skolām'
-    );
-    expect(rowOf({ party: company, contract, lot })).toMatchObject({
+  it('is null where the lot’s name says nothing either: the procurement’s is not used', () => {
+    const texts = { contract: { title: 'Līgums' }, lot: { name: '1. daļa' } };
+    expect(rowOf({ party: company, ...texts, notice: named.notice })).toMatchObject({
       title: null,
       titleSearch: null,
     });
@@ -80,7 +81,7 @@ describe('a contract whose texts all say little', () => {
   it.each(['IT pakalpojumi', 'Būvdarbi', 'Preces'])(
     'has the first that names a kind: %s',
     (name) => {
-      const texts = { contract: { title: 'Līgums Nr. 5' }, lot: { name }, notice: { name } };
+      const texts = { contract: { title: 'Līgums par 2. daļu' }, lot: { name } };
       expect(rowOf({ party: company, ...texts })?.title).toBe(name);
     }
   );
@@ -113,20 +114,29 @@ describe('N4: a title names no private person', () => {
     expect(row).toMatchObject({ authorityName: null, title: null, titleSearch: null });
   });
 
-  it('is not the procurement’s name where a person won another lot of it', () => {
-    expect(twoLots({ first: 'Līgums', second: 'Bumbieri' })).toEqual([null, null]);
-    expect(twoLots({ first: 'Ābolu iegāde', second: 'Bumbieri' })).toEqual(['Ābolu iegāde', null]);
-  });
-
   it('is not the title a person’s contract has too, nor the name of a lot a person won', () => {
     expect(
       twoLots({ first: 'Jāņa Parauga nodarbības', second: 'JĀŅA PARAUGA  nodarbības' })
     ).toEqual([null, null]);
+    // Another number and other signs do not make it another text.
+    expect(twoLots({ first: 'Nodarbības, 1. grupa', second: 'Nodarbības 2. grupa.' })).toEqual([
+      null,
+      null,
+    ]);
     expect(twoLots({ first: 'Bumbieru piegāde', second: 'Līgums' })).toEqual([null, null]);
+    expect(twoLots({ first: 'Augļu piegāde skolām', second: 'Līgums' })).toEqual([null, null]);
+    expect(twoLots({ first: 'Ābolu iegāde', second: 'Bumbieri' })).toEqual(['Ābolu iegāde', null]);
   });
 
-  it('is not the name of a procurement whose other notice of the day has a person', () => {
-    const texts = { contract: { title: 'Līgums' }, notice: { name: 'Augļu piegāde skolām' } };
+  it('is no text with the name of a person who won another lot, whatever its ending', () => {
+    for (const first of ['Paraugam Jānim piegādātie āboli', 'Jāņa darbnīcas āboli']) {
+      expect(twoLots({ first, second: 'Līgums' })).toEqual([null, null]);
+    }
+  });
+
+  it('is not a text of the procurement whose other notice of the day has a person', () => {
+    const name = 'Augļu piegāde skolām';
+    const texts = { contract: { title: name }, notice: { name } };
     const first = noticeWith({ party: company, ...texts });
     const second = {
       ...noticeWith({ party: person, ...texts }),

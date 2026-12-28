@@ -1,13 +1,21 @@
-import { classifyWinner, isPersonalCode } from '@/utils/classify-winner';
-import type { Contract, Lot, Notice } from '@/utils/notice-schema';
+import { isPersonalCode } from '@/utils/classify-winner';
+import type { Contract, Lot } from '@/utils/notice-schema';
+import { wonByPerson, type PersonTexts } from '@/utils/person-texts';
 import { toSearchText } from '@/utils/search-text';
+
+/** Whole words that say nothing: the small ones, a company's form, "of the year", "not stated". */
+const FILLER = new Set(
+  'ar bez kas lidz no par pec pie starp un uz vai as sia vas vsia gada gadu gads gadam nav'.split(
+    ' '
+  )
+);
 
 /**
  * How the words begin (as `toSearchText` writes them) that say only that there is a contract:
- * "contract", "purchase", "framework agreement", "decision", "part", "number", "not stated".
+ * "contract", "purchase", "framework agreement", "decision", "annex", "part", "number", the months.
  */
 const ONLY_A_CONTRACT =
-  'ligum|iepirkum|visparig|vienosan|nosleg|protokol|lemum|dala|numur|nav$|contract|agreement';
+  'ligum|iepirkum|visparig|vienosan|nosleg|protokol|lemum|pielikum|dal(?:a|as|u|am|ai)$|numur|contract|agreement|janvar|februar|mart|april|maij|junij|julij|august|septembr|oktobr|novembr|decembr';
 
 /**
  * And those that say little more: "delivery", "service", "works", "goods", "provision", "order",
@@ -22,68 +30,46 @@ const SAYS_NOTHING = new RegExp(`^(?:${ONLY_A_CONTRACT}|${SAYS_LITTLE})`);
 /** The number of a contract and the letters of it: `Nr. ABC 2025/42`. */
 const NUMBER = /(?<!\p{L})nr\.?\s*\S+/gu;
 
-/** The words of a text that are not a number or a code. */
+/** The words of a text that are not a number, a code or a filler. */
 const wordsOf = (text: string): string[] =>
   toSearchText({ text })
     .replace(NUMBER, ' ')
     .split(' ')
     .filter((part) => !/\d/.test(part))
-    .flatMap((part) => part.match(/\p{L}+/gu) ?? []);
+    .flatMap((part) => part.match(/\p{L}+/gu) ?? [])
+    .filter((word) => !FILLER.has(word));
 
-/** It says what is bought: "Supply of apples". */
+/** It says what is bought: "Supply of eggs" (`Olu piegāde`). */
 const saysSomething = (text: string): boolean =>
-  wordsOf(text).some((word) => word.length >= 4 && !SAYS_NOTHING.test(word));
+  wordsOf(text).some((word) => word.length >= 3 && !SAYS_NOTHING.test(word));
 
 /** It says at least a kind of thing: "Works", "IT services". */
 const namesSomething = (text: string): boolean =>
   wordsOf(text).some((word) => word.length >= 2 && !NAMES_NOTHING.test(word));
 
-const wonByPerson = (contract: Contract): boolean =>
-  contract.winners.some((winner) =>
-    winner.winnerBusinessParties.some((party) => classifyWinner({ party }) === 'person')
-  );
-
-/**
- * The texts that are about something a private person won, as `toSearchText` writes them: the
- * titles of those contracts, and the names of the lots and the procurements they are in. A text
- * can name the person (N4: never stored), and the same words are often written on several
- * contracts. `notices` are the notices of one procurement (one day's: it may have several).
- */
-export const personTexts = ({ notices }: { notices: Notice[] }): Set<string> => {
-  const lots = notices.flatMap((notice) => notice.lots);
-  const personLots = lots.filter((lot) => lot.contracts.some(wonByPerson));
-  const texts = [
-    ...(personLots.length === 0 ? [] : notices.map((notice) => notice.name)),
-    ...personLots.map((lot) => lot.name),
-    ...personLots.flatMap((lot) => lot.contracts.filter(wonByPerson)).map((one) => one.title),
-  ];
-  return new Set(texts.flatMap((text) => (text === null ? [] : [toSearchText({ text })])));
-};
-
 /**
  * What a contract is for, in the buyer's own words: its title, or the name of its lot when the
- * title says nothing ("Contract No. 5"), or else the procurement's. Where all three say little,
- * the first that names a kind of thing; null when none does.
+ * title says nothing ("Contract No. 5"). Where both say little, the first that names a kind of
+ * thing; null when neither does. The procurement's name is not used: it can cover a contract of
+ * a private person that is published on another day.
  *
- * Null for a contract that a private person won, and none of `personTexts` nor a text with a
- * personal code in it is used (N4). The buyer who is a person is left to the caller.
+ * Null for a contract that a private person won, and no text that may name one (`personTexts`) or
+ * has a personal code in it is used (N4). The buyer who is a person is left to the caller.
  */
 export const contractTitle = ({
-  notice,
   lot,
   contract,
-  refused,
+  persons,
 }: {
-  notice: Notice;
   lot: Lot;
   contract: Contract;
-  /** `personTexts` of the procurement. */
-  refused: ReadonlySet<string>;
+  /** Of the whole procurement. */
+  persons: PersonTexts;
 }): string | null => {
   if (wonByPerson(contract)) return null;
-  const texts = [contract.title, lot.name, notice.name]
+  const texts = [contract.title, lot.name]
     .filter((text) => text !== null)
-    .filter((text) => !isPersonalCode({ id: text }) && !refused.has(toSearchText({ text })));
+    .filter((text) => !isPersonalCode({ id: text }) && !persons.isPersons(text));
   const found = texts.find(saysSomething) ?? texts.find(namesSomething);
   return found?.replace(/\s+/g, ' ') ?? null;
 };

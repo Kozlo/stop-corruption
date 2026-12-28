@@ -25,7 +25,7 @@ export const enAbout = {
     links:
       'A winner’s or a buyer’s name in the list opens its own page, with its contracts and its figures.',
     titles:
-      'What the contract is for, also under the buyer’s name, is the contract’s own title as the buyer wrote it, in Latvian. Where the title says nothing (“Contract No. 5”), it is the name of the part of the procurement, or of the whole procurement. A contract that a private person won or bought is shown without one, because titles sometimes name the person.',
+      'What the contract is for, also under the buyer’s name, is the contract’s own title as the buyer wrote it, in Latvian. Where the title says nothing (“Contract No. 5”), it is the name of the part of the procurement the contract is for. A contract that a private person won or bought is shown without one, because titles sometimes name the person.',
     bought:
       'The subject of the procurement, under the buyer’s name, is the main code (CPV) of the whole notice. A notice in several parts states one for all of them, so a contract for one part can be for something else.',
   },

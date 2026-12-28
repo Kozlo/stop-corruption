@@ -11,6 +11,15 @@ describe('the words a title is looked for by', () => {
     expect(titleWords({ text: 'ceļ ceļu a remonts' })).toEqual(['celu', 'a', 'remonts']);
   });
 
+  it('are read without the signs around them, and a sign alone as itself', () => {
+    expect(titleWords({ text: '„Remonts”, "skola", 50% _' })).toEqual([
+      'remonts',
+      'skola',
+      '50%',
+      '_',
+    ]);
+  });
+
   it('are ten at most', () => {
     expect(titleWords({ text: 'b c d f g h i j k l m n' })).toHaveLength(10);
   });

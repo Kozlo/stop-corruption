@@ -101,8 +101,8 @@ export const awards = pgTable(
     contractStart: date('contract_start', { mode: 'string' }),
     contractEnd: date('contract_end', { mode: 'string' }),
     /**
-     * What the contract is for, in the buyer's words: the contract's title, or its lot's or the
-     * procurement's name where the title says nothing (`contractTitle`). Null where a person won
+     * What the contract is for, in the buyer's words: the contract's title, or its lot's name
+     * where the title says nothing (`contractTitle`). Null where a person won
      * or bought (N4), and on a row imported before it was read, until its day is read again.
      */
     title: text('title'),

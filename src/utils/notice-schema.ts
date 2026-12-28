@@ -131,7 +131,7 @@ export const noticeSchema = z.object({
     value === '' ? null : value
   ),
   noticeType: z.string(),
-  /** The procurement's own name. */
+  /** The procurement's own name: only to tell which titles may name a person (`personTexts`). */
   name: sideText,
   organizationData: z.object({
     name: z.string(),
