@@ -7,6 +7,12 @@ export const PUBLIC_PATHS = ['', LIST_PATH, '/flags', '/about'];
 /** The project's source, for the footer. */
 export const REPO_URL = 'https://github.com/Kozlo/stop-corruption';
 
+/** Where a visitor writes about the site: shown on the page about the data (the owner's own address, their choice). */
+export const CONTACT_EMAIL = 'mkozlovskis@gmail.com';
+
+/** The part of the page about the data that says who runs the site and how to write; the footer links to it. */
+export const CONTACT_ID = 'contact';
+
 /** Where the data comes from, for the footer: the open data of the two registers. */
 export const SOURCE_URLS = {
   iub: 'https://open.iub.gov.lv',

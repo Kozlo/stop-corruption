@@ -205,10 +205,12 @@ test('on a phone the red flags are one line that scrolls sideways, and a card ha
   const page = await context.newPage();
   await page.goto('/lv/contracts');
   const flags = page.getByRole('navigation', { name: 'Riska pazīmes' });
+  // The list streams in after the page: read it once it is there.
+  await expect(flags.getByRole('link')).toHaveCount(8);
+  await expect(page.locator('tbody td').first()).toBeVisible();
   const tops = await flags
     .getByRole('link')
     .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)));
-  expect(tops).toHaveLength(8);
   expect(new Set(tops).size).toBe(1);
   expect(await flags.evaluate((row) => row.scrollWidth > row.clientWidth)).toBe(true);
 

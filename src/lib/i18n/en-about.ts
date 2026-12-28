@@ -113,11 +113,16 @@ export const enAbout = {
   },
   sources: {
     title: 'Sources and licence',
-    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). The code is open: found a mistake? Report it on GitHub.',
+    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). The code is open.',
     iub: 'Procurement Monitoring Bureau: open data',
     register: 'Register of Enterprises: open data',
     repo: 'Source code on GitHub',
     issues: 'Report a mistake on GitHub',
+  },
+  contact: {
+    title: 'Contact',
+    body: 'This site is made and run by a private person, not a public body. Found a mistake, or have a question? Write an email, or report it on GitHub.',
+    email: 'Email: {address}',
   },
   back: 'Browse the contracts',
 };

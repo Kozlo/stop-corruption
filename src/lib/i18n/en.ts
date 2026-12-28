@@ -48,6 +48,7 @@ export const en = {
     sourceIub: 'Procurement Monitoring Bureau: open data',
     sourceRegister: 'Register of Enterprises: open data',
     sourceRepo: 'Source code on GitHub',
+    contact: 'Contact',
     footerTagline: 'Public procurement in Latvia, from open data.',
     footerNote: 'Open data, licence CC0. Winners who are private persons are never named.',
   },

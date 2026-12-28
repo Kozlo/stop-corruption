@@ -46,6 +46,14 @@ test('the list, the header and the footer link to it, and its canonical address 
   await expect(page).toHaveURL(/\/lv\/contracts$/);
 });
 
+test('the footer’s "Kontakti" leads to the address to write to', async ({ page }) => {
+  await page.goto('/lv');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Kontakti' }).click();
+  await expect(page).toHaveURL(/\/lv\/about#contact$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Kontakti' })).toBeInViewport();
+  await expect(page.getByRole('link', { name: /^E-pasts: / })).toHaveAttribute('href', /^mailto:/);
+});
+
 test('the sitemap lists the page in every language', async ({ request, baseURL }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   for (const locale of ['en', 'lv', 'ru']) {

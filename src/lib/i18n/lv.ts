@@ -42,6 +42,7 @@ export const lv: Dictionary = {
     sourceIub: 'Iepirkumu uzraudzības birojs: atvērtie dati',
     sourceRegister: 'Uzņēmumu reģistrs: atvērtie dati',
     sourceRepo: 'Pirmkods vietnē GitHub',
+    contact: 'Kontakti',
     footerTagline: 'Publiskie iepirkumi Latvijā, no atvērtajiem datiem.',
     footerNote:
       'Atvērtie dati, licence CC0. Uzvarētāji, kas ir fiziskas personas, netiek nosaukti.',
