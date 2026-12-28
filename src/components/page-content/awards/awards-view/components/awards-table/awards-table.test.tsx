@@ -64,7 +64,7 @@ describe('AwardsTable', () => {
     ]);
   });
 
-  it('reads a contract in order, with its marks in the column “Worth a look” before the date', () => {
+  it('reads a contract in order, with its marks in their own column before the date', () => {
     const { container } = renderTable({ rows: [makeAwardRow({ oneTender: true, offers: 1 })] });
     const headers = [...container.querySelectorAll('thead th')].map((cell) => cell.textContent);
     expect(headers.map((header) => header?.replace(/[↑↓↕]/g, '').trim())).toEqual([

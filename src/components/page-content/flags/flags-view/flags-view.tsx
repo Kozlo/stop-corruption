@@ -8,7 +8,7 @@ import type { Dictionary } from '@/lib/i18n/dictionary';
 const STEPS = ['read', 'ask', 'report'] as const;
 
 /**
- * The page "Where to look": a warning that a view is a question, the ready-made
+ * The page "Red flags": a warning that a red flag is a question, the ready-made
  * views as cards (each with its button from `actions`: the page passes them in, so
  * that their counts can load behind a boundary while the rest is drawn), and the
  * steps from a contract to someone who can act, with the two places to report.

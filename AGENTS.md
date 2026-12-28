@@ -241,12 +241,15 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   parameter must read back from `exportHref` as itself, or the redirect repeats (the test follows
   it). `HEAD` answers the headers alone. The answers carry `Vercel-CDN-Cache-Control`
   (`EXPORT_CDN_CACHE`, for Vercel's CDN only) and the import's tag, `Vercel-Cache-Tag: awards`.
-- **A ready-made view** (the page "Where to look", `/flags`, and the note above the list):
+- **A ready-made view** (the page "Red flags", `/flags`, and the note above the list):
   its id in `AWARD_VIEW_IDS` (`src/constants/award-views.ts`), its filters and strength in
   `AWARD_VIEWS` (`src/utils/award-view.ts`), and its text in `views.items` of every
   dictionary. The list shows a view's note only when its filters are exactly the view's;
   the counts are the list's own (`getViewCounts`). A view uses existing filters: a new
   signal is a filter first (above).
+  **A visitor meets two names only**: a red flag ("Riska pazīmes": the menu, the page, the row of
+  links above the list, the note) and a mark ("Atzīmes": the column, the page about the data).
+  "View" is the code's word: it is in no text of a dictionary.
 - **Adding prices up** happens in one place only, `SPLIT` in `src/services/awards.ts` (the filter
   "small purchases that add up", the owner's exception of 2026-12-16): only a price that is the
   contract's own, each procedure once at its largest price. Anywhere else the rule of
@@ -260,7 +263,7 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   and the term, `contract-term.ts`; the kind of procedure and the mark "one
   tender", `procedure-kind.ts`) changes in both places, and
   `awards-definitions-database.test.ts` fails until they agree.
-- **A mark on a row** (since 2026-12-16) goes in the column "Worth a look",
+- **A mark on a row** (since 2026-12-16) goes in the column "Marks",
   `marks-cell`, written out in full, and nowhere else in the row: a figure's
   cell says what the figure is and no more. A new mark is a badge there, in
   the order of the columns before it. The price and the tenders cells are

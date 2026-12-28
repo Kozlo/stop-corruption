@@ -68,7 +68,7 @@ export const enHome = {
     follow: { title: 'Follow one name', body: 'Every contract of one company or one buyer.' },
     views: {
       title: 'Start from the red flags',
-      body: '{count} ready-made views of risky patterns.',
+      body: '{count} patterns linked to risk, each with why it can matter.',
     },
   },
   closing: {

@@ -1,14 +1,18 @@
 import type { PluralForms } from '@/types/i18n';
 
-/** The English text of the page "Where to look" and of each ready-made view; its shape is every language's. */
+/**
+ * The English text of the page "Red flags" and of each of them; its shape is every language's. The
+ * reader meets two names only: a red flag (a ready-made view of the list; the header's own word,
+ * `frame.views`) and a mark (a badge on a row, `awards.table.marks`).
+ */
 export const enViews = {
-  metaTitle: 'Where to look: ready-made views of the contracts',
-  title: 'Where to look',
+  metaTitle: 'Red flags in public contracts',
+  title: 'Red flags',
   description:
-    'Ready-made views of contracts that may be worth a closer look, and why a contract in each may still be in order.',
+    'Contracts that may be worth a closer look, one list for each red flag, and why a contract in it may still be in order.',
   question:
-    'A view is a question, not an answer: it finds a pattern linked to risk, and every pattern also has ordinary explanations.',
-  viewsTitle: 'The views',
+    'A red flag is a question, not an answer: it is a pattern linked to risk, and every pattern also has ordinary explanations.',
+  viewsTitle: 'All red flags',
   shows: 'What it shows',
   why: 'Why it can matter',
   innocent: 'Why it may be in order',
@@ -109,7 +113,7 @@ export const enViews = {
   },
   next: {
     title: 'Found something worth a question?',
-    lead: 'A view is a reason to look, not a conclusion. Three steps lead from a contract to someone who can act.',
+    lead: 'A red flag is a reason to look, not a conclusion. Three steps lead from a contract to someone who can act.',
     steps: {
       read: {
         title: 'Read the documents',
@@ -127,8 +131,8 @@ export const enViews = {
     knab: 'How to report to KNAB',
     competition: 'Report to the Competition Council',
   },
-  quick: 'Ready-made views:',
+  quick: 'Red flags:',
   inList: 'Show these contracts in the list',
-  aboutLink: 'Why this view',
-  allViews: 'All views',
+  aboutLink: 'About this red flag',
+  allViews: 'All red flags',
 };

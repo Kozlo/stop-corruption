@@ -16,7 +16,7 @@ export const enAbout = {
     },
     marks: {
       title: 'The marks',
-      body: 'Marks point at rows that may be worth a closer look, and the page “Where to look” gathers them into ready-made views. None of them is a verdict.',
+      body: 'Marks point at rows that may be worth a closer look, and the page “Red flags” gathers them, one list for each. None of them is a verdict.',
     },
   },
   what: {

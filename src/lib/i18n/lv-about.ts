@@ -17,7 +17,7 @@ export const lvAbout: Dictionary['about'] = {
     },
     marks: {
       title: 'Atzīmes',
-      body: 'Atzīmes norāda uz rindām, kuras varētu būt vērts aplūkot tuvāk, un lapa “Kur skatīties” tās apkopo gatavos skatos. Neviena no tām nav spriedums.',
+      body: 'Atzīmes norāda uz rindām, kuras varētu būt vērts aplūkot tuvāk, un lapa “Riska pazīmes” tās apkopo, katrai savs saraksts. Neviena no tām nav spriedums.',
     },
   },
   what: {

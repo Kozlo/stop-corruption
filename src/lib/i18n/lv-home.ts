@@ -75,7 +75,7 @@ export const lvHome: Dictionary['home'] = {
     },
     views: {
       title: 'Sākt no riska pazīmēm',
-      body: '{count} gatavi skati ar riskantām likumsakarībām.',
+      body: '{count} pazīmes, ko saista ar risku, katra ar paskaidrojumu.',
     },
   },
   closing: {

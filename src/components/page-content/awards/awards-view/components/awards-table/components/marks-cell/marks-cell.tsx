@@ -55,7 +55,7 @@ const marksOf = (args: MarkArgs) => {
 };
 
 /**
- * The column "Worth a look": every mark of the row in one place, each a badge
+ * The column "Marks": every mark of the row in one place, each a badge
  * written out in full, so that a reader new to the list knows where to look and
  * the figures beside it stay plain. A row with no mark has a dash, as every empty
  * cell of the table has: on a phone, where each row is a card, an empty value

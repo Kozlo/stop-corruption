@@ -157,7 +157,7 @@ export const lv: Dictionary = {
       price: 'Līgumcena, € bez PVN',
       offers: 'Pretendenti',
       decided: 'Lēmums',
-      marks: 'Vērts ieskatīties',
+      marks: 'Atzīmes',
       eis: 'Dokumenti (EIS)',
       eisFor: 'Dokumenti (EIS): {authority}',
       person: 'Fiziska persona',

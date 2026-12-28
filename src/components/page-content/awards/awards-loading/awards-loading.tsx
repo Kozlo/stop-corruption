@@ -15,7 +15,7 @@ export const AwardsLoading = () => {
       variant="list"
       description
       results="table"
-      // The table's six: winner, buyer, price, bidders, worth a look, decision.
+      // The table's six: winner, buyer, price, bidders, marks, decision.
       columns={6}
       blocks={8}
     />

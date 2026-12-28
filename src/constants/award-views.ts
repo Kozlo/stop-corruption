@@ -1,4 +1,4 @@
-/** The ready-made views of the list, in the order the page "Where to look" shows them. */
+/** The ready-made views of the list, in the order the page "Red flags" shows them. */
 export const AWARD_VIEW_IDS = [
   'single',
   'repeat',

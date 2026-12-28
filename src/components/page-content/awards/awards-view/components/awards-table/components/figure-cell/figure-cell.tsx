@@ -11,7 +11,7 @@ type TableText = Dictionary['awards']['table'];
 /*
  * The two figure columns, the price and the number of tenders, are one component: a folder
  * under `src/components` holds at most five entries and the table has five cells. Their marks
- * are in the column "Worth a look" (`marks-cell`), so these say what the figure is and no more.
+ * are in the column "Marks" (`marks-cell`), so these say what the figure is and no more.
  */
 
 interface FigureProps {

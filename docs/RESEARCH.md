@@ -29,7 +29,7 @@ How to read it:
 | A page that says what each mark means and does not mean                                                      | The same tools; the Open Contracting Partnership's guide                                          |                                                                                                |
 | A small procurement priced at 95% of its limit or more ("at the limit"), a mark and a filter                 | Hlídač státu's "contracts just under the limit"; Civio (Spain) on prices bunched under the limit  | A pattern in the data (section 3), not a test of outcomes. Many such prices are a term ceiling |
 | The same buyer and company in three or more procedures with one tender ("repeated single tenders"), a filter | The OECD's advice that a pattern over time says more than one event; DoZorro's supplier checks    | Not tested by any study read. Counts only, never prices                                        |
-| Ready-made views ("Where to look", `/flags`): each view's filters, why it can matter, why it may be in order | Hlídač státu's risk page per body; DoZorro's risk filters; Integrity Watch Red Flags              | Each card says how well tested its signal is. No score, no ranking                             |
+| Ready-made views ("Red flags", `/flags`): each view's filters, why it can matter, why it may be in order     | Hlídač státu's risk page per body; DoZorro's risk filters; Integrity Watch Red Flags              | Each card says how well tested its signal is. No score, no ranking                             |
 
 ## 2. Red flags, and how well they are tested
 
@@ -214,28 +214,28 @@ tailored to auditors.
 
 ## 6. Ideas, and their state
 
-| Idea                                                         | State on 7 December 2026                                                                              |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| A page per company and per buyer                             | Built                                                                                                 |
-| A method page; a line saying how fresh the data is           | Built                                                                                                 |
-| Tell an open competition with one tender from a direct award | Built, with the contract's term: one year of a long contract is set against the turnover              |
-| The call's dates beside the award                            | Planned, after measuring how many awards can be joined to their call                                  |
-| Prices just under a threshold                                | Built on 15 December 2026 for small procurements (the mark "at the limit"); not for the EU thresholds |
-| Ready-made views with explanations                           | Built on 15 December 2026: the page "Where to look" and a note above the list                         |
-| One buyer and one company meeting again with one tender      | Built on 15 December 2026 as a filter                                                                 |
-| Small purchases from one company that together pass a limit  | Built on 16 December 2026 as a filter and a view, by the owner's exception to never adding prices     |
-| A feed (RSS or Atom) of new contracts in any view            | Built on 16 December 2026: an Atom feed for any filter set, linked under the list and on each view    |
-| One winner's share of a buyer's contracts                    | Waits for a definition of a sum                                                                       |
-| Taxes paid and the tax office's rating beside the turnover   | Planned. Both are open data by registration number                                                    |
-| Who else submitted a tender                                  | Research first. The procurement system publishes yearly files of opened tenders, without prices       |
-| Download of the filtered rows                                | Built on 16 December 2026: CSV, the first 5,000 rows in the list's order, headings in the language    |
-| A public API                                                 | To decide: for whom. The download comes first                                                         |
-| Companies that share an officer or an owner                  | On hold. It touches data about persons, and the law on public access to it changed in autumn 2026     |
-| Party donations joined to winners                            | On hold for the same reason. The donations database has no bulk file                                  |
-| A sanctions check                                            | Measured: nothing found in three months. A yearly re-check is planned, shown to nobody                |
-| Alerts and watchlists                                        | To decide. A feed needs no account; alerts need accounts and email, which the site does not have      |
-| Reporting a suspicion, and seeing what happened              | To decide. The site cannot answer reports; it could point to the institutions that do                 |
-| A page on what the site has led to                           | To decide. The site measures nothing about its visitors                                               |
+| Idea                                                         | State on 7 December 2026                                                                                |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| A page per company and per buyer                             | Built                                                                                                   |
+| A method page; a line saying how fresh the data is           | Built                                                                                                   |
+| Tell an open competition with one tender from a direct award | Built, with the contract's term: one year of a long contract is set against the turnover                |
+| The call's dates beside the award                            | Planned, after measuring how many awards can be joined to their call                                    |
+| Prices just under a threshold                                | Built on 15 December 2026 for small procurements (the mark "at the limit"); not for the EU thresholds   |
+| Ready-made views with explanations                           | Built on 15 December 2026: the page "Red flags" (first named "Where to look") and a note above the list |
+| One buyer and one company meeting again with one tender      | Built on 15 December 2026 as a filter                                                                   |
+| Small purchases from one company that together pass a limit  | Built on 16 December 2026 as a filter and a view, by the owner's exception to never adding prices       |
+| A feed (RSS or Atom) of new contracts in any view            | Built on 16 December 2026: an Atom feed for any filter set, linked under the list and on each view      |
+| One winner's share of a buyer's contracts                    | Waits for a definition of a sum                                                                         |
+| Taxes paid and the tax office's rating beside the turnover   | Planned. Both are open data by registration number                                                      |
+| Who else submitted a tender                                  | Research first. The procurement system publishes yearly files of opened tenders, without prices         |
+| Download of the filtered rows                                | Built on 16 December 2026: CSV, the first 5,000 rows in the list's order, headings in the language      |
+| A public API                                                 | To decide: for whom. The download comes first                                                           |
+| Companies that share an officer or an owner                  | On hold. It touches data about persons, and the law on public access to it changed in autumn 2026       |
+| Party donations joined to winners                            | On hold for the same reason. The donations database has no bulk file                                    |
+| A sanctions check                                            | Measured: nothing found in three months. A yearly re-check is planned, shown to nobody                  |
+| Alerts and watchlists                                        | To decide. A feed needs no account; alerts need accounts and email, which the site does not have        |
+| Reporting a suspicion, and seeing what happened              | To decide. The site cannot answer reports; it could point to the institutions that do                   |
+| A page on what the site has led to                           | To decide. The site measures nothing about its visitors                                                 |
 
 "Planned" and "to decide" mean that the owner keeps a card for it, not that
 it has a date.
