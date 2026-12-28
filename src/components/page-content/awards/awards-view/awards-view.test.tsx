@@ -169,6 +169,19 @@ describe('AwardsView', () => {
     );
   });
 
+  it('leads from a company with no contracts to all of them, where Clear would lead nowhere', () => {
+    const entity = { title: '40999999999', description: 'One' };
+    const withQuery = { ...query, winner: '', winnerId: '40999999999' };
+    renderView({ result: page({ rows: [] }), entity, withQuery });
+    const links = screen.getAllByRole('link', { name: en.awards.entity.all });
+    // The one above the title and the one in the empty list.
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/en/contracts',
+      '/en/contracts',
+    ]);
+    expect(screen.queryByText(en.awards.empty.description)).toBeNull();
+  });
+
   it('opens the folded filter, and counts, when a filter is set', () => {
     const entity = { title: 'Buyer', description: 'One' };
     const withQuery = { ...query, authorityId: '90000000001' };

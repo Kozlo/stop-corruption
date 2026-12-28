@@ -21,7 +21,7 @@ import { awardsQueryToParams, exportHref, viewHref } from '@/lib/awards-query';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 import type { AwardsPage, AwardsQuery } from '@/types/award';
-import { viewOf } from '@/utils/award-view';
+import { isFiltered, viewOf } from '@/utils/award-view';
 import { buildQueryString } from '@/utils/build-query-string';
 import { formatMessage } from '@/utils/format-message';
 import type { EntityHeading } from '@/utils/entity-heading';
@@ -45,17 +45,31 @@ const entityBreadcrumbs = ({
   />
 );
 
-const emptyState = ({ text, clearHref }: { text: Dictionary['awards']; clearHref: string }) => (
-  <EmptyState
-    title={text.empty.title}
-    description={text.empty.description}
-    action={
-      <Button variant="secondary" href={clearHref}>
-        {text.filters.clear}
-      </Button>
-    }
-  />
-);
+/** Nothing found: Clear, or the way to all contracts where Clear would lead to this same page. */
+const emptyState = ({
+  text,
+  query,
+  basePath,
+  clearHref,
+}: {
+  text: Dictionary['awards'];
+  query: AwardsQuery;
+  basePath: string;
+  clearHref: string;
+}) => {
+  const filtered = isFiltered({ query });
+  return (
+    <EmptyState
+      title={text.empty.title}
+      description={filtered ? text.empty.description : undefined}
+      action={
+        <Button variant="secondary" href={filtered ? clearHref : basePath}>
+          {filtered ? text.filters.clear : text.entity.all}
+        </Button>
+      }
+    />
+  );
+};
 
 /**
  * Above the list: when its filters are exactly one ready-made view's, why that
@@ -278,7 +292,7 @@ export const AwardsView = ({
             <AwardsSort key={formKey} text={text.sort} query={query} />
           </ListToolbar>
         }
-        empty={emptyState({ text, clearHref })}
+        empty={emptyState({ text, query, basePath, clearHref })}
         pagination={listEnd({ text, download, basePath, params, query, locale, result })}
       >
         <AwardsTable
