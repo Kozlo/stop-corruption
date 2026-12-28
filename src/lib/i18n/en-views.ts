@@ -113,7 +113,7 @@ export const enViews = {
     steps: {
       read: {
         title: 'Read the documents',
-        body: 'The EIS link on each row opens the procurement: its terms, the evaluation and who else tendered.',
+        body: 'The link “Documents (EIS)” on each row opens the procurement: its terms, the evaluation and who else tendered.',
       },
       ask: {
         title: 'Ask the buyer',

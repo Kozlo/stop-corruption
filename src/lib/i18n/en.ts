@@ -164,8 +164,8 @@ export const en = {
       decided: 'Decision',
       // The column that holds every mark of a row, each written out in full.
       marks: 'Worth a look',
-      eis: 'EIS',
-      eisFor: 'EIS: {authority}',
+      eis: 'Documents (EIS)',
+      eisFor: 'Documents (EIS): {authority}',
       person: 'Private person',
       foreign: 'Foreign company',
       framework: 'framework agreement',

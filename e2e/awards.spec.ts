@@ -33,8 +33,8 @@ test('a buyer who is a private person says so, has no number, and is last in eit
   await page.goto('/en/contracts');
   const buyer = page.getByRole('row').filter({ hasText: 'PRIVĀTPERSONAS PIEGĀDE' });
   await expect(buyer.getByRole('cell').nth(0)).toHaveText('Private person');
-  await expect(buyer.getByRole('link', { name: /^EIS:/ })).toHaveAccessibleName(
-    /^EIS: Private person/
+  await expect(buyer.getByRole('link', { name: /^Documents \(EIS\):/ })).toHaveAccessibleName(
+    /^Documents \(EIS\): Private person/
   );
   // A buyer who is a private person has no link to its contracts; the winner still has one.
   await expect(buyer.getByRole('link', { name: /PRIVĀTPERSONAS/ })).toHaveCount(1);

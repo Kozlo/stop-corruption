@@ -28,7 +28,7 @@ export const lvAbout: Dictionary['about'] = {
   },
   mark: {
     title: 'Atzīme ir jautājums, nevis atbilde',
-    body: 'Atzīme norāda uz līgumu, ko varētu būt vērts aplūkot tuvāk. Tā nav pierādījums, ka kāds rīkojies nepareizi: katrai atzīmei ir arī parasti izskaidrojumi, tie ir sadaļā “Sīkāk”. Pirms izdarāt secinājumus, izlasiet iepirkuma dokumentus (EIS saite katrā rindā) un pajautājiet pasūtītājam.',
+    body: 'Atzīme norāda uz līgumu, ko varētu būt vērts aplūkot tuvāk. Tā nav pierādījums, ka kāds rīkojies nepareizi: katrai atzīmei ir arī parasti izskaidrojumi, tie ir sadaļā “Sīkāk”. Pirms izdarāt secinājumus, izlasiet iepirkuma dokumentus (saite “Dokumenti (EIS)” katrā rindā) un pajautājiet pasūtītājam.',
   },
   marks: {
     title: 'Atzīmes',

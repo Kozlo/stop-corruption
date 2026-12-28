@@ -114,7 +114,7 @@ export const lvViews: Dictionary['views'] = {
     steps: {
       read: {
         title: 'Izlasiet dokumentus',
-        body: 'EIS saite katrā rindā atver iepirkumu: nolikumu, vērtēšanu un to, kas vēl iesniedza piedāvājumus.',
+        body: 'Saite “Dokumenti (EIS)” katrā rindā atver iepirkumu: nolikumu, vērtēšanu un to, kas vēl iesniedza piedāvājumus.',
       },
       ask: {
         title: 'Pajautājiet pasūtītājam',

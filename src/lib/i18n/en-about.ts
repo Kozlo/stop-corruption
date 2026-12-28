@@ -27,7 +27,7 @@ export const enAbout = {
   },
   mark: {
     title: 'A mark is a question, not an answer',
-    body: 'A mark points at a contract that may be worth a closer look. It is not evidence that anyone did anything wrong: each mark also has ordinary explanations, under “The details”. Before drawing a conclusion, read the procurement’s documents (the EIS link on each row) and ask the buyer.',
+    body: 'A mark points at a contract that may be worth a closer look. It is not evidence that anyone did anything wrong: each mark also has ordinary explanations, under “The details”. Before drawing a conclusion, read the procurement’s documents (the link “Documents (EIS)” on each row) and ask the buyer.',
   },
   marks: {
     title: 'The marks',
