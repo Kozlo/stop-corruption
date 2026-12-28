@@ -28,6 +28,15 @@ describe('AwardsFilters', () => {
     expect((screen.getByLabelText(text.priceMin) as HTMLInputElement).value).toBe('5000');
   });
 
+  it('shows the home page’s search while it is set, and has no such field when it is not', () => {
+    const { container, unmount } = renderFilters({ ...base, name: 'dome' });
+    expect((screen.getByLabelText(text.name) as HTMLInputElement).value).toBe('dome');
+    expect(container.textContent).toContain(`${text.label} (1)`);
+    unmount();
+    renderFilters(base);
+    expect(screen.queryByLabelText(text.name)).toBeNull();
+  });
+
   it('checks "at the limit" and "repeated single tenders" when the address sets them, and posts 1', () => {
     const { container } = renderFilters({ ...base, limit: true });
     const limit = container.querySelector<HTMLInputElement>('input[name="limit"]');

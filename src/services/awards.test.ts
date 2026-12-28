@@ -54,6 +54,14 @@ describe('the filter', () => {
     });
   });
 
+  it('looks for the one search field in either name, beside the other filters', () => {
+    expect(filterOf({ name: 'Rīgas  DOME', winner: 'būve' })).toEqual({
+      where: `(${LISTED} and ("awards"."authority_search" ilike $1 or "awards"."winner_search" ilike $2) and "awards"."winner_search" ilike $3)`,
+      params: ['%rigas dome%', '%rigas dome%', '%buve%'],
+    });
+    expect(filterOf({ name: '  ' })).toEqual({ where: LISTED, params: [] });
+  });
+
   it('finds "Rigas satiksme" as it finds "Rīgas satiksme"', () => {
     expect(filterOf({ winner: 'Rigas satiksme' })).toEqual(filterOf({ winner: 'Rīgas satiksme' }));
   });

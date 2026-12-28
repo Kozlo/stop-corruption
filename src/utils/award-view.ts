@@ -37,6 +37,7 @@ export const AWARD_VIEWS: Record<AwardViewId, AwardView> = {
 
 /** Every field a view may set, so that a query with one more filter is not the view. */
 const FILTER_FIELDS = [
+  'name',
   'authority',
   'winner',
   'priceMin',

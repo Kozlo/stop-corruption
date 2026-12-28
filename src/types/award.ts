@@ -31,6 +31,8 @@ export type ProcedureKind = (typeof PROCEDURE_KINDS)[number];
 
 /** What the list's URL says, after it has been checked: every field has a usable value. */
 export interface AwardsQuery {
+  /** The home page's one search field: found in the buyer's or the winner's name. */
+  name?: string | undefined;
   /** '' when not set; matched anywhere in the name, without regard to case. */
   authority: string;
   winner: string;

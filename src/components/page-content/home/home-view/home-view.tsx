@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Band, Button, CallToAction, Feature, Grid, Hero, Section, Steps } from '@nativefirst/ui';
 import { HomeIcon } from './components/home-icon';
+import { HomeSearch } from './components/home-search';
 import { SampleContract } from './components/sample-contract';
 import { AWARD_VIEW_IDS } from '@/constants/award-views';
 import type { Dictionary } from '@/lib/i18n/dictionary';
@@ -68,7 +69,8 @@ const heroBand = ({
       decoration={<span className="sc-hero-dots" />}
       actions={
         <>
-          <Button href={listPath({ locale })} size="lg">
+          <HomeSearch action={listPath({ locale })} text={text.hero.search} />
+          <Button href={listPath({ locale })} variant="secondary" size="lg">
             {text.hero.primary}
           </Button>
           <Button href={`/${locale}/flags`} variant="secondary" size="lg">

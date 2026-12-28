@@ -136,7 +136,12 @@ const matchesIds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): bool
 const youngEnough = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
   query.age === undefined || (row.ageDays !== null && row.ageDays < AGE_DAYS[query.age]);
 
+/** The text in either name (`namesEither` in `awards.ts`). */
+const matchesName = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  [row.authorityName, row.winnerName].some((value) => includes({ value, text: query.name ?? '' }));
+
 const matches = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  matchesName({ row, query }) &&
   includes({ value: row.authorityName, text: query.authority }) &&
   includes({ value: row.winnerName, text: query.winner }) &&
   within({ value: row.price, min: query.priceMin, max: query.priceMax }) &&

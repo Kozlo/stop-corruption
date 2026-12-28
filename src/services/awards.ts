@@ -8,6 +8,7 @@ import {
   ilike,
   lt,
   lte,
+  or,
   sql,
   type AnyColumn,
   type SQL,
@@ -198,6 +199,15 @@ const contains = ({ column, text }: { column: AnyColumn; text: string }): SQL | 
   return searched === '' ? undefined : ilike(column, `%${escapeLike({ text: searched })}%`);
 };
 
+/** The one search field of the home page: the text in the buyer's name or in the winner's. */
+const namesEither = (text: string | undefined): SQL | undefined =>
+  text === undefined
+    ? undefined
+    : or(
+        contains({ column: awards.authoritySearch, text }),
+        contains({ column: awards.winnerSearch, text })
+      );
+
 // A comparison with NULL is never true, so a range leaves out the rows with no value.
 const atLeast = ({ column, value }: { column: AnyColumn; value: number | string | undefined }) =>
   value === undefined ? undefined : gte(column, value);
@@ -248,6 +258,7 @@ const exactly = ({ column, id }: { column: AnyColumn; id: string | undefined }):
 export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
   and(
     LISTED,
+    namesEither(query.name),
     contains({ column: awards.authoritySearch, text: query.authority }),
     contains({ column: awards.winnerSearch, text: query.winner }),
     atLeast({ column: awards.price, value: query.priceMin }),

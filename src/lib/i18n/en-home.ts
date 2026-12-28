@@ -10,6 +10,7 @@ export const enHome = {
     eyebrow: 'Public procurement in Latvia, from open data',
     title: 'Every public contract in Latvia, and the company behind it',
     lead: 'Who bought, who won, for how much and against how many bidders, with the winner’s own figures beside the price.',
+    search: { label: 'Find a company or a buyer', submit: 'Search' },
     primary: 'Browse the contracts',
     note: 'Free, with no account. Updated every night.',
   },

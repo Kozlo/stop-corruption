@@ -84,6 +84,8 @@ export const en = {
     },
     filters: {
       label: 'Filters',
+      // The home page's search, shown in the list while it is set.
+      name: 'Company or buyer',
       authority: 'Buyer',
       winner: 'Winner',
       price: 'Contract price, €',

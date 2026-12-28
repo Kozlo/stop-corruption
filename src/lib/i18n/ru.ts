@@ -83,6 +83,7 @@ export const ru: Dictionary = {
     },
     filters: {
       label: 'Фильтры',
+      name: 'Компания или заказчик',
       authority: 'Заказчик',
       winner: 'Победитель',
       price: 'Цена договора, €',

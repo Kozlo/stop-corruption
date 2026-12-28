@@ -402,6 +402,27 @@ body {
   opacity: 0.25;
 }
 
+/* The home page's search: the field and its button on one line, on a line of their own above the hero's buttons. */
+.sc-search {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ds-space-sm);
+  min-width: 0;
+  max-width: 32rem;
+  margin-block-end: var(--ds-space-sm);
+}
+
+.sc-search > :first-child {
+  flex: 1 1 0;
+  /* Not the browser's own width of a text field: with it the line is wider than a phone. */
+  width: 0;
+}
+
+.sc-search > button {
+  flex: none;
+}
+
 /* The made-up contract beside the hero: no wider than a card in the list's own panel. */
 .sc-sample {
   width: 100%;

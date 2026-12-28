@@ -9,6 +9,7 @@ export const lvHome: Dictionary['home'] = {
     eyebrow: 'Publiskie iepirkumi Latvijā, no atvērtajiem datiem',
     title: 'Katrs publiskais līgums Latvijā un uzņēmums aiz tā',
     lead: 'Kas pirka, kas uzvarēja, par cik un pret cik pretendentiem, un blakus cenai paša uzvarētāja skaitļi.',
+    search: { label: 'Atrodiet uzņēmumu vai pasūtītāju', submit: 'Meklēt' },
     primary: 'Skatīt līgumus',
     note: 'Bez maksas un bez konta. Atjaunots katru nakti.',
   },

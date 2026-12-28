@@ -79,6 +79,7 @@ export const lv: Dictionary = {
     },
     filters: {
       label: 'Filtri',
+      name: 'Uzņēmums vai pasūtītājs',
       authority: 'Pasūtītājs',
       winner: 'Uzvarētājs',
       price: 'Līgumcena, €',

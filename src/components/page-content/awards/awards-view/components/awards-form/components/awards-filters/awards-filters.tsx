@@ -4,6 +4,7 @@ import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardsQuery } from '@/types/award';
 
 const ACTIVE_FIELDS = [
+  'name',
   'authority',
   'winner',
   'priceMin',
@@ -132,6 +133,10 @@ export const AwardsFilters = ({
     {query.winnerId !== undefined && <input type="hidden" name="winnerId" value={query.winnerId} />}
     {query.authorityId !== undefined && (
       <input type="hidden" name="authorityId" value={query.authorityId} />
+    )}
+    {/* From the home page's search: shown while it is set, so that it is seen and can be changed. */}
+    {query.name !== undefined && (
+      <TextField label={labels.name} name="name" type="search" defaultValue={query.name} />
     )}
     <TextField
       label={labels.authority}
