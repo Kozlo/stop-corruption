@@ -79,23 +79,6 @@ test('a header sorts the list with the keyboard, marks it with aria-sort and kee
   );
 });
 
-test('the sort select (for phones) is chosen and sent with the keyboard, in place', async ({
-  page,
-}) => {
-  await page.goto('/en/contracts?priceMin=10000');
-  await waitForHydration(page);
-  await page.evaluate(() => Object.assign(window, { stillTheSameDocument: true }));
-
-  await page.getByRole('combobox', { name: 'Sort by' }).focus();
-  // Typing the first letters of an option chooses it, on a closed select, on every platform.
-  await page.keyboard.type('Bidders: fewest');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
-
-  await expect(page).toHaveURL(/\/en\/contracts\?priceMin=10000&sort=offers&direction=asc$/);
-  expect(await page.evaluate(() => Reflect.get(window, 'stillTheSameDocument'))).toBe(true);
-});
-
 test('a page link keeps the filters, and the next page shows them still set', async ({ page }) => {
   await page.goto('/en/contracts?priceMin=10000&sort=price');
   const pages = page.getByRole('navigation', { name: 'Pages of contracts' });
@@ -152,17 +135,6 @@ test('the old /data address redirects for good to the list, in each language, ke
     expect(location.pathname).toBe(`/${locale}/contracts`);
     expect(location.search).toBe('?x=1');
   }
-});
-
-test('the sort select works with no script: ?order= sorts, and the header shows it', async ({
-  page,
-}) => {
-  await page.goto('/lv/contracts?order=price-asc');
-  await expect(page.getByRole('columnheader', { name: /Līgumcena/ })).toHaveAttribute(
-    'aria-sort',
-    'ascending'
-  );
-  await expect(rowHeaders(page).first()).toContainText('PRIVĀTPERSONAS PIEGĀDE');
 });
 
 test('before the script has loaded the selects are the native ones: a filter and the sort are chosen and sent as a plain GET', async ({

@@ -36,6 +36,15 @@ describe('AwardsSummary', () => {
     expect(announced).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves the focus where the visitor has gone on to', () => {
+    const elsewhere = document.createElement('button');
+    document.body.append(elsewhere);
+    elsewhere.focus();
+    renderSummary({ pending: false, submitted: true });
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  });
+
   it('does not take focus while the answer is still pending', () => {
     const announced = vi.fn();
     renderSummary({ pending: true, submitted: true, announced });
