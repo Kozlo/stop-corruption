@@ -30,7 +30,7 @@ who else does this kind of work: [`docs/RESEARCH.md`](./docs/RESEARCH.md).
 | Gates              | git hooks in `.githooks/`, and a pull-request workflow in `.github/workflows/ci.yml`                                                             |
 | Agent instructions | `AGENTS.md` (what a coding agent must know), `CLAUDE.md` (imports it), `.claude/settings.json` (lets an agent run the check commands unprompted) |
 
-The two `@nativefirst/*` packages are in `vendor/` as tarballs, committed, so
+The three `@nativefirst/*` packages are in `vendor/` as tarballs, committed, so
 the app installs and builds with no access to the factory repo.
 
 ## Commands
@@ -144,7 +144,7 @@ A git client with its own, shorter `PATH` (a GUI) runs the hooks with that
 `PATH`. The hooks need `git`, `node`, `yarn` and `gitleaks` on it; when `gitleaks`
 is missing the refusal prints the `PATH` it saw.
 
-## Updating the two vendored packages
+## Updating the vendored packages
 
 From the factory repo, not from here:
 
@@ -420,7 +420,7 @@ panel fails (and every day of the import), until it is applied.
 
 The code of this app is under the MIT licence: see [`LICENSE`](./LICENSE).
 
-The two packages in `vendor/` (`@nativefirst/ui` and
+The three packages in `vendor/` (`@nativefirst/ui`, `@nativefirst/kit` and
 `@nativefirst/eslint-config`) are the author's own work, included so that the
 app builds without access to another repository. They are not covered by the
 MIT licence of this repository.

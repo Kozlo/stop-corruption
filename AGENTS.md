@@ -272,6 +272,11 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   server with the variable's name in the message. A variable the production build
   needs must also be set in `.github/workflows/ci.yml` and in the `build:check`
   script in `package.json`.
+- **Another site's script, font, picture or address.** `next.config.ts` sends the kit's response
+  headers (`node_modules/@nativefirst/kit/AGENTS.md`, "Security headers"), whose policy allows
+  this site only: add the host by name to `APP_SOURCES`. The theme and the scheme are read there
+  too, so change them in `src/lib/site-theme.ts` only. `e2e/response-headers.spec.ts` fails for
+  a page that needs something the policy does not name.
 - **A server-only file, and its test.** A file in `src/services` or `src/lib/db`
   starts with `import 'server-only'`. `vitest.config.ts` aliases that import to
   an empty module so a test can load the file.
@@ -318,7 +323,7 @@ Never do these without being asked in the conversation:
 - Apply a database migration or run a backfill (generating a migration file is
   fine). There is no database in the starter; the rule holds when one is added.
 - Merge into `main`, push to `main`, or force-push. Work on a branch.
-- Change `@nativefirst/ui` or `@nativefirst/eslint-config` from here: they are
+- Change `@nativefirst/ui`, `@nativefirst/kit` or `@nativefirst/eslint-config` from here: they are
   tarballs in `vendor/`, updated from the factory repo (`yarn vendor`), and a
   fault in one is reported, not patched.
 - Add a disable comment, a baseline, a `--no-verify`, or a dependency to get
