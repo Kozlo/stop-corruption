@@ -12,10 +12,19 @@ export const wonByPerson = (contract: Contract): boolean => partiesOf(contract).
 /** The words of a text, as `toSearchText` writes them, without numbers and signs. */
 const lettersOf = (text: string): string[] => toSearchText({ text }).match(/\p{L}+/gu) ?? [];
 
-const SHORTEST_STEM = 3;
+const SHORTEST_NAME = 3;
 
-/** How a name begins whatever its ending: "Jānis" and "Jāņa" both "jan", "Paraugs" and "Paraugam" both "parau". */
-const stemOf = (word: string): string => word.slice(0, Math.max(SHORTEST_STEM, word.length - 2));
+/**
+ * Whether a word may be a name in another case: it begins as the name does and is at most one
+ * letter longer ("Paraugs", "Paraugam"), so that "Līga" is not found in "līgums". A name in -is
+ * changes the letter before its ending too ("Lapsītis", "Lapsīša"), so one more is left out.
+ */
+const mayBeName = ({ word, name }: { word: string; name: string }): boolean => {
+  const stem = name.endsWith('is')
+    ? name.slice(0, Math.max(2, name.length - 3))
+    : name.slice(0, Math.max(SHORTEST_NAME, name.length - 2));
+  return word.startsWith(stem) && word.length <= name.length + 1;
+};
 
 /** What no title of a procurement may be: `isPersons(text)`. */
 export interface PersonTexts {
@@ -26,7 +35,7 @@ export interface PersonTexts {
  * Which texts may name a private person who won something in a procurement (N4: never stored).
  * They are the titles of those contracts and the names of the lots and the procurement they are
  * in, compared without numbers and signs, since the same words are often written on several
- * contracts; and any text with a word that begins as one of the person's names does. `notices`
+ * contracts; and any text with one of the person's names in it, in any case. `notices`
  * are the notices of one procurement (one day's: it may have several).
  */
 export const personTexts = ({ notices }: { notices: Notice[] }): PersonTexts => {
@@ -40,18 +49,17 @@ export const personTexts = ({ notices }: { notices: Notice[] }): PersonTexts => 
       ...contracts.map((contract) => contract.title),
     ].flatMap((text) => (text === null ? [] : [lettersOf(text).join(' ')]))
   );
-  const stems = contracts
+  const names = contracts
     .flatMap(partiesOf)
     .filter(isPerson)
     .flatMap((party) => lettersOf(party.name ?? ''))
-    .filter((word) => word.length >= SHORTEST_STEM)
-    .map(stemOf);
+    .filter((word) => word.length >= SHORTEST_NAME);
   return {
     isPersons: (text) => {
       const words = lettersOf(text);
       return (
         texts.has(words.join(' ')) ||
-        words.some((word) => stems.some((stem) => word.startsWith(stem)))
+        words.some((word) => names.some((name) => mayBeName({ word, name })))
       );
     },
   };

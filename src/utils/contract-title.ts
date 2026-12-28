@@ -30,18 +30,29 @@ const SAYS_NOTHING = new RegExp(`^(?:${ONLY_A_CONTRACT}|${SAYS_LITTLE})`);
 /** The number of a contract and the letters of it: `Nr. ABC 2025/42`. */
 const NUMBER = /(?<!\p{L})nr\.?\s*\S+/gu;
 
+/** A number before a word, with or without a space: `1.daļa-Santehnika`. */
+const NUMBER_BEFORE = /\d+\./g;
+
+const ROMAN_NUMBER = /^[ivx]+$/;
+
+/** The words of three letters that say what is bought: building, buildings, eggs, berries, well, beer. */
+const SHORT_THINGS = new Set(['eka', 'eku', 'olu', 'ogu', 'aku', 'alu']);
+
 /** The words of a text that are not a number, a code or a filler. */
 const wordsOf = (text: string): string[] =>
   toSearchText({ text })
     .replace(NUMBER, ' ')
+    .replace(NUMBER_BEFORE, ' ')
     .split(' ')
     .filter((part) => !/\d/.test(part))
     .flatMap((part) => part.match(/\p{L}+/gu) ?? [])
-    .filter((word) => !FILLER.has(word));
+    .filter((word) => !FILLER.has(word) && !ROMAN_NUMBER.test(word));
 
 /** It says what is bought: "Supply of eggs" (`Olu piegāde`). */
 const saysSomething = (text: string): boolean =>
-  wordsOf(text).some((word) => word.length >= 3 && !SAYS_NOTHING.test(word));
+  wordsOf(text).some(
+    (word) => SHORT_THINGS.has(word) || (word.length >= 4 && !SAYS_NOTHING.test(word))
+  );
 
 /** It says at least a kind of thing: "Works", "IT services". */
 const namesSomething = (text: string): boolean =>

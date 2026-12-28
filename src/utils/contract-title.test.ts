@@ -45,6 +45,8 @@ describe('what a contract is for', () => {
     'Pasūtījuma līgums numurs 5',
     'IT pakalpojumi',
     'Līgums par 2. daļu',
+    'Līgums par III daļu',
+    'Līgums ar ABC',
     'Līgums Nr. 5, 2025. gada 3. februāris',
     'ABC-24-5236-li',
     'PRG2025_106_1e_kopsana_Paraugs',
@@ -64,6 +66,7 @@ describe('what a contract is for', () => {
     'Līgums par siena piegādi',
     'TILTA BŪVE',
     '1.daļa – Santehnika',
+    '1.daļa-Santehnika',
   ])('is a title that says something, however short: %s', (title) => {
     expect(titled(title)).toBe(title);
   });
