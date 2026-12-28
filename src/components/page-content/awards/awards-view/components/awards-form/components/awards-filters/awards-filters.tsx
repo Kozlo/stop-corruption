@@ -15,6 +15,7 @@ const ACTIVE_FIELDS = [
   'name',
   'authority',
   'winner',
+  'title',
   'priceMin',
   'priceMax',
   'age',
@@ -35,8 +36,8 @@ const ACTIVE_FIELDS = [
 const text = (value: boolean | number | string | undefined): string =>
   value === undefined || value === false ? '' : value.toString();
 
-/** What was bought, by the main groups of the EU's vocabulary (the first two digits of a CPV code). */
-const boughtField = ({
+/** What was bought: words of the contract's title, and the main groups of the EU's vocabulary (the first two digits of a CPV code). */
+const boughtFields = ({
   labels,
   cpvGroups,
   query,
@@ -45,13 +46,16 @@ const boughtField = ({
   cpvGroups: Array<{ value: CpvGroup; label: string }>;
   query: AwardsQuery;
 }) => (
-  <Select
-    label={labels.cpv}
-    name="cpv"
-    placeholder={labels.anyCpv}
-    defaultValue={query.cpv}
-    options={cpvGroups}
-  />
+  <>
+    <TextField label={labels.title} name="title" type="search" defaultValue={query.title} />
+    <Select
+      label={labels.cpv}
+      name="cpv"
+      placeholder={labels.anyCpv}
+      defaultValue={query.cpv}
+      options={cpvGroups}
+    />
+  </>
 );
 
 /** The kind of procedure and the mark "one tender in a competition": in the main fields, not under "More filters", so an active one is seen. */
@@ -188,7 +192,7 @@ export const AwardsFilters = ({
         defaultValue={query.authority}
       />
       <TextField label={labels.winner} name="winner" type="search" defaultValue={query.winner} />
-      {boughtField({ labels, cpvGroups, query })}
+      {boughtFields({ labels, cpvGroups, query })}
       <RangeField
         label={labels.price}
         min={0}

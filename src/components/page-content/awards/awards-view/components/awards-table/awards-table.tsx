@@ -10,6 +10,7 @@ import type { AwardRow, AwardSort, SortDirection } from '@/types/award';
 import type { CpvNames } from '@/types/cpv';
 import { cpvName } from '@/utils/cpv-name';
 import { formatDate } from '@/utils/format-date';
+import { formatMessage } from '@/utils/format-message';
 
 const DIRECTIONS: Record<SortDirection, TableSortDirection> = {
   asc: 'ascending',
@@ -25,10 +26,37 @@ type ColumnText = {
 };
 
 /**
+ * What was bought: the contract's title, then the name of the procurement's main code. Null when
+ * the row has neither. Under the buyer, or in the column `cpv`.
+ */
+const boughtOf = ({
+  row,
+  text,
+  cpvNames,
+}: Pick<ColumnText, 'text' | 'cpvNames'> & { row: AwardRow }) => {
+  const kind = cpvName({ code: row.cpv, names: cpvNames });
+  if (row.title === null && kind === null) return null;
+  return (
+    <Stack gap="xs">
+      {row.title !== null && (
+        <Text as="span" size="sm" className="sc-bought">
+          {row.title}
+        </Text>
+      )}
+      {kind !== null && (
+        <Text as="span" size="sm" tone="secondary" className="sc-bought">
+          {formatMessage({ template: text.bought, values: { name: kind } })}
+        </Text>
+      )}
+    </Stack>
+  );
+};
+
+/**
  * The table's columns, each cell drawn by its own component, in the order a contract is read:
  * who won, from whom, for how much, against how many, its marks, and when. Each
- * figure says what it is and no more; every mark is in the one column "Marks". The
- * kind of thing bought is a line under the buyer, who bought it, and a column of its own
+ * figure says what it is and no more; every mark is in the one column "Marks". What
+ * was bought is under the buyer, who bought it, and a column of its own
  * (`cpv`) only where the buyer's is left out: the table has no width for both. The
  * winner's registration date and turnover are on the winner's page, and both stay sorts.
  */
@@ -56,21 +84,19 @@ const awardColumns = ({
         locale={locale}
         kinds={buyerKinds}
         text={text}
-        bought={cpvName({ code: row.cpv, names: cpvNames })}
+        bought={boughtOf({ row, text, cpvNames })}
       />
     ),
   },
   {
     key: 'cpv',
     header: text.cpv,
-    render: (row) => {
-      const bought = cpvName({ code: row.cpv, names: cpvNames });
-      return (
-        <Text as="span" className={bought === null ? 'sc-none' : undefined}>
-          {bought ?? '—'}
+    render: (row) =>
+      boughtOf({ row, text, cpvNames }) ?? (
+        <Text as="span" className="sc-none">
+          —
         </Text>
-      );
-    },
+      ),
   },
   {
     key: 'price',

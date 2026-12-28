@@ -75,6 +75,8 @@ interface Fields {
   nature?: string;
   /** What was bought. Default: one of `CPV_CODES` by the row's number; null for a notice that states none. */
   cpv?: string | null;
+  /** What the contract is for. Default: one of `TITLES` by the row's number, and null where a person won or bought. */
+  title?: string | null;
   /** The contract's days. Default: concluded 20 days after the decision, ending 365 days later. */
   contract?: { concluded: string | null; start?: string; end: string | null };
 }
@@ -88,6 +90,23 @@ const CPV_CODES = [
   '15000000-8',
   '90910000-9',
 ];
+
+/** One for each of `CPV_CODES`, one of them long: about one real title in ten is longer than 145 letters. */
+const TITLES = [
+  'Biroja papīra un kancelejas preču piegāde',
+  'Parauga ielas seguma atjaunošana posmā no Pirmās ielas līdz Otrajai ielai',
+  'Dokumentu vadības sistēmas uzturēšana un pilnveidošana',
+  'Pašvaldības kapitālsabiedrību darbinieku veselības un nelaimes gadījumu apdrošināšana, tai skaitā stacionārā ārstēšana, maksas ambulatorā palīdzība un sports',
+  'Dārzeņu piegāde skolām',
+  'Telpu uzkopšana',
+];
+
+/** A private person's contract has no title (`contractTitle`). */
+const titleOf = (fields: Fields): string | null => {
+  if (fields.title !== undefined) return fields.title;
+  if (fields.winnerKind === 'person' || fields.authorityName === null) return null;
+  return TITLES[fields.n % TITLES.length] ?? null;
+};
 
 const NOTICE_TYPES: Record<BuyerKind, string> = {
   public: 'pil-award',
@@ -207,6 +226,7 @@ export const row = (fields: Fields): AwardRow => ({
   offers: fields.offers,
   decided: fields.decided,
   eisUrl: fields.eis === false ? null : `https://example.test/eis/${fields.n}`,
+  title: titleOf(fields),
   cpv: fields.cpv === undefined ? (CPV_CODES[fields.n % CPV_CODES.length] ?? null) : fields.cpv,
   ...reportFields(fields),
   ...procedureFields(fields),

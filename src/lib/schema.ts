@@ -100,6 +100,14 @@ export const awards = pgTable(
     concluded: date('concluded', { mode: 'string' }),
     contractStart: date('contract_start', { mode: 'string' }),
     contractEnd: date('contract_end', { mode: 'string' }),
+    /**
+     * What the contract is for, in the buyer's words: the contract's title, or its lot's or the
+     * procurement's name where the title says nothing (`contractTitle`). Null where a person won
+     * or bought (N4), and on a row imported before it was read, until its day is read again.
+     */
+    title: text('title'),
+    /** `toSearchText` of the title: what a search matches. */
+    titleSearch: text('title_search'),
   },
   (table) => [
     // A private person is never stored by name or code, whatever the import does.
@@ -113,12 +121,20 @@ export const awards = pgTable(
       'awards_authority_has_no_person',
       sql`(${table.authorityName} is null) = (${table.authoritySearch} is null) and (${table.authorityName} is not null or ${table.authorityId} is null)`
     ),
+    // A title can name the person who won or bought, so such a row has none.
+    check(
+      'awards_title_has_no_person',
+      sql`(${table.title} is null) = (${table.titleSearch} is null) and (${table.title} is null or (${table.winnerKind} <> 'person' and ${table.authorityName} is not null))`
+    ),
     // Search matches the normalized columns, without case or diacritics.
     index('awards_winner_search_trgm_idx')
       .using('gin', table.winnerSearch.op('gin_trgm_ops'))
       .where(LISTED),
     index('awards_authority_search_trgm_idx')
       .using('gin', table.authoritySearch.op('gin_trgm_ops'))
+      .where(LISTED),
+    index('awards_title_search_trgm_idx')
+      .using('gin', table.titleSearch.op('gin_trgm_ops'))
       .where(LISTED),
     // In the order the list asks for when it sorts newest or largest first.
     index('awards_decided_idx').on(table.decided.desc().nullsLast(), table.id.desc()).where(LISTED),

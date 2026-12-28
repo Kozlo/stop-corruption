@@ -25,6 +25,8 @@ export const lvAbout: Dictionary['about'] = {
     body: 'Visi līgumu piešķiršanas rezultāti, ko Iepirkumu uzraudzības birojs publicējis kopš 2023. gada 25. oktobra, pa rindai katram uzvarētājam katrā iepirkuma daļā, ar Uzņēmumu reģistra datiem. Atjauno katru nakti.',
     links:
       'Uzvarētāja vai pasūtītāja nosaukums sarakstā atver tā lapu ar visiem tā līgumiem un skaitļiem.',
+    titles:
+      'Zem pasūtītāja nosaukuma ir arī līguma nosaukums, kā to uzrakstījis pasūtītājs. Ja nosaukums neko nepasaka (“Līgums Nr. 5”), tā vietā ir iepirkuma daļas vai visa iepirkuma nosaukums. Līgumam, ko ieguvusi vai pasūtījusi privātpersona, nosaukumu nerādām, jo tajā reizēm ir minēts cilvēka vārds.',
     bought:
       'Iepirkuma priekšmets zem pasūtītāja nosaukuma ir visa paziņojuma galvenais kods (CPV). Paziņojumā par iepirkumu vairākās daļās tas ir viens visām daļām, tāpēc līgums par vienu daļu var būt par ko citu.',
   },

@@ -40,6 +40,7 @@ const FILTER_FIELDS = [
   'name',
   'authority',
   'winner',
+  'title',
   'priceMin',
   'priceMax',
   'offersMin',

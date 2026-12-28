@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { BuyerKind } from '@/types/award';
 import type { AwardRecord, ExtractedDay, Replacement } from '@/types/import';
 import { classifyWinner, isPersonalCode, readsAsLatvian } from '@/utils/classify-winner';
+import { contractTitle } from '@/utils/contract-title';
 import { feedDateToIso } from '@/utils/feed-date';
 import {
   clonedSchema,
@@ -87,6 +88,13 @@ const authorityOf = (notice: Notice) => {
   };
 };
 
+/** What the contract is for, and as a search matches it; null where the buyer is a private person (N4). */
+const titleOf = ({ notice, lot, contract }: Omit<Context, 'winner' | 'day'>) => {
+  const title =
+    authorityOf(notice).authorityName === null ? null : contractTitle({ notice, lot, contract });
+  return { title, titleSearch: title === null ? null : toSearchText({ text: title }) };
+};
+
 /** The procedure's side facts: each is null when the notice does not state it. */
 const procedureFacts = ({ notice, lot, contract }: Omit<Context, 'winner' | 'day'>) => ({
   procedureType: notice.tenderingProcess.procedureType,
@@ -125,6 +133,7 @@ const buildRow = ({ context, party, index }: { context: Context; party: Party; i
     highestOffer: lot.tenderingProcess.tenderValueHighest,
     parties: winner.winnerBusinessParties.length,
     ...procedureFacts({ notice, lot, contract }),
+    ...titleOf({ notice, lot, contract }),
   };
   return row;
 };

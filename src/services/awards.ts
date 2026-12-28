@@ -45,6 +45,7 @@ import type {
 } from '@/types/award';
 import { escapeLike } from '@/utils/escape-like';
 import { toNameSearch } from '@/utils/name-search';
+import { toSearchText } from '@/utils/search-text';
 import { searchedQuery } from '@/utils/searched-query';
 
 /** The same condition as the indexes' `WHERE`, so the planner can use them. */
@@ -210,6 +211,15 @@ const namesEither = (text: string | undefined): SQL | undefined =>
         contains({ column: awards.winnerSearch, text })
       );
 
+/** Every word typed is somewhere in the title, in any order: "road repair" finds "repair of a road". */
+const titleHas = (text: string | undefined): SQL | undefined =>
+  and(
+    ...toSearchText({ text: text ?? '' })
+      .split(' ')
+      .filter((word) => word !== '')
+      .map((word) => ilike(awards.titleSearch, `%${escapeLike({ text: word })}%`))
+  );
+
 // A comparison with NULL is never true, so a range leaves out the rows with no value.
 const atLeast = ({ column, value }: { column: AnyColumn; value: number | string | undefined }) =>
   value === undefined ? undefined : gte(column, value);
@@ -267,6 +277,7 @@ export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
     namesEither(query.name),
     contains({ column: awards.authoritySearch, text: query.authority }),
     contains({ column: awards.winnerSearch, text: query.winner }),
+    titleHas(query.title),
     atLeast({ column: awards.price, value: query.priceMin }),
     atMost({ column: awards.price, value: query.priceMax }),
     atLeast({ column: awards.offers, value: query.offersMin }),
@@ -321,6 +332,7 @@ const ROW = {
   employees: report.employees,
   // No report makes the test unknown (null), which is not comparable.
   comparable: sql<boolean>`coalesce(${COMPARABLE}, false)`.mapWith(Boolean),
+  title: awards.title,
   cpv: awards.cpv,
   procedureKind: PROCEDURE_KIND,
   // An unknown number of tenders makes the mark unknown (null): not marked.

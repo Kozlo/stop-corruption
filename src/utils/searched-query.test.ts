@@ -18,6 +18,11 @@ describe('searchedQuery', () => {
     );
   });
 
+  it('reads the title without the case, the marks and the spaces, and keeps a legal form in it', () => {
+    const title = 'Ceļu  remonts SIA';
+    expect(searchedQuery({ query: parseAwardsQuery({ title }) }).title).toBe('celu remonts sia');
+  });
+
   it('leaves every other field, and the query it was given, as they are', () => {
     const query = parseAwardsQuery({ winner: 'Ā', priceMin: '5', sort: 'price', page: '3' });
     expect(searchedQuery({ query })).toEqual({ ...query, winner: 'a' });

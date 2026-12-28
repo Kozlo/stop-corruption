@@ -235,6 +235,13 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   there, which would take its title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
   Both draw `contracts/awards-list.tsx`. There the ready-made views are left out and the filter is
   folded (`AwardsFilters`, `folded`), so that the contracts follow the summary.
+- **What a contract is for** (`title`, since 2026-12-28) is chosen by the import, in one place:
+  `contractTitle` (`src/utils/contract-title.ts`): the contract's title, or its lot's or the
+  procurement's name where the title says nothing ("Contract No. 5"). **A title can name a private
+  person**, so a contract that a person won or bought has none (the table's check refuses one), and
+  neither does it take the name of a lot or a procurement in which a person won. A change to the
+  rule reaches old rows only when their days are read again (README, step 8). It is shown over the
+  line below, and `title=` finds every word typed, in any order (`titleHas` in `awards.ts`).
 - **What was bought** (`cpv`, the notice's main CPV code: one for all its lots, the feed has none
   per lot, so no text calls it the contract's) is a line under the buyer's name, and a
   column of its own only where the buyer's column is left out: the table has no width for both. Its

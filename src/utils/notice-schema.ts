@@ -82,6 +82,7 @@ const winnerSchema = z.object({
 
 const contractSchema = z.object({
   id: z.number(),
+  title: sideText,
   status: text,
   url: text,
   frameworkEstimatedValue: amount,
@@ -96,6 +97,7 @@ const contractSchema = z.object({
 /** `catch`: a lot's side facts may be an empty list or another shape; they are then not known. */
 const lotSchema = z.object({
   id: z.number(),
+  name: sideText,
   result: z.object({ decisionDate: text }).catch({ decisionDate: null }),
   tenderingProcess: z
     .object({
@@ -129,6 +131,8 @@ export const noticeSchema = z.object({
     value === '' ? null : value
   ),
   noticeType: z.string(),
+  /** The procurement's own name. */
+  name: sideText,
   organizationData: z.object({
     name: z.string(),
     identifier: text,

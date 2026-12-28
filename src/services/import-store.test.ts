@@ -47,6 +47,8 @@ const row = (n: number): AwardRecord => ({
   concluded: null,
   contractStart: null,
   contractEnd: '2026-12-31',
+  title: null,
+  titleSearch: null,
 });
 
 describe('the awards upsert', () => {
@@ -74,6 +76,8 @@ describe('the awards upsert', () => {
       'concluded',
       'contract_start',
       'contract_end',
+      'title',
+      'title_search',
     ]) {
       expect(set).toContain(`"${name}" = excluded."${name}"`);
     }

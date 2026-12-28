@@ -31,7 +31,7 @@ describe('GET /api/awards/csv', () => {
   it('writes the code of what was bought and its name in the language', async () => {
     getAwardRows.mockResolvedValue([makeAwardRow({ cpv: '45233120-6' })]);
     const last = async (lang: string) =>
-      (await (await GET(request(`?lang=${lang}`))).text()).trimEnd().split(',').slice(-2);
+      (await (await GET(request(`?lang=${lang}`))).text()).trimEnd().split(',').slice(-3, -1);
     expect(await last('en')).toEqual(['45233120-6', 'Road construction works']);
     expect((await last('lv'))[1]).toMatch(/ceļu/i);
     // Russian has the names of the groups: the nearest one above the code.

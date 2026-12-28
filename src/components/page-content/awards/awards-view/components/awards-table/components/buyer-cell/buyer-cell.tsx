@@ -1,9 +1,9 @@
+import type { ReactNode } from 'react';
 import NextLink from 'next/link';
 import { Badge, Link, Stack, Text } from '@nativefirst/ui';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardRow } from '@/types/award';
 import { isAuthorityId } from '@/utils/exact-ids';
-import { formatMessage } from '@/utils/format-message';
 import { listHref } from '@/utils/list-href';
 import { shortenLegalForm } from '@/utils/shorten-legal-form';
 
@@ -23,8 +23,8 @@ export const BuyerCell = ({
   locale: string;
   kinds: Dictionary['awards']['buyerKinds'];
   text: Dictionary['awards']['table'];
-  /** The name of what was bought, or null when the notice does not say. */
-  bought: string | null;
+  /** What was bought, or null when the notice does not say. */
+  bought: ReactNode;
 }) => {
   const id = row.authorityId;
   const name =
@@ -40,11 +40,7 @@ export const BuyerCell = ({
       ) : (
         <Text as="span">{name}</Text>
       )}
-      {bought !== null && (
-        <Text as="span" size="sm" tone="secondary" className="sc-bought">
-          {formatMessage({ template: text.bought, values: { name: bought } })}
-        </Text>
-      )}
+      {bought}
       {row.buyerKind !== 'public' && <Badge variant="tint">{kinds[row.buyerKind]}</Badge>}
     </Stack>
   );

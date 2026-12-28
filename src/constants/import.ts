@@ -124,8 +124,8 @@ export const NEIGHBOUR_PERSONAL_NUMBER =
   /^(?:4[1-9]|[56]\d)\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{4}$/;
 
 /**
- * Rows per `INSERT`: each row binds 34 parameters (33 values, and the notice id
- * in `current`'s subquery), so 500 rows bind 17,000, far below Postgres's 65,535.
+ * Rows per `INSERT`: each row binds 36 parameters (35 values, and the notice id
+ * in `current`'s subquery), so 500 rows bind 18,000, far below Postgres's 65,535.
  */
 export const AWARD_INSERT_CHUNK = 500;
 

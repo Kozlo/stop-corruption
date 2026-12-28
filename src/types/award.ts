@@ -40,6 +40,8 @@ export interface AwardsQuery {
   /** '' when not set; matched anywhere in the name, without regard to case. */
   authority: string;
   winner: string;
+  /** Every word of it is somewhere in what the contract is for (`title=` in the address). */
+  title?: string | undefined;
   /** In euros. A price filter leaves out the rows with no price. */
   priceMin?: number | undefined;
   priceMax?: number | undefined;
@@ -113,6 +115,8 @@ export interface AwardRow {
   employees: number | null;
   /** The price can be set against the turnover (see `awards.ts`). */
   comparable: boolean;
+  /** What the contract is for, in the buyer's words (`contractTitle`); null where a person won or bought, or on a row not read again since it was kept. */
+  title: string | null;
   /** What the procurement bought: the notice's one main CPV code (`39298000-7`), the same for all its lots, as the feed has none per lot; null when it states none, or on a row not read again since it was kept. */
   cpv: string | null;
   /** From the notice type and the procedure type; `unstated` on a row not read again since the type was kept. */
