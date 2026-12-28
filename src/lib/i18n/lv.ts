@@ -79,6 +79,7 @@ export const lv: Dictionary = {
       howToRead: 'Kā lasīt atzīmes',
     },
     filters: {
+      fold: 'Filtrēt šos līgumus',
       label: 'Filtri',
       name: 'Uzņēmums vai pasūtītājs',
       authority: 'Pasūtītājs',
@@ -249,6 +250,11 @@ export const lv: Dictionary = {
         oneTenderNone: 'Nevienā konkursā nav norādīts pretendentu skaits.',
         oneTenderNote:
           'Šī daļa ir aprēķināta no konkursiem, kas nav ietvarlīgumi un kuros norādīts pretendentu skaits, — no tām pašām rindām, kurām tiek dota atzīme “viens pretendents”. Līgumi bez izsludināšanas, ietvarlīgumi un rindas bez procedūras veida tajā nav iekļauti.',
+        top: {
+          title: 'Uzvar visbiežāk',
+          winner: 'Uzņēmums',
+          contracts: 'Līgumi',
+        },
         empty: 'Sarakstā nav līgumu ar numuru {id}.',
       },
     },

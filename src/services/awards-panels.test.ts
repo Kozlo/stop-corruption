@@ -269,6 +269,37 @@ describe('the panel of a buyer', () => {
     expect(panel).toMatchObject({ contracts: 4, withOffers: 3, singleOffer: 2 });
   });
 
+  it('names who won most often: more than once, by rows, as many as the list of the two holds', async () => {
+    const wins = ({ from, times, winner }: { from: number; times: number; winner: string }) =>
+      Array.from({ length: times }, (_, index) => award({ n: from + index, winner }));
+    await database()
+      .insert(awards)
+      .values([
+        ...['1', '2', '3', '4', '5', '6'].flatMap((digit, index) =>
+          wins({ from: 10 * (index + 1), times: 2, winner: `4000000001${digit}` })
+        ),
+        ...wins({ from: 100, times: 3, winner: OTHER_WINNER }),
+        award({ n: 110, winner: WINNER }),
+        award({ n: 120, winner: null, winnerName: 'Parauga GmbH', winnerKind: 'foreign' }),
+        award({ n: 121, winner: null, winnerName: 'Parauga GmbH', winnerKind: 'foreign' }),
+        award({ n: 122, winner: null, winnerName: 'Parauga GmbH', winnerKind: 'foreign' }),
+        award({ n: 123, winner: null, winnerName: 'Parauga GmbH', winnerKind: 'foreign' }),
+        award({ n: 130, winner: null, winnerName: null, winnerKind: 'person' }),
+        award({ n: 131, winner: null, winnerName: null, winnerKind: 'person' }),
+        award({ n: 140, buyer: OTHER_BUYER, winner: WINNER }),
+        award({ n: 141, winner: WINNER, current: false }),
+      ]);
+    const { topWinners } = await loadBuyerPanel({ db: database(), authorityId: BUYER });
+    expect(topWinners.map((one) => [one.companyId ?? one.name, one.contracts])).toEqual([
+      ['Parauga GmbH', 4],
+      [OTHER_WINNER, 3],
+      ['40000000011', 2],
+      ['40000000012', 2],
+      ['40000000013', 2],
+    ]);
+    expect(await total({ authorityId: BUYER, winnerId: OTHER_WINNER })).toBe(3);
+  });
+
   it('names the buyer as its newest award states it', async () => {
     await database()
       .insert(awards)
@@ -289,6 +320,7 @@ describe('the panel of a buyer', () => {
       winners: 0,
       withOffers: 0,
       singleOffer: 0,
+      topWinners: [],
     });
   });
 });

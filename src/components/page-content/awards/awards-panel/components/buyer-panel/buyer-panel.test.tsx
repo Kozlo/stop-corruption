@@ -14,6 +14,7 @@ const FACTS: BuyerFacts = {
   winners: 7,
   withOffers: 8,
   singleOffer: 3,
+  topWinners: [],
 };
 
 const view = ({ facts = FACTS, locale = 'en' }: { facts?: BuyerFacts; locale?: string }) =>

@@ -56,6 +56,24 @@ describe('proxy', () => {
     expect(response.headers.get('x-middleware-next')).toBe('1');
   });
 
+  it.each(['winnerId=40103999001', 'sort=price&authorityId=90000000001'])(
+    'has the page of one company or buyer drawn by its own route, at the list’s address (%s)',
+    (search) => {
+      const response = proxy(request({ path: `/lv/contracts?${search}` }));
+      expect(response.headers.get('x-middleware-rewrite')).toBe(
+        `http://localhost:3000/lv/contracts/of?${search}`
+      );
+      expect(response.headers.get('location')).toBeNull();
+    }
+  );
+
+  it('sends the path of that route itself to the list, with the query', () => {
+    const response = proxy(request({ path: '/en/contracts/of?winnerId=40103999001' }));
+    expect(response.headers.get('location')).toBe(
+      'http://localhost:3000/en/contracts?winnerId=40103999001'
+    );
+  });
+
   it('puts a language in front of a first segment that is not one', () => {
     const response = proxy(request({ path: '/xx/items', language: 'lv' }));
     expect(response.headers.get('location')).toBe('http://localhost:3000/lv/xx/items');

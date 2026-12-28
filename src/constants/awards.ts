@@ -102,6 +102,9 @@ export const AWARDS_CACHE_TAG = 'awards';
 /** The panel of a company lists this many of its newest annual reports. */
 export const PANEL_REPORTS_SHOWN = 5;
 
+/** A buyer's page names at most this many companies under "Wins most often". */
+export const TOP_WINNERS_SHOWN = 5;
+
 /** The legal basis of a small procurement (Public Procurement Law, section 9): what the feed states as `procedureLegalBasis`. */
 export const SMALL_PROCUREMENT_BASIS = 'law-9';
 

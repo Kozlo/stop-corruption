@@ -1,5 +1,6 @@
 import { Alert, DescriptionList, Section, StatList, Text } from '@nativefirst/ui';
 import { TenderShareBar } from './components/tender-share-bar';
+import { TopWinners } from './components/top-winners';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { BuyerFacts } from '@/types/award';
 import { formatPercent } from '@/utils/format-date';
@@ -10,7 +11,7 @@ import { formatMessage } from '@/utils/format-message';
  * its contracts: how many contracts and how many different winners, and the share of its
  * competitions (not frameworks) that state a number of tenders and state one, as a figure and a
  * bar: the rows the mark is given to, as the Procurement Monitoring Bureau counts them, and the
- * panel says so. A number with no contracts says so and shows nothing else.
+ * panel says so. Under the note, who won from it most often. A number with no contracts says so and shows nothing else.
  */
 export const BuyerPanel = ({
   title,
@@ -80,6 +81,12 @@ export const BuyerPanel = ({
       <Text size="sm" tone="secondary">
         {text.oneTenderNote}
       </Text>
+      <TopWinners
+        authorityId={facts.authorityId}
+        winners={facts.topWinners}
+        locale={locale}
+        text={text.top}
+      />
     </Section>
   );
 };

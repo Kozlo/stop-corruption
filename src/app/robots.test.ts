@@ -45,6 +45,13 @@ describe('robots.txt', () => {
     for (const locale of LOCALES) expect(disallowed(`/${locale}${LIST_PATH}`)).toBe(false);
   });
 
+  it('lets the robots that draw a shared link’s preview read any page, and nothing under /api/', () => {
+    const { rules } = robots();
+    const preview = Array.isArray(rules) ? rules[1] : undefined;
+    expect(preview?.userAgent).toContain('facebookexternalhit');
+    expect(preview?.disallow).toBe('/api/');
+  });
+
   it('applies to every agent and names the sitemap', () => {
     const rules = robots().rules;
     expect(Array.isArray(rules) ? rules[0]?.userAgent : rules.userAgent).toBe('*');

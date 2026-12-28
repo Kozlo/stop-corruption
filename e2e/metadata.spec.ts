@@ -54,22 +54,38 @@ test('the sitemap lists every language of the home page and the list, and robots
   expect(robots).toContain('Disallow: /*?*authorityId=');
 });
 
-test("the list of one winner or one buyer has the list's own title and canonical address, and is not in the sitemap", async ({
+test('the page of one winner or one buyer is titled with its name, also in the preview of a link, and is not in the sitemap', async ({
   page,
   request,
   baseURL,
 }) => {
-  await page.goto('/en/contracts?winnerId=44103077246');
-  await expect(page).toHaveTitle('Awarded contracts | Anti-Corruption');
+  const address = '/en/contracts?winnerId=40103999001';
+  await page.goto(address);
+  await expect(page).toHaveTitle('SIA "VAIRĀKU LĪGUMU BŪVE" | Anti-Corruption');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    `${baseURL}/en/contracts`
+    `${baseURL}${address}`
   );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'SIA "VAIRĀKU LĪGUMU BŪVE"'
+  );
+  await page.goto('/lv/contracts?authorityId=40001384136');
+  await expect(page).toHaveTitle('Jelgavas pilsētas pašvaldība | Pretkorupcija');
 
-  await page.goto('/lv/contracts?authorityId=40001000037');
-  await expect(page).toHaveTitle('Piešķirtie līgumi | Pretkorupcija');
+  // A robot that draws previews reads the <head> alone, and gets the name there.
+  const preview = await request.get(address, {
+    headers: { 'user-agent': 'facebookexternalhit/1.1' },
+  });
+  const head = (await preview.text()).split('</head>')[0];
+  expect(head).toContain('<title>SIA &quot;VAIRĀKU LĪGUMU BŪVE&quot; | Anti-Corruption</title>');
+
+  // A number that is none is the list, with the list's title.
+  await page.goto('/en/contracts?winnerId=not-a-number');
+  await expect(page).toHaveTitle('Awarded contracts | Anti-Corruption');
 
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).not.toContain('winnerId');
   expect(sitemap).not.toContain('authorityId');
+  expect(sitemap).not.toContain('/contracts/of');
 });

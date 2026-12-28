@@ -157,6 +157,16 @@ export interface WinnerFacts {
   buyers: number;
 }
 
+/** A company that won from one buyer more than once. */
+export interface TopWinner {
+  /** Null for a company with no Latvian number (a foreign one). */
+  companyId: string | null;
+  /** As its latest award from this buyer states it. */
+  name: string | null;
+  /** How many rows the list holds for the two. */
+  contracts: number;
+}
+
 /** What the list says about one buyer (see `awards-panels.ts`). */
 export interface BuyerFacts {
   authorityId: string;
@@ -169,4 +179,6 @@ export interface BuyerFacts {
   withOffers: number;
   /** Of those, the lots with exactly one tender: the lots of the rows with the mark `oneTender`. */
   singleOffer: number;
+  /** Who won from this buyer most often, at most `TOP_WINNERS_SHOWN`, each more than once. */
+  topWinners: TopWinner[];
 }

@@ -26,6 +26,7 @@ const buyer: BuyerFacts = {
   winners: 1,
   withOffers: 0,
   singleOffer: 0,
+  topWinners: [],
 };
 
 describe('entityHeading', () => {

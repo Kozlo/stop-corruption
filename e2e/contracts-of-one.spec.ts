@@ -42,7 +42,7 @@ test('a winner’s name opens the list of its contracts, with a panel of what th
   await expect(reports.nth(3)).toContainText('-€12,800');
 });
 
-test('on the list of one winner every other filter and sort still works, and Clear drops the winner', async ({
+test('on the list of one winner every other filter and sort still works, Clear keeps the winner, and "All contracts" leads to the list', async ({
   page,
 }) => {
   await page.goto('/en/contracts?winnerId=40103999001');
@@ -51,6 +51,10 @@ test('on the list of one winner every other filter and sort still works, and Cle
   await page.getByRole('link', { name: /Contract price/ }).click();
   await expect(page).toHaveURL(/winnerId=40103999001&sort=price$/);
   await expect(contractRows(page)).toHaveCount(3);
+  // The filter is folded, and the ready-made views, which lead away, are not here.
+  await expect(page.getByRole('navigation', { name: 'Red flags' })).toHaveCount(0);
+  await expect(page.getByRole('spinbutton', { name: /Contract price from/ })).toBeHidden();
+  await page.getByRole('button', { name: 'Filter these contracts' }).click();
   // The form keeps the winner when another filter is sent.
   await page.getByRole('spinbutton', { name: /Contract price from/ }).fill('300000');
   await page.keyboard.press('Enter');
@@ -58,8 +62,12 @@ test('on the list of one winner every other filter and sort still works, and Cle
   await expect(page).toHaveURL(/priceMin=300000/);
   await expect(contractRows(page)).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1, name: REPEAT })).toBeVisible();
-  // Clear goes to the list itself.
+  // An active filter is seen: the fold is open, with its count. Clear keeps the winner.
+  await expect(page.getByRole('button', { name: 'Filter these contracts (1)' })).toBeVisible();
   await page.getByRole('link', { name: 'Clear' }).click();
+  await expect(page).toHaveURL(/\/en\/contracts\?winnerId=40103999001$/);
+  await expect(contractRows(page)).toHaveCount(3);
+  await page.getByRole('link', { name: 'All contracts' }).click();
   await expect(page).toHaveURL(/\/en\/contracts$/);
   await expect(page.getByText('71 contracts')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Clear' })).toBeVisible();
@@ -127,6 +135,20 @@ test('a buyer with several contracts counts them, and the count is the list’s 
       .first()
   ).toBeVisible();
   await expect(contractRows(page)).toHaveCount(Math.min(Number(count), 25));
+});
+
+test('a buyer’s page names who wins most often, and a name leads to the contracts of the two', async ({
+  page,
+}) => {
+  await page.goto('/en/contracts?authorityId=40001384136');
+  await waitForHydration(page);
+  const top = page.getByRole('table', { name: 'Wins most often' });
+  await expect(top.getByRole('row')).toHaveCount(2);
+  await expect(top.getByRole('cell')).toHaveText('3');
+  await top.getByRole('link', { name: 'SIA "VIENĪGAIS PIEDĀVĀTĀJS"' }).click();
+  await expect(page).toHaveURL(/\?winnerId=40103999002&authorityId=40001384136$/);
+  await expect(page.getByText('3 contracts', { exact: true })).toBeVisible();
+  await expect(page).toHaveTitle(/^SIA "VIENĪGAIS PIEDĀVĀTĀJS" and Jelgavas pilsētas pašvaldība/);
 });
 
 test('on a phone the sort select keeps the winner', async ({ browser }) => {
