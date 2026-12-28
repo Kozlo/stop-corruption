@@ -1,4 +1,4 @@
-import { Badge, Stack } from '@nativefirst/ui';
+import { Badge, Stack, Text } from '@nativefirst/ui';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardRow } from '@/types/award';
 import { formatTimes } from '@/utils/format-date';
@@ -55,11 +55,11 @@ const marksOf = (args: MarkArgs) => {
 };
 
 /**
- * The column "Worth a look": every mark of the row in one place, each a badge
+ * The column "Marks": every mark of the row in one place, each a badge
  * written out in full, so that a reader new to the list knows where to look and
  * the figures beside it stay plain. A row with no mark has a dash, as every empty
- * cell of the table has: on a phone, where each row is a card, an empty value
- * left its label standing alone.
+ * cell of the table has (`sc-none`: on a phone, where each row is a card, the
+ * whole line of an empty cell is left out).
  */
 export const MarksCell = ({
   row,
@@ -71,7 +71,13 @@ export const MarksCell = ({
   text: TableText;
 }) => {
   const marks = marksOf({ row, locale, text });
-  if (marks.length === 0) return '—';
+  if (marks.length === 0) {
+    return (
+      <Text as="span" className="sc-none">
+        —
+      </Text>
+    );
+  }
   return (
     <Stack gap="xs" align="start">
       {marks.map((mark) => (

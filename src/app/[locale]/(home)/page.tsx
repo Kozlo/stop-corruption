@@ -27,7 +27,7 @@ export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Prom
 /**
  * The figures as the database has them, read at request time (`connection()`), so the build never
  * asks the database. Each read is cached as the list is: the total is the unfiltered list's own
- * entry (the first page of the list), the two counts are those of the views on "Where to look".
+ * entry (the first page of the list), the two counts are those of the views on "Red flags".
  */
 const countedFigures = async ({
   locale,

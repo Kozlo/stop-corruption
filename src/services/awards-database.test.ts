@@ -28,6 +28,20 @@ afterAll(async () => {
   await client.close();
 });
 
+describe('the one search field', () => {
+  it('finds a row by its buyer or by its winner, and counts the same rows', async () => {
+    await database()
+      .insert(awards)
+      .values([award({ n: 1, authorityId: '90000000001' }), award({ n: 2 })]);
+    expect(ids(await page({ name: 'PIRCEJS 9000' }))).toEqual(['Paraugs 1']);
+    expect(ids(await page({ name: 'PARAUGS 2' }))).toEqual(['Paraugs 2']);
+    // As the site shows a name: with the short legal form and in quotes.
+    expect(ids(await page({ name: 'SIA "Paraugs 2"' }))).toEqual(['Paraugs 2']);
+    expect(ids(await page({ winner: 'Paraugs 2, SIA' }))).toEqual(['Paraugs 2']);
+    expect(await total({ name: 'pircējs' })).toBe(1);
+  });
+});
+
 describe('the report of a row', () => {
   it('is the last one that ended before the decision day, not an older or a later one', async () => {
     await database()

@@ -11,7 +11,8 @@ type TableText = Dictionary['awards']['table'];
 /*
  * The two figure columns, the price and the number of tenders, are one component: a folder
  * under `src/components` holds at most five entries and the table has five cells. Their marks
- * are in the column "Worth a look" (`marks-cell`), so these say what the figure is and no more.
+ * are in the column "Marks" (`marks-cell`), so these say what the figure is and no more.
+ * A dash carries `sc-none`: a phone's card leaves out a line that holds nothing else.
  */
 
 interface FigureProps {
@@ -41,7 +42,9 @@ const termText = ({
  */
 const priceFigure = ({ row, locale, text }: FigureProps) => (
   <Stack gap="xs" align="end">
-    <Text as="span">{row.price === null ? '—' : formatEuros({ amount: row.price, locale })}</Text>
+    <Text as="span" className={row.price === null ? 'sc-none' : undefined}>
+      {row.price === null ? '—' : formatEuros({ amount: row.price, locale })}
+    </Text>
     {row.framework && (
       <Text as="span" size="sm" tone="secondary">
         {text.framework}
@@ -63,7 +66,9 @@ const priceFigure = ({ row, locale, text }: FigureProps) => (
  */
 const offersFigure = ({ row, text }: FigureProps) => (
   <Stack gap="xs" align="end">
-    <Text as="span">{row.offers ?? '—'}</Text>
+    <Text as="span" className={row.offers === null ? 'sc-none' : undefined}>
+      {row.offers ?? '—'}
+    </Text>
     {row.procedureKind === 'direct' && (
       <Text as="span" size="sm" tone="secondary">
         {text.procedureDirect}

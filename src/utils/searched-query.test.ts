@@ -12,6 +12,12 @@ describe('searchedQuery', () => {
     expect(spellings[2]).toEqual(spellings[0]);
   });
 
+  it('reads the one search field the same way', () => {
+    expect(searchedQuery({ query: parseAwardsQuery({ name: 'Rīgas  DOME' }) }).name).toBe(
+      'rigas dome'
+    );
+  });
+
   it('leaves every other field, and the query it was given, as they are', () => {
     const query = parseAwardsQuery({ winner: 'Ā', priceMin: '5', sort: 'price', page: '3' });
     expect(searchedQuery({ query })).toEqual({ ...query, winner: 'a' });

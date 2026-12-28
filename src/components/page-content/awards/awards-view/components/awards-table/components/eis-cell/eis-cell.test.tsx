@@ -11,7 +11,7 @@ describe('EisCell', () => {
     render(<EisCell row={makeAwardRow()} text={text} externalLabel="opens in a new tab" />);
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toBe('https://eis.example/tender/1');
-    expect(link.textContent).toContain('EIS: Parauga pašvaldība');
+    expect(link.textContent).toContain('Documents (EIS): Parauga pašvaldība');
   });
 
   it('names a buyer who is a private person with the page-language word', () => {
@@ -22,7 +22,7 @@ describe('EisCell', () => {
         externalLabel="opens in a new tab"
       />
     );
-    expect(screen.getByRole('link').textContent).toContain(`EIS: ${text.person}`);
+    expect(screen.getByRole('link').textContent).toContain(`Documents (EIS): ${text.person}`);
   });
 
   it('shows a dash and no link when the tender has no address', () => {

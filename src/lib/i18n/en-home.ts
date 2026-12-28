@@ -10,6 +10,7 @@ export const enHome = {
     eyebrow: 'Public procurement in Latvia, from open data',
     title: 'Every public contract in Latvia, and the company behind it',
     lead: 'Who bought, who won, for how much and against how many bidders, with the winner’s own figures beside the price.',
+    search: { label: 'Find a company or a buyer', submit: 'Search' },
     primary: 'Browse the contracts',
     note: 'Free, with no account. Updated every night.',
   },
@@ -68,7 +69,7 @@ export const enHome = {
     follow: { title: 'Follow one name', body: 'Every contract of one company or one buyer.' },
     views: {
       title: 'Start from the red flags',
-      body: '{count} ready-made views of risky patterns.',
+      body: '{count} patterns linked to risk, each with why it can matter.',
     },
   },
   closing: {

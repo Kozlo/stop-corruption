@@ -48,6 +48,7 @@ export const en = {
     sourceIub: 'Procurement Monitoring Bureau: open data',
     sourceRegister: 'Register of Enterprises: open data',
     sourceRepo: 'Source code on GitHub',
+    contact: 'Contact',
     footerTagline: 'Public procurement in Latvia, from open data.',
     footerNote: 'Open data, licence CC0. Winners who are private persons are never named.',
   },
@@ -84,6 +85,8 @@ export const en = {
     },
     filters: {
       label: 'Filters',
+      // The home page's search, shown in the list while it is set.
+      name: 'Company or buyer',
       authority: 'Buyer',
       winner: 'Winner',
       price: 'Contract price, €',
@@ -163,9 +166,9 @@ export const en = {
       offers: 'Bidders',
       decided: 'Decision',
       // The column that holds every mark of a row, each written out in full.
-      marks: 'Worth a look',
-      eis: 'EIS',
-      eisFor: 'EIS: {authority}',
+      marks: 'Marks',
+      eis: 'Documents (EIS)',
+      eisFor: 'Documents (EIS): {authority}',
       person: 'Private person',
       foreign: 'Foreign company',
       framework: 'framework agreement',

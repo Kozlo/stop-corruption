@@ -5,6 +5,7 @@ import type { AwardsQuery } from '@/types/award';
 import { buildQueryString } from '@/utils/build-query-string';
 
 const DEFAULTS: AwardsQuery = {
+  name: undefined,
   authority: '',
   winner: '',
   priceMin: undefined,
@@ -29,6 +30,7 @@ const DEFAULTS: AwardsQuery = {
 };
 
 const FULL = {
+  name: 'Paraugs',
   authority: 'Rīgas dome',
   winner: 'Būvnieks',
   priceMin: '1000',
@@ -57,6 +59,7 @@ describe('parseAwardsQuery', () => {
 
   it('reads every field', () => {
     expect(parseAwardsQuery(FULL)).toEqual({
+      name: 'Paraugs',
       authority: 'Rīgas dome',
       winner: 'Būvnieks',
       priceMin: 1000,

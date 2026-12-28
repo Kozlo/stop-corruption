@@ -8,6 +8,7 @@ import {
   ilike,
   lt,
   lte,
+  or,
   sql,
   type AnyColumn,
   type SQL,
@@ -41,7 +42,7 @@ import type {
   ShareLimit,
 } from '@/types/award';
 import { escapeLike } from '@/utils/escape-like';
-import { toSearchText } from '@/utils/search-text';
+import { toNameSearch } from '@/utils/name-search';
 import { searchedQuery } from '@/utils/searched-query';
 
 /** The same condition as the indexes' `WHERE`, so the planner can use them. */
@@ -192,11 +193,20 @@ const SORT_COLUMNS: Record<AwardSort, AnyColumn | SQL> = {
   registered: companies.registered,
 };
 
-/** The typed text, normalized as the `_search` column was, found anywhere in it. */
+/** The typed text, as `toNameSearch` reads it, found anywhere in the `_search` column. */
 const contains = ({ column, text }: { column: AnyColumn; text: string }): SQL | undefined => {
-  const searched = toSearchText({ text });
+  const searched = toNameSearch({ text });
   return searched === '' ? undefined : ilike(column, `%${escapeLike({ text: searched })}%`);
 };
+
+/** The one search field of the home page: the text in the buyer's name or in the winner's. */
+const namesEither = (text: string | undefined): SQL | undefined =>
+  text === undefined
+    ? undefined
+    : or(
+        contains({ column: awards.authoritySearch, text }),
+        contains({ column: awards.winnerSearch, text })
+      );
 
 // A comparison with NULL is never true, so a range leaves out the rows with no value.
 const atLeast = ({ column, value }: { column: AnyColumn; value: number | string | undefined }) =>
@@ -248,6 +258,7 @@ const exactly = ({ column, id }: { column: AnyColumn; id: string | undefined }):
 export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
   and(
     LISTED,
+    namesEither(query.name),
     contains({ column: awards.authoritySearch, text: query.authority }),
     contains({ column: awards.winnerSearch, text: query.winner }),
     atLeast({ column: awards.price, value: query.priceMin }),

@@ -47,6 +47,7 @@ export const ru: Dictionary = {
     sourceIub: 'Бюро по надзору за закупками: открытые данные',
     sourceRegister: 'Регистр предприятий: открытые данные',
     sourceRepo: 'Исходный код на GitHub',
+    contact: 'Контакты',
     footerTagline: 'Публичные закупки в Латвии, из открытых данных.',
     footerNote:
       'Открытые данные, лицензия CC0. Победители, которые являются физическими лицами, не называются.',
@@ -83,6 +84,7 @@ export const ru: Dictionary = {
     },
     filters: {
       label: 'Фильтры',
+      name: 'Компания или заказчик',
       authority: 'Заказчик',
       winner: 'Победитель',
       price: 'Цена договора, €',
@@ -161,9 +163,9 @@ export const ru: Dictionary = {
       price: 'Цена договора, € без НДС',
       offers: 'Участники',
       decided: 'Решение',
-      marks: 'Стоит проверить',
-      eis: 'EIS',
-      eisFor: 'EIS: {authority}',
+      marks: 'Отметки',
+      eis: 'Документы (EIS)',
+      eisFor: 'Документы (EIS): {authority}',
       person: 'Физическое лицо',
       foreign: 'Иностранная компания',
       framework: 'рамочное соглашение',

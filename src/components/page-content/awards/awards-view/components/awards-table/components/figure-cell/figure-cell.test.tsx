@@ -27,7 +27,7 @@ describe('FigureCell, the price', () => {
     expect(container.textContent).toBe('—');
   });
 
-  it('carries no mark: “at the limit” is in the column “Worth a look”', () => {
+  it('carries no mark: “at the limit” is in the column “Marks”', () => {
     const { container } = render(
       <FigureCell kind="price" row={makeAwardRow({ atLimit: true })} locale="en" text={text} />
     );
@@ -114,7 +114,7 @@ describe('FigureCell, the number of tenders', () => {
     );
   });
 
-  it('carries no mark: one tender is in the column “Worth a look”', () => {
+  it('carries no mark: one tender is in the column “Marks”', () => {
     expect(offers({ changes: { offers: 1, oneTender: true } })).toBe('1');
   });
 

@@ -18,6 +18,17 @@ const find = (part: string) => {
   return row;
 };
 
+describe('the one search field', () => {
+  it('finds the text in the buyer’s name or in the winner’s', () => {
+    const rows = listFixtureAwards({ query: { ...ALL, name: 'rigas' } }).rows;
+    expect(rows.map((row) => row.authorityName).sort()).toEqual([
+      'Akciju sabiedrība "Rīgas ūdens"',
+      'Rīgas dome',
+    ]);
+    expect(names({ name: 'royal būve' })).toEqual([find('ROYAL').winnerName]);
+  });
+});
+
 describe('the fixture rows of the kind of procedure and the term', () => {
   it('give each case the kind, the mark and the term it stands for', () => {
     expect(find('KONKURSA PIEGĀDE')).toMatchObject({

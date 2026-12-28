@@ -42,6 +42,7 @@ export const lv: Dictionary = {
     sourceIub: 'Iepirkumu uzraudzības birojs: atvērtie dati',
     sourceRegister: 'Uzņēmumu reģistrs: atvērtie dati',
     sourceRepo: 'Pirmkods vietnē GitHub',
+    contact: 'Kontakti',
     footerTagline: 'Publiskie iepirkumi Latvijā, no atvērtajiem datiem.',
     footerNote:
       'Atvērtie dati, licence CC0. Uzvarētāji, kas ir fiziskas personas, netiek nosaukti.',
@@ -79,6 +80,7 @@ export const lv: Dictionary = {
     },
     filters: {
       label: 'Filtri',
+      name: 'Uzņēmums vai pasūtītājs',
       authority: 'Pasūtītājs',
       winner: 'Uzvarētājs',
       price: 'Līgumcena, €',
@@ -157,9 +159,9 @@ export const lv: Dictionary = {
       price: 'Līgumcena, € bez PVN',
       offers: 'Pretendenti',
       decided: 'Lēmums',
-      marks: 'Vērts ieskatīties',
-      eis: 'EIS',
-      eisFor: 'EIS: {authority}',
+      marks: 'Atzīmes',
+      eis: 'Dokumenti (EIS)',
+      eisFor: 'Dokumenti (EIS): {authority}',
       person: 'Fiziska persona',
       foreign: 'Ārvalstu uzņēmums',
       framework: 'ietvarlīgums',

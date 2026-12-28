@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AboutView } from './about-view';
-import { REPO_URL } from '@/constants/app';
+import { CONTACT_EMAIL, CONTACT_ID, REPO_URL } from '@/constants/app';
 import { en } from '@/lib/i18n/en';
 
 describe('AboutView', () => {
@@ -17,7 +17,7 @@ describe('AboutView', () => {
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
       en.about.title,
     ]);
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5);
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
   });
 
@@ -31,6 +31,21 @@ describe('AboutView', () => {
       />
     );
     expect(container.querySelector('#missing')?.textContent).toBe(en.about.missing.title);
+  });
+
+  it('says who runs the site and gives the address to write to, where the footer’s link lands', () => {
+    const { container } = render(
+      <AboutView
+        text={en.about}
+        table={en.awards.table}
+        locale="en"
+        externalLabel="opens in a new tab"
+      />
+    );
+    expect(container.querySelector(`#${CONTACT_ID}`)?.textContent).toBe(en.about.contact.title);
+    expect(screen.getByText(en.about.contact.body)).toBeTruthy();
+    const email = screen.getByRole('link', { name: new RegExp(CONTACT_EMAIL) });
+    expect(email.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`);
   });
 
   it('links to the repository and to its issues, each in a new tab', () => {

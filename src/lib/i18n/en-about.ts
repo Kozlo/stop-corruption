@@ -16,7 +16,7 @@ export const enAbout = {
     },
     marks: {
       title: 'The marks',
-      body: 'Marks point at rows that may be worth a closer look, and the page “Where to look” gathers them into ready-made views. None of them is a verdict.',
+      body: 'Marks point at rows that may be worth a closer look, and the page “Red flags” gathers them, one list for each. None of them is a verdict.',
     },
   },
   what: {
@@ -27,7 +27,7 @@ export const enAbout = {
   },
   mark: {
     title: 'A mark is a question, not an answer',
-    body: 'A mark points at a contract that may be worth a closer look. It is not evidence that anyone did anything wrong: each mark also has ordinary explanations, under “The details”. Before drawing a conclusion, read the procurement’s documents (the EIS link on each row) and ask the buyer.',
+    body: 'A mark points at a contract that may be worth a closer look. It is not evidence that anyone did anything wrong: each mark also has ordinary explanations, under “The details”. Before drawing a conclusion, read the procurement’s documents (the link “Documents (EIS)” on each row) and ask the buyer.',
   },
   marks: {
     title: 'The marks',
@@ -113,11 +113,16 @@ export const enAbout = {
   },
   sources: {
     title: 'Sources and licence',
-    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). The code is open: found a mistake? Report it on GitHub.',
+    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). The code is open.',
     iub: 'Procurement Monitoring Bureau: open data',
     register: 'Register of Enterprises: open data',
     repo: 'Source code on GitHub',
     issues: 'Report a mistake on GitHub',
+  },
+  contact: {
+    title: 'Contact',
+    body: 'This site is made and run by a private person, not a public body. Found a mistake, or have a question? Write an email, or report it on GitHub.',
+    email: 'Email: {address}',
   },
   back: 'Browse the contracts',
 };

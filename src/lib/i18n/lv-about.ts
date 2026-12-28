@@ -17,7 +17,7 @@ export const lvAbout: Dictionary['about'] = {
     },
     marks: {
       title: 'Atzīmes',
-      body: 'Atzīmes norāda uz rindām, kuras varētu būt vērts aplūkot tuvāk, un lapa “Kur skatīties” tās apkopo gatavos skatos. Neviena no tām nav spriedums.',
+      body: 'Atzīmes norāda uz rindām, kuras varētu būt vērts aplūkot tuvāk, un lapa “Riska pazīmes” tās apkopo, katrai savs saraksts. Neviena no tām nav spriedums.',
     },
   },
   what: {
@@ -28,7 +28,7 @@ export const lvAbout: Dictionary['about'] = {
   },
   mark: {
     title: 'Atzīme ir jautājums, nevis atbilde',
-    body: 'Atzīme norāda uz līgumu, ko varētu būt vērts aplūkot tuvāk. Tā nav pierādījums, ka kāds rīkojies nepareizi: katrai atzīmei ir arī parasti izskaidrojumi, tie ir sadaļā “Sīkāk”. Pirms izdarāt secinājumus, izlasiet iepirkuma dokumentus (EIS saite katrā rindā) un pajautājiet pasūtītājam.',
+    body: 'Atzīme norāda uz līgumu, ko varētu būt vērts aplūkot tuvāk. Tā nav pierādījums, ka kāds rīkojies nepareizi: katrai atzīmei ir arī parasti izskaidrojumi, tie ir sadaļā “Sīkāk”. Pirms izdarāt secinājumus, izlasiet iepirkuma dokumentus (saite “Dokumenti (EIS)” katrā rindā) un pajautājiet pasūtītājam.',
   },
   marks: {
     title: 'Atzīmes',
@@ -113,11 +113,16 @@ export const lvAbout: Dictionary['about'] = {
   },
   sources: {
     title: 'Avoti un licence',
-    body: 'Iepirkumu uzraudzības biroja un Uzņēmumu reģistra atvērtie dati (data.gov.lv, licence CC0). Pirmkods ir atvērts: atradāt kļūdu? Ziņojiet par to vietnē GitHub.',
+    body: 'Iepirkumu uzraudzības biroja un Uzņēmumu reģistra atvērtie dati (data.gov.lv, licence CC0). Pirmkods ir atvērts.',
     iub: 'Iepirkumu uzraudzības birojs: atvērtie dati',
     register: 'Uzņēmumu reģistrs: atvērtie dati',
     repo: 'Pirmkods vietnē GitHub',
     issues: 'Ziņot par kļūdu vietnē GitHub',
+  },
+  contact: {
+    title: 'Kontakti',
+    body: 'Šo vietni veido un uztur privātpersona, nevis valsts iestāde. Atradāt kļūdu vai ir jautājums? Rakstiet e-pastu vai ziņojiet vietnē GitHub.',
+    email: 'E-pasts: {address}',
   },
   back: 'Skatīt līgumus',
 };

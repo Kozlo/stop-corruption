@@ -17,6 +17,46 @@ body {
 }
 
 /*
+ * The red flags above the list (`awards-view`): on a phone one line that scrolls sideways, in
+ * place of eight buttons over five lines. The padding keeps a button's focus ring from being cut.
+ */
+@media (min-width: 600px) {
+  .sc-scroll-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 599px) {
+  .sc-scroll-row {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: var(--ds-space-xs);
+    margin-block: calc(var(--ds-space-xs) * -1);
+  }
+
+  .sc-scroll-row > * {
+    flex: none;
+  }
+}
+
+/*
+ * A line of a phone's card with nothing in it but a dash (`sc-none`) is out of sight: "Marks —" on
+ * most cards said nothing. Hidden as the package hides the header row there, not with
+ * `display: none`, so a screen reader still finds every cell under its own column. The width is
+ * the one at which the package's `Table` turns its rows into cards.
+ */
+@container (max-width: 40rem) {
+  .ds-table[data-density] tbody td:has(.sc-none:only-child) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/*
  * The company's turnover by year (`turnover-chart`): columns that grow from a baseline, the figure
  * above each and the year under it. One series, in the accent; a 4px rounded top, no grid.
  * The year comes first in the HTML (it is read first) and is drawn last.
@@ -362,6 +402,27 @@ body {
   opacity: 0.25;
 }
 
+/* The home page's search: the field and its button on one line, on a line of their own above the hero's buttons. */
+.sc-search {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ds-space-sm);
+  min-width: 0;
+  max-width: 32rem;
+  margin-block-end: var(--ds-space-sm);
+}
+
+.sc-search > :first-child {
+  flex: 1 1 0;
+  /* Not the browser's own width of a text field: with it the line is wider than a phone. */
+  width: 0;
+}
+
+.sc-search > button {
+  flex: none;
+}
+
 /* The made-up contract beside the hero: no wider than a card in the list's own panel. */
 .sc-sample {
   width: 100%;
@@ -460,4 +521,14 @@ body {
   .sc-lift-icon:hover .sc-icon {
     transform: rotate(-8deg) scale(1.12);
   }
+}
+
+/*
+ * The link to a tender's documents (`eis-cell`), in the date's column, which does not wrap: the
+ * link does, so the column stays as wide as a date. Its hidden name is placed from here, so it
+ * stays inside the table's own scroll frame and never widens the page.
+ */
+.sc-eis {
+  position: relative;
+  white-space: normal;
 }

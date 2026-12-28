@@ -33,8 +33,8 @@ test('a buyer who is a private person says so, has no number, and is last in eit
   await page.goto('/en/contracts');
   const buyer = page.getByRole('row').filter({ hasText: 'PRIVĀTPERSONAS PIEGĀDE' });
   await expect(buyer.getByRole('cell').nth(0)).toHaveText('Private person');
-  await expect(buyer.getByRole('link', { name: /^EIS:/ })).toHaveAccessibleName(
-    /^EIS: Private person/
+  await expect(buyer.getByRole('link', { name: /^Documents \(EIS\):/ })).toHaveAccessibleName(
+    /^Documents \(EIS\): Private person/
   );
   // A buyer who is a private person has no link to its contracts; the winner still has one.
   await expect(buyer.getByRole('link', { name: /PRIVĀTPERSONAS/ })).toHaveCount(1);
@@ -77,23 +77,6 @@ test('a header sorts the list with the keyboard, marks it with aria-sort and kee
     'aria-sort',
     'ascending'
   );
-});
-
-test('the sort select (for phones) is chosen and sent with the keyboard, in place', async ({
-  page,
-}) => {
-  await page.goto('/en/contracts?priceMin=10000');
-  await waitForHydration(page);
-  await page.evaluate(() => Object.assign(window, { stillTheSameDocument: true }));
-
-  await page.getByRole('combobox', { name: 'Sort by' }).focus();
-  // Typing the first letters of an option chooses it, on a closed select, on every platform.
-  await page.keyboard.type('Bidders: fewest');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
-
-  await expect(page).toHaveURL(/\/en\/contracts\?priceMin=10000&sort=offers&direction=asc$/);
-  expect(await page.evaluate(() => Reflect.get(window, 'stillTheSameDocument'))).toBe(true);
 });
 
 test('a page link keeps the filters, and the next page shows them still set', async ({ page }) => {
@@ -154,17 +137,6 @@ test('the old /data address redirects for good to the list, in each language, ke
   }
 });
 
-test('the sort select works with no script: ?order= sorts, and the header shows it', async ({
-  page,
-}) => {
-  await page.goto('/lv/contracts?order=price-asc');
-  await expect(page.getByRole('columnheader', { name: /Līgumcena/ })).toHaveAttribute(
-    'aria-sort',
-    'ascending'
-  );
-  await expect(rowHeaders(page).first()).toContainText('PRIVĀTPERSONAS PIEGĀDE');
-});
-
 test('before the script has loaded the selects are the native ones: a filter and the sort are chosen and sent as a plain GET', async ({
   page,
 }) => {
@@ -223,6 +195,36 @@ test('a phone gets cards, each value labelled, with no sideways scroll', async (
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth
   );
   expect(overflows).toBe(false);
+  await context.close();
+});
+
+test('on a phone the red flags are one line that scrolls sideways, and a card has no line with only a dash', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('/lv/contracts');
+  const flags = page.getByRole('navigation', { name: 'Riska pazīmes' });
+  // The list streams in after the page: read it once it is there.
+  await expect(flags.getByRole('link')).toHaveCount(8);
+  await expect(page.locator('tbody td').first()).toBeVisible();
+  const tops = await flags
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  expect(await flags.evaluate((row) => row.scrollWidth > row.clientWidth)).toBe(true);
+
+  // Every cell is still in the page (a screen reader counts the columns), and no line a visitor
+  // can see is only a dash.
+  const cells = await page.locator('tbody td').evaluateAll((all) =>
+    all.map((cell) => ({
+      dash: cell.textContent === '—',
+      seen: cell.getBoundingClientRect().height > 1,
+    }))
+  );
+  expect(cells.some((cell) => cell.dash)).toBe(true);
+  expect(cells.filter((cell) => cell.dash && cell.seen)).toEqual([]);
+  expect(cells.filter((cell) => !cell.dash && !cell.seen)).toEqual([]);
   await context.close();
 });
 

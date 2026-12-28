@@ -44,9 +44,9 @@ describe('HomeView', () => {
     );
   });
 
-  it('counts the ready-made views from the list of them', () => {
+  it('counts the red flags from the list of them', () => {
     view();
-    expect(screen.getByText(new RegExp(`^${AWARD_VIEW_IDS.length} gatavi skati`))).toBeTruthy();
+    expect(screen.getByText(new RegExp(`^${AWARD_VIEW_IDS.length} pazīmes`))).toBeTruthy();
   });
 
   it('names the figures’ region and puts the figures in it', () => {

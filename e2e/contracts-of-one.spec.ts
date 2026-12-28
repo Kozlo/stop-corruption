@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForHydration } from './hydration';
+import { typeFewestBidders } from './sort-field';
 
 // The list of one winner or one buyer: the page is titled with its name, its figures come first,
 // then the list without the column every row would repeat.
@@ -133,10 +134,8 @@ test('on a phone the sort select keeps the winner', async ({ browser }) => {
   const page = await context.newPage();
   await page.goto('/en/contracts?winnerId=40103999001');
   await waitForHydration(page);
-  await page.getByRole('combobox', { name: 'Sort by' }).focus();
-  await page.keyboard.type('Bidders: fewest');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
+  await typeFewestBidders(page);
+  await page.getByRole('button', { name: 'Sort', exact: true }).click();
   await expect(page).toHaveURL(/winnerId=40103999001&sort=offers&direction=asc$/);
   await context.close();
 });

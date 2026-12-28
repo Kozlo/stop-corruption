@@ -14,17 +14,19 @@ export const EisCell = ({
   externalLabel: string;
 }) =>
   row.eisUrl ? (
-    <Link href={row.eisUrl} underline="always" external externalLabel={externalLabel}>
-      <Text as="span" aria-hidden="true">
-        {text.eis}
-      </Text>
-      <VisuallyHidden>
-        {formatMessage({
-          template: text.eisFor,
-          values: { authority: row.authorityName ?? text.person },
-        })}
-      </VisuallyHidden>
-    </Link>
+    <Text as="span" className="sc-eis">
+      <Link href={row.eisUrl} underline="always" external externalLabel={externalLabel}>
+        <Text as="span" aria-hidden="true">
+          {text.eis}
+        </Text>
+        <VisuallyHidden>
+          {formatMessage({
+            template: text.eisFor,
+            values: { authority: row.authorityName ?? text.person },
+          })}
+        </VisuallyHidden>
+      </Link>
+    </Text>
   ) : (
     '—'
   );

@@ -64,3 +64,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await context.close();
   });
 }
+
+test('no page of the list scrolls sideways at 1280 pixels, in any language', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  for (const path of ['/lv', '/en', '/ru'].flatMap((l) =>
+    ['', '?page=2', '?page=3'].map((q) => `${l}/contracts${q}`)
+  )) {
+    await page.goto(path);
+    await expect(page.locator('tbody td').first()).toBeVisible();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect({ path, width }).toEqual({ path, width: 1280 });
+  }
+  await context.close();
+});

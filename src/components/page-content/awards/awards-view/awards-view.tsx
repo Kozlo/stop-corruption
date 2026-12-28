@@ -60,7 +60,8 @@ const emptyState = ({ text, basePath }: { text: Dictionary['awards']; basePath: 
 /**
  * Above the list: when its filters are exactly one ready-made view's, why that
  * view can matter and why a contract in it may be in order, with the way to the
- * page of all views; otherwise one line of links to the views.
+ * page of all views; otherwise one line of links to the views (on a phone it
+ * scrolls sideways: `sc-scroll-row` in globals.css).
  */
 const viewNote = ({
   query,
@@ -77,7 +78,14 @@ const viewNote = ({
   const viewsHref = `/${locale}/flags`;
   if (id === null) {
     return (
-      <Stack direction="row" gap="sm" align="center" wrap as="nav" aria-label={views.title}>
+      <Stack
+        direction="row"
+        gap="sm"
+        align="center"
+        as="nav"
+        aria-label={views.title}
+        className="sc-scroll-row"
+      >
         <Text as="span" size="sm" tone="secondary">
           {views.quick}
         </Text>

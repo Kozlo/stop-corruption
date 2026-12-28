@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Footer, Link, PageLayout } from '@nativefirst/ui';
 import { SiteHeader } from './components/site-header';
 import { SiteLogo } from './components/site-logo';
-import { REPO_URL, SOURCE_URLS } from '@/constants/app';
+import { CONTACT_ID, REPO_URL, SOURCE_URLS } from '@/constants/app';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 import { listPath } from '@/utils/list-href';
@@ -59,6 +59,7 @@ export const SiteFrame = ({
               { label: text.contracts, href: listPath({ locale }) },
               { label: text.views, href: `/${locale}/flags` },
               { label: text.about, href: `/${locale}/about` },
+              { label: text.contact, href: `/${locale}/about#${CONTACT_ID}` },
               { label: text.sourceRepo, href: REPO_URL, external: true },
             ],
           },

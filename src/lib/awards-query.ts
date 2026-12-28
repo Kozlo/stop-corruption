@@ -90,6 +90,7 @@ const flag = z
   .catch(undefined);
 
 const schema = z.object({
+  name: name.transform((text) => (text === '' ? undefined : text)),
   authority: name,
   winner: name,
   // Whole euros, up to 12 digits: numeric(14,2) holds 12 before the point.
@@ -160,6 +161,7 @@ const written = (value: number | string | undefined): string | undefined =>
  * page adds `page` itself.
  */
 export const awardsQueryToParams = (query: AwardsQuery): Record<string, string | undefined> => ({
+  name: written(query.name),
   authority: written(query.authority),
   winner: written(query.winner),
   priceMin: written(query.priceMin),

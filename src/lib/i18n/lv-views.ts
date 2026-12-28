@@ -1,14 +1,14 @@
 import type { Dictionary } from '@/lib/i18n/dictionary';
 
-/** The Latvian text of the page "Kur skatīties" and of each ready-made view. */
+/** The Latvian text of the page "Riska pazīmes" and of each of them. */
 export const lvViews: Dictionary['views'] = {
-  metaTitle: 'Kur skatīties: gatavi līgumu skati',
-  title: 'Kur skatīties',
+  metaTitle: 'Riska pazīmes publiskajos līgumos',
+  title: 'Riska pazīmes',
   description:
-    'Gatavi līgumu skati, kurus varētu būt vērts aplūkot tuvāk, un kāpēc līgums tajos tomēr var būt kārtībā.',
+    'Līgumi, kurus varētu būt vērts aplūkot tuvāk, katrai pazīmei savs saraksts, un kāpēc līgums tajā tomēr var būt kārtībā.',
   question:
-    'Skats ir jautājums, nevis atbilde: tas atrod pazīmi, ko saista ar risku, un katrai pazīmei ir arī parasti izskaidrojumi.',
-  viewsTitle: 'Skati',
+    'Riska pazīme ir jautājums, nevis atbilde: to saista ar risku, bet katrai pazīmei ir arī parasti izskaidrojumi.',
+  viewsTitle: 'Visas riska pazīmes',
   shows: 'Ko tas rāda',
   why: 'Kāpēc tas var būt svarīgi',
   innocent: 'Kāpēc tas var būt kārtībā',
@@ -110,11 +110,11 @@ export const lvViews: Dictionary['views'] = {
   },
   next: {
     title: 'Atradāt ko vērts jautāt?',
-    lead: 'Skats dod iemeslu paskatīties, nevis secinājumu. Trīs soļi ved no līguma pie tiem, kas var rīkoties.',
+    lead: 'Riska pazīme dod iemeslu paskatīties, nevis secinājumu. Trīs soļi ved no līguma pie tiem, kas var rīkoties.',
     steps: {
       read: {
         title: 'Izlasiet dokumentus',
-        body: 'EIS saite katrā rindā atver iepirkumu: nolikumu, vērtēšanu un to, kas vēl iesniedza piedāvājumus.',
+        body: 'Saite “Dokumenti (EIS)” katrā rindā atver iepirkumu: nolikumu, vērtēšanu un to, kas vēl iesniedza piedāvājumus.',
       },
       ask: {
         title: 'Pajautājiet pasūtītājam',
@@ -128,8 +128,8 @@ export const lvViews: Dictionary['views'] = {
     knab: 'Kā ziņot KNAB',
     competition: 'Ziņot Konkurences padomei',
   },
-  quick: 'Gatavi skati:',
+  quick: 'Riska pazīmes:',
   inList: 'Rādīt šos līgumus sarakstā',
-  aboutLink: 'Kāpēc šis skats',
-  allViews: 'Visi skati',
+  aboutLink: 'Par šo pazīmi',
+  allViews: 'Visas riska pazīmes',
 };

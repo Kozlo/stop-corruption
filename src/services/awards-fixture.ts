@@ -22,12 +22,13 @@ import type {
 } from '@/types/award';
 import { isLongTerm, yearPart } from '@/utils/contract-term';
 import { isCountedCompetition } from '@/utils/procedure-kind';
+import { toNameSearch } from '@/utils/name-search';
 import { toSearchText } from '@/utils/search-text';
 
 const AGE_DAYS: Record<AgeLimit, number> = { '6m': 183, '1y': 365, '2y': 730 };
 
 const includes = ({ value, text }: { value: string | null; text: string }): boolean =>
-  text === '' || (value !== null && toSearchText({ text: value }).includes(toSearchText({ text })));
+  text === '' || (value !== null && toSearchText({ text: value }).includes(toNameSearch({ text })));
 
 const within = ({
   value,
@@ -136,7 +137,12 @@ const matchesIds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): bool
 const youngEnough = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
   query.age === undefined || (row.ageDays !== null && row.ageDays < AGE_DAYS[query.age]);
 
+/** The text in either name (`namesEither` in `awards.ts`). */
+const matchesName = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  [row.authorityName, row.winnerName].some((value) => includes({ value, text: query.name ?? '' }));
+
 const matches = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  matchesName({ row, query }) &&
   includes({ value: row.authorityName, text: query.authority }) &&
   includes({ value: row.winnerName, text: query.winner }) &&
   within({ value: row.price, min: query.priceMin, max: query.priceMax }) &&

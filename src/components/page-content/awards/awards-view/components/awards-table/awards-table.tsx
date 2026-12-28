@@ -23,8 +23,8 @@ type ColumnText = {
 
 /**
  * The table's columns, each cell drawn by its own component, in the order a contract is read:
- * who won, from whom, for how much, against how many, what is worth a look, and when. Each
- * figure says what it is and no more; every mark is in the one column "Worth a look". The
+ * who won, from whom, for how much, against how many, its marks, and when. Each
+ * figure says what it is and no more; every mark is in the one column "Marks". The
  * winner's registration date and turnover are on the winner's page, and both stay sorts.
  */
 const awardColumns = ({
@@ -77,7 +77,9 @@ const awardColumns = ({
     // The tender's link sits under its decision date: a column of its own did not fit the page.
     render: (row) => (
       <Stack gap="xs">
-        <Text as="span">{formatDate({ day: row.decided, locale })}</Text>
+        <Text as="span" className={row.decided === null ? 'sc-none' : undefined}>
+          {formatDate({ day: row.decided, locale })}
+        </Text>
         {row.eisUrl && <EisCell row={row} text={text} externalLabel={externalLabel} />}
       </Stack>
     ),
