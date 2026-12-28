@@ -25,6 +25,7 @@ import { isLongTerm, yearPart } from '@/utils/contract-term';
 import { isCountedCompetition } from '@/utils/procedure-kind';
 import { toNameSearch } from '@/utils/name-search';
 import { toSearchText } from '@/utils/search-text';
+import { titleWords } from '@/utils/title-words';
 
 const AGE_DAYS: Record<AgeLimit, number> = { '6m': 183, '1y': 365, '2y': 730 };
 
@@ -141,9 +142,9 @@ const youngEnough = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boo
 
 /** Every word typed is in the title (`titleHas` in `awards.ts`). */
 const matchesTitle = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
-  toSearchText({ text: query.title ?? '' })
-    .split(' ')
-    .every((word) => word === '' || toSearchText({ text: row.title ?? '' }).includes(word));
+  titleWords({ text: query.title ?? '' }).every((word) =>
+    toSearchText({ text: row.title ?? '' }).includes(word)
+  );
 
 /** The words searched for: in either name (`namesEither` in `awards.ts`), in one of them, in the title. */
 const matchesWords = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>

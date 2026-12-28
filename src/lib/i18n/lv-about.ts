@@ -110,7 +110,8 @@ export const lvAbout: Dictionary['about'] = {
       kinds: 'Divu veidu iepirkumu līdz 2025. gada beigām (redzams laika joslā augstāk).',
       before: 'Nekā, kas publicēts pirms 2023. gada 25. oktobra.',
       bidders: 'Ziņu par to, kas vēl iesniedza piedāvājumu: paziņojumos minēti tikai uzvarētāji.',
-      people: 'Īpašnieku un valdes locekļu: šī vietne nenosauc nevienu fizisku personu.',
+      people:
+        'Īpašnieku un valdes locekļu: paziņojumos viņu nav. Arī fizisku personu, kas ieguvusi vai pasūtījusi līgumu, šī vietne nenosauc.',
       reports:
         'Gada pārskata aptuveni vienam uzvarētājam no divdesmit (ārvalstu uzņēmumi, zemnieku saimniecības, individuālie komersanti, publiskās iestādes).',
     },

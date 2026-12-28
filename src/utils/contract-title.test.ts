@@ -41,6 +41,9 @@ describe('what a contract is for', () => {
     'Iepirkuma līgums 14. daļā',
     'Vispārīgā vienošanās',
     'Preču piegādes līgums',
+    'Publiskā iepirkuma līgums par pakalpojumu sniegšanu',
+    'Pasūtījuma līgums numurs 5',
+    'IT pakalpojumi',
     'ABC-24-5236-li',
     'PRG2025_106_1e_kopsana_Paraugs',
     'NAV',
@@ -73,6 +76,22 @@ describe('what a contract is for', () => {
   });
 });
 
+describe('a contract whose texts all say little', () => {
+  it.each(['IT pakalpojumi', 'Būvdarbi', 'Preces'])(
+    'has the first that names a kind: %s',
+    (name) => {
+      const texts = { contract: { title: 'Līgums Nr. 5' }, lot: { name }, notice: { name } };
+      expect(rowOf({ party: company, ...texts })?.title).toBe(name);
+    }
+  );
+});
+
+describe('a character that Postgres does not store', () => {
+  it('is not in the title', () => {
+    expect(titled('Ābolu\u0000 piegāde\u0007')).toBe('Ābolu piegāde');
+  });
+});
+
 describe('N4: a title names no private person', () => {
   const contract = { title: 'Līgums ar Jāni Paraugu par ābolu piegādi' };
 
@@ -97,6 +116,26 @@ describe('N4: a title names no private person', () => {
   it('is not the procurement’s name where a person won another lot of it', () => {
     expect(twoLots({ first: 'Līgums', second: 'Bumbieri' })).toEqual([null, null]);
     expect(twoLots({ first: 'Ābolu iegāde', second: 'Bumbieri' })).toEqual(['Ābolu iegāde', null]);
+  });
+
+  it('is not the title a person’s contract has too, nor the name of a lot a person won', () => {
+    expect(
+      twoLots({ first: 'Jāņa Parauga nodarbības', second: 'JĀŅA PARAUGA  nodarbības' })
+    ).toEqual([null, null]);
+    expect(twoLots({ first: 'Bumbieru piegāde', second: 'Līgums' })).toEqual([null, null]);
+  });
+
+  it('is not the name of a procurement whose other notice of the day has a person', () => {
+    const texts = { contract: { title: 'Līgums' }, notice: { name: 'Augļu piegāde skolām' } };
+    const first = noticeWith({ party: company, ...texts });
+    const second = {
+      ...noticeWith({ party: person, ...texts }),
+      identifier: '33333333-3333-4333-8333-333333333333',
+    };
+    const titles = (notices: unknown[]) =>
+      extractDay({ notices, day: '2025-02-04' }).awards.map((row) => row.title);
+    expect(titles([first])).toEqual(['Augļu piegāde skolām']);
+    expect(titles([first, second])).toEqual([null, null]);
   });
 
   it('is not a text with a personal code in it', () => {

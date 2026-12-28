@@ -45,8 +45,8 @@ import type {
 } from '@/types/award';
 import { escapeLike } from '@/utils/escape-like';
 import { toNameSearch } from '@/utils/name-search';
-import { toSearchText } from '@/utils/search-text';
 import { searchedQuery } from '@/utils/searched-query';
+import { titleWords } from '@/utils/title-words';
 
 /** The same condition as the indexes' `WHERE`, so the planner can use them. */
 export const LISTED = sql`${awards.current} and not ${awards.cancelled}`;
@@ -211,13 +211,12 @@ const namesEither = (text: string | undefined): SQL | undefined =>
         contains({ column: awards.winnerSearch, text })
       );
 
-/** Every word typed is somewhere in the title, in any order: "road repair" finds "repair of a road". */
+/** Every word typed (`titleWords`) is somewhere in the title, in any order: "road repair" finds "repair of a road". */
 const titleHas = (text: string | undefined): SQL | undefined =>
   and(
-    ...toSearchText({ text: text ?? '' })
-      .split(' ')
-      .filter((word) => word !== '')
-      .map((word) => ilike(awards.titleSearch, `%${escapeLike({ text: word })}%`))
+    ...titleWords({ text: text ?? '' }).map((word) =>
+      ilike(awards.titleSearch, `%${escapeLike({ text: word })}%`)
+    )
   );
 
 // A comparison with NULL is never true, so a range leaves out the rows with no value.

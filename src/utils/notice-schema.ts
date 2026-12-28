@@ -17,14 +17,14 @@ const amount = z
 const text = orNull(z.string().transform((value) => value.trim()));
 
 /**
- * A side fact stated as text: trimmed, and an empty text, another shape or
+ * A side fact stated as text: trimmed, without control characters (Postgres stores no NUL), and an empty text, another shape or
  * nothing is null. It accepts any input, so a side fact never costs a notice.
  */
 const sideText = z
   .unknown()
   .optional()
   .transform((value): string | null => {
-    const trimmed = typeof value === 'string' ? value.trim() : '';
+    const trimmed = typeof value === 'string' ? value.replace(/\p{Cc}+/gu, ' ').trim() : '';
     return trimmed === '' ? null : trimmed;
   });
 

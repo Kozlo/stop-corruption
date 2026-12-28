@@ -110,7 +110,8 @@ export const enAbout = {
       kinds: 'Two kinds of procurement until the end of 2025, shown on the bar above.',
       before: 'Anything published before 25 October 2023.',
       bidders: 'Who else tendered: the notices name only the winners.',
-      people: 'Owners and board members: this site names no private person.',
+      people:
+        'Owners and board members: the notices do not name them. A private person who won or bought is not named here either.',
       reports:
         'An annual report for about one winner in twenty: foreign companies, farms, sole traders and public bodies.',
     },
