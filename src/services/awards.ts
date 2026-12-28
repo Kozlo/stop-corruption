@@ -42,7 +42,7 @@ import type {
   ShareLimit,
 } from '@/types/award';
 import { escapeLike } from '@/utils/escape-like';
-import { toSearchText } from '@/utils/search-text';
+import { toNameSearch } from '@/utils/name-search';
 import { searchedQuery } from '@/utils/searched-query';
 
 /** The same condition as the indexes' `WHERE`, so the planner can use them. */
@@ -193,9 +193,9 @@ const SORT_COLUMNS: Record<AwardSort, AnyColumn | SQL> = {
   registered: companies.registered,
 };
 
-/** The typed text, normalized as the `_search` column was, found anywhere in it. */
+/** The typed text, as `toNameSearch` reads it, found anywhere in the `_search` column. */
 const contains = ({ column, text }: { column: AnyColumn; text: string }): SQL | undefined => {
-  const searched = toSearchText({ text });
+  const searched = toNameSearch({ text });
   return searched === '' ? undefined : ilike(column, `%${escapeLike({ text: searched })}%`);
 };
 

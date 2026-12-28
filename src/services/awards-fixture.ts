@@ -22,12 +22,13 @@ import type {
 } from '@/types/award';
 import { isLongTerm, yearPart } from '@/utils/contract-term';
 import { isCountedCompetition } from '@/utils/procedure-kind';
+import { toNameSearch } from '@/utils/name-search';
 import { toSearchText } from '@/utils/search-text';
 
 const AGE_DAYS: Record<AgeLimit, number> = { '6m': 183, '1y': 365, '2y': 730 };
 
 const includes = ({ value, text }: { value: string | null; text: string }): boolean =>
-  text === '' || (value !== null && toSearchText({ text: value }).includes(toSearchText({ text })));
+  text === '' || (value !== null && toSearchText({ text: value }).includes(toNameSearch({ text })));
 
 const within = ({
   value,

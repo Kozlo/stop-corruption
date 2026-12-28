@@ -35,6 +35,9 @@ describe('the one search field', () => {
       .values([award({ n: 1, authorityId: '90000000001' }), award({ n: 2 })]);
     expect(ids(await page({ name: 'PIRCEJS 9000' }))).toEqual(['Paraugs 1']);
     expect(ids(await page({ name: 'PARAUGS 2' }))).toEqual(['Paraugs 2']);
+    // As the site shows a name: with the short legal form and in quotes.
+    expect(ids(await page({ name: 'SIA "Paraugs 2"' }))).toEqual(['Paraugs 2']);
+    expect(ids(await page({ winner: 'Paraugs 2, SIA' }))).toEqual(['Paraugs 2']);
     expect(await total({ name: 'pircējs' })).toBe(1);
   });
 });

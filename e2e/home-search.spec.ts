@@ -17,9 +17,9 @@ test('a name typed on the home page opens the list with the contracts of that bu
   await waitForHydration(page);
   const field = page.getByRole('searchbox', { name: 'Uzņēmums vai pasūtītājs' });
   await expect(field).toHaveValue('rigas');
-  await field.fill('royal');
+  await field.fill('SIA "ROYAL BŪVE"');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\?name=royal$/);
+  await expect(page).toHaveURL(/\?name=SIA/);
   await expect(page.getByRole('rowheader')).toHaveCount(1);
   await expect(page.getByRole('rowheader')).toContainText('ROYAL BŪVE');
 

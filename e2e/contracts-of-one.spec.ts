@@ -135,7 +135,7 @@ test('on a phone the sort select keeps the winner', async ({ browser }) => {
   await page.goto('/en/contracts?winnerId=40103999001');
   await waitForHydration(page);
   await typeFewestBidders(page);
-  await page.keyboard.press('Tab');
+  await page.getByRole('button', { name: 'Sort', exact: true }).click();
   await expect(page).toHaveURL(/winnerId=40103999001&sort=offers&direction=asc$/);
   await context.close();
 });
