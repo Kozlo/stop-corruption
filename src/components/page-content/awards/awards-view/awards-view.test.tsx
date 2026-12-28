@@ -19,6 +19,8 @@ const query: AwardsQuery = {
 
 const makeRow = (id: string): AwardRow => makeAwardRow({ id, winnerName: `Winner ${id}` });
 
+const cpvNames = { '45000000': 'Construction work' };
+
 const renderView = ({
   result,
   importedDay = '2026-12-01',
@@ -38,6 +40,7 @@ const renderView = ({
       text={en.awards}
       views={en.views}
       download={en.download}
+      cpvNames={cpvNames}
       externalLabel="opens in a new tab"
       query={withQuery}
       result={result}

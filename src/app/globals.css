@@ -40,6 +40,14 @@ body {
 }
 
 /*
+ * What was bought, under the buyer: the vocabulary's longest words are wider than most buyers'
+ * names. One may break, so that it does not widen the column and push the table out of its frame.
+ */
+.sc-bought {
+  overflow-wrap: anywhere;
+}
+
+/*
  * A line of a phone's card with nothing in it but a dash (`sc-none`) is out of sight: "Marks —" on
  * most cards said nothing. Hidden as the package hides the header row there, not with
  * `display: none`, so a screen reader still finds every cell under its own column. The width is

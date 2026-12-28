@@ -7,6 +7,7 @@ import {
   AWARDS_YEAR_MAX,
   AWARDS_YEAR_MIN,
   BUYER_KINDS,
+  CPV_GROUPS,
   DEFAULT_AWARD_SORT,
   DEFAULT_SORT_DIRECTION,
   PROCEDURE_KINDS,
@@ -104,6 +105,7 @@ const schema = z.object({
   age: z.enum(AGE_LIMITS).optional().catch(undefined),
   share: z.enum(SHARE_LIMITS).optional().catch(undefined),
   procedure: z.enum(PROCEDURE_KINDS).optional().catch(undefined),
+  cpv: z.enum(CPV_GROUPS).optional().catch(undefined),
   // Only `1` sets one of these; any other value is ignored, as an unset filter.
   single: flag,
   limit: flag,
@@ -174,6 +176,7 @@ export const awardsQueryToParams = (query: AwardsQuery): Record<string, string |
   age: written(query.age),
   share: written(query.share),
   procedure: written(query.procedure),
+  cpv: written(query.cpv),
   single: query.single === true ? '1' : undefined,
   limit: query.limit === true ? '1' : undefined,
   repeat: query.repeat === true ? '1' : undefined,

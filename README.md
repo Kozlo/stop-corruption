@@ -425,3 +425,9 @@ The three packages in `vendor/` (`@nativefirst/ui`, `@nativefirst/kit` and
 `@nativefirst/eslint-config`) are the author's own work, included so that the
 app builds without access to another repository. They are not covered by the
 MIT licence of this repository.
+
+The Latvian and English names of the CPV codes (`src/lib/cpv/lv.json` and `en.json`) are not covered by
+it either: they are © European Union, from the Publications Office's
+[eForms SDK](https://github.com/OP-TED/eForms-SDK), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), names unchanged. The Russian ones
+(`ru.json`) are this project's own translation of the groups.

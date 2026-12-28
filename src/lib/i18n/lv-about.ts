@@ -113,9 +113,10 @@ export const lvAbout: Dictionary['about'] = {
   },
   sources: {
     title: 'Avoti un licence',
-    body: 'Iepirkumu uzraudzības biroja un Uzņēmumu reģistra atvērtie dati (data.gov.lv, licence CC0). Pirmkods ir atvērts.',
+    body: 'Iepirkumu uzraudzības biroja un Uzņēmumu reģistra atvērtie dati (data.gov.lv, licence CC0). Pirktā nosaukumi ir no ES kopējās publiskā iepirkuma vārdnīcas (CPV): © Eiropas Savienība, Publikāciju birojs, licence CC BY 4.0, latviešu un angļu valodā bez izmaiņām. Nosaukumus krievu valodā tulkojusi šī vietne, un tie apzīmē plašākas grupas. Vietnes pirmkods ir atvērts.',
     iub: 'Iepirkumu uzraudzības birojs: atvērtie dati',
     register: 'Uzņēmumu reģistrs: atvērtie dati',
+    cpv: 'ES Publikāciju birojs: CPV kodu nosaukumi',
     repo: 'Pirmkods vietnē GitHub',
     issues: 'Ziņot par kļūdu vietnē GitHub',
   },

@@ -73,9 +73,21 @@ interface Fields {
   /** The legal basis (`law-9` for a small procurement) and the nature; default none and `supplies`. */
   legalBasis?: string;
   nature?: string;
+  /** What was bought. Default: one of `CPV_CODES` by the row's number; null for a notice that states none. */
+  cpv?: string | null;
   /** The contract's days. Default: concluded 20 days after the decision, ending 365 days later. */
   contract?: { concluded: string | null; start?: string; end: string | null };
 }
+
+/** Office supplies, roads, software, the vocabulary's longest name, food, and cleaning. */
+const CPV_CODES = [
+  '30192000-1',
+  '45233120-6',
+  '48000000-8',
+  '66519000-7',
+  '15000000-8',
+  '90910000-9',
+];
 
 const NOTICE_TYPES: Record<BuyerKind, string> = {
   public: 'pil-award',
@@ -195,6 +207,7 @@ export const row = (fields: Fields): AwardRow => ({
   offers: fields.offers,
   decided: fields.decided,
   eisUrl: fields.eis === false ? null : `https://example.test/eis/${fields.n}`,
+  cpv: fields.cpv === undefined ? (CPV_CODES[fields.n % CPV_CODES.length] ?? null) : fields.cpv,
   ...reportFields(fields),
   ...procedureFields(fields),
 });

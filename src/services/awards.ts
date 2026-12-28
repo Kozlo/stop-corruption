@@ -6,6 +6,7 @@ import {
   eq,
   gte,
   ilike,
+  like,
   lt,
   lte,
   or,
@@ -38,6 +39,7 @@ import type {
   AwardSort,
   AwardsPage,
   AwardsQuery,
+  CpvGroup,
   ProcedureKind,
   ShareLimit,
 } from '@/types/award';
@@ -238,6 +240,10 @@ const atLeastShare = (share: ShareLimit | undefined): SQL | undefined => {
 const isProcedureKind = (kind: ProcedureKind | undefined): SQL | undefined =>
   kind === undefined ? undefined : sql`${PROCEDURE_KIND} = ${kind}`;
 
+/** What is bought in one main group: the code begins with its two digits. No code leaves the row out. */
+const isCpvGroup = (group: CpvGroup | undefined): SQL | undefined =>
+  group === undefined ? undefined : like(awards.cpv, `${group}%`);
+
 const hasOneTender = (single: boolean | undefined): SQL | undefined =>
   single === true ? ONE_TENDER : undefined;
 
@@ -271,6 +277,7 @@ export const awardsFilter = (query: AwardsQuery): SQL | undefined =>
     youngerThan(query.age),
     atLeastShare(query.share),
     isProcedureKind(query.procedure),
+    isCpvGroup(query.cpv),
     hasOneTender(query.single),
     isAtLimit(query.limit),
     isRepeated(query.repeat),
@@ -314,6 +321,7 @@ const ROW = {
   employees: report.employees,
   // No report makes the test unknown (null), which is not comparable.
   comparable: sql<boolean>`coalesce(${COMPARABLE}, false)`.mapWith(Boolean),
+  cpv: awards.cpv,
   procedureKind: PROCEDURE_KIND,
   // An unknown number of tenders makes the mark unknown (null): not marked.
   oneTender: sql<boolean>`coalesce(${ONE_TENDER}, false)`.mapWith(Boolean),

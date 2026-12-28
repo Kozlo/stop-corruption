@@ -14,10 +14,20 @@ const base: AwardsQuery = {
   page: 1,
 };
 const text = en.awards.filters;
+const cpvGroups = [
+  { value: '45' as const, label: 'Construction work' },
+  { value: '15' as const, label: 'Food' },
+];
 
 const renderFilters = (query: AwardsQuery) =>
   render(
-    <AwardsFilters text={text} buyerKinds={en.awards.buyerKinds} query={query} clearHref="/en" />
+    <AwardsFilters
+      text={text}
+      buyerKinds={en.awards.buyerKinds}
+      cpvGroups={cpvGroups}
+      query={query}
+      clearHref="/en"
+    />
   );
 
 describe('AwardsFilters', () => {
@@ -86,6 +96,7 @@ describe('AwardsFilters', () => {
       <AwardsFilters
         text={filters}
         buyerKinds={dictionary.awards.buyerKinds}
+        cpvGroups={cpvGroups}
         query={base}
         clearHref="/"
       />
@@ -139,7 +150,13 @@ describe('AwardsFilters', () => {
     expect(hidden('winnerId')?.value).toBe('40000000001');
     expect(hidden('authorityId')?.value).toBe('90000000001');
     rerender(
-      <AwardsFilters text={text} buyerKinds={en.awards.buyerKinds} query={base} clearHref="/en" />
+      <AwardsFilters
+        text={text}
+        buyerKinds={en.awards.buyerKinds}
+        cpvGroups={cpvGroups}
+        query={base}
+        clearHref="/en"
+      />
     );
     expect(container.querySelector('input[type="hidden"]')).toBeNull();
   });
@@ -148,6 +165,15 @@ describe('AwardsFilters', () => {
     renderFilters({ ...base, procedure: 'direct' });
     const select = screen.getByRole('combobox', { name: text.procedure });
     expect(select.textContent).toContain(text.procedures.direct);
+  });
+
+  it('has a select for what was bought that posts the main group in the address', () => {
+    const { container } = renderFilters({ ...base, cpv: '45' });
+    const select = screen.getByRole('combobox', { name: text.cpv });
+    expect(select.textContent).toContain('Construction work');
+    expect((select.nextElementSibling as HTMLSelectElement).name).toBe('cpv');
+    expect((select.nextElementSibling as HTMLSelectElement).value).toBe('45');
+    expect(container.textContent).toContain(`${text.label} (1)`);
   });
 
   it('has a checkbox for one tender in a competition, sent as single=1, checked from the address', () => {

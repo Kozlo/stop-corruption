@@ -113,9 +113,10 @@ export const enAbout = {
   },
   sources: {
     title: 'Sources and licence',
-    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). The code is open.',
+    body: 'Open data of the Procurement Monitoring Bureau and of the Register of Enterprises (data.gov.lv, licence CC0). What was bought is named by the EU’s Common Procurement Vocabulary (CPV): © European Union, Publications Office, licence CC BY 4.0, used unchanged in Latvian and English. The Russian names are this site’s own translation and name wider groups. This site’s code is open.',
     iub: 'Procurement Monitoring Bureau: open data',
     register: 'Register of Enterprises: open data',
+    cpv: 'Publications Office of the EU: the names of the CPV codes',
     repo: 'Source code on GitHub',
     issues: 'Report a mistake on GitHub',
   },

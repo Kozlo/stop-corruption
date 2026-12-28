@@ -27,6 +27,8 @@ export const enDownload = {
     termDays: 'Contract term, days',
     eisUrl: 'EIS address',
     id: 'Row id on this site',
+    cpv: 'CPV code',
+    cpvName: 'CPV name',
   },
   yes: 'yes',
   no: 'no',

@@ -235,10 +235,16 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   there, which would take its title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
   Both draw `contracts/awards-list.tsx`. There the ready-made views are left out and the filter is
   folded (`AwardsFilters`, `folded`), so that the contracts follow the summary.
+- **What was bought** (`cpv`, the notice's main CPV code) is a line under the buyer's name, and a
+  column of its own only where the buyer's column is left out: the table has no width for both. Its
+  name comes from `getCpvNames` (`src/lib/cpv/`, where the source and the licence are written) through
+  `cpvName`, on the server only: a file of names is half a megabyte, so never pass one to a client
+  component. `lv.json` and `en.json` are the EU's, word for word; `ru.json` is our own, groups only.
+  The filter (`cpv=45`) is by the 45 main groups, `CPV_GROUPS`.
 - **The CSV download and the feed** (`/api/awards/csv`, `/api/awards/feed`): the list's own
   parameters plus `lang=`, parsed by `parseAwardsQuery`, read through `getAwardRows`
   (`src/services/awards-export.ts`, cached as the list is), written by `src/lib/awards-export.ts`.
-  A new column goes in `AWARD_CSV_COLUMNS` and `download.columns` of every dictionary. The feed is
+  A new column goes last in `AWARD_CSV_COLUMNS` (a reader may count them) and in `download.columns` of every dictionary. The feed is
   always newest first (`feedQuery`), so its address carries no order. `robots.ts` keeps `/api/`
   from crawlers. Both routes read their address with `readExportRequest`
   (`src/lib/awards-export-request.ts`): one that says the same as another in more or other

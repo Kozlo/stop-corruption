@@ -91,6 +91,9 @@ export const en = {
       name: 'Company or buyer',
       authority: 'Buyer',
       winner: 'Winner',
+      // The main groups of the EU's vocabulary of what is bought (CPV).
+      cpv: 'What was bought',
+      anyCpv: 'Anything',
       price: 'Contract price, €',
       priceMin: 'Contract price from, €',
       priceMax: 'to',
@@ -164,6 +167,9 @@ export const en = {
       winner: 'Winner',
       registered: 'Registered',
       authority: 'Buyer',
+      // Under the buyer: the name of the contract's CPV code; `cpv` heads the column on a buyer's page.
+      bought: 'Bought: {name}',
+      cpv: 'What was bought',
       price: 'Contract price, € excl. VAT',
       offers: 'Bidders',
       decided: 'Decision',

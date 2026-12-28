@@ -2,6 +2,7 @@ import type {
   AGE_LIMITS,
   AWARD_SORTS,
   BUYER_KINDS,
+  CPV_GROUPS,
   PROCEDURE_KINDS,
   SHARE_LIMITS,
   SORT_DIRECTIONS,
@@ -29,6 +30,9 @@ export type WinnerKind = (typeof WINNER_KINDS)[number];
 /** 'competition' | 'direct' | 'unstated' (see `PROCEDURE_KINDS`) */
 export type ProcedureKind = (typeof PROCEDURE_KINDS)[number];
 
+/** '03' | '09' | … | '98' (see `CPV_GROUPS`) */
+export type CpvGroup = (typeof CPV_GROUPS)[number];
+
 /** What the list's URL says, after it has been checked: every field has a usable value. */
 export interface AwardsQuery {
   /** The home page's one search field: found in the buyer's or the winner's name. */
@@ -52,6 +56,8 @@ export interface AwardsQuery {
   share?: ShareLimit | undefined;
   /** Only rows of this kind of procedure (`procedure=` in the address). */
   procedure?: ProcedureKind | undefined;
+  /** Only what is bought in this main group (`cpv=45`): the first two digits of the row's code. */
+  cpv?: CpvGroup | undefined;
   /** Only rows marked "one tender in a competition" (`single=1` in the address; see `awards.ts`). */
   single?: boolean | undefined;
   /** Only small procurements priced at 95% of their limit or more (`limit=1`; see `AT_LIMIT` in `awards.ts`). */
@@ -107,6 +113,8 @@ export interface AwardRow {
   employees: number | null;
   /** The price can be set against the turnover (see `awards.ts`). */
   comparable: boolean;
+  /** What was bought: the main CPV code as the notice states it (`39298000-7`); null when it states none, or on a row not read again since it was kept. */
+  cpv: string | null;
   /** From the notice type and the procedure type; `unstated` on a row not read again since the type was kept. */
   procedureKind: ProcedureKind;
   /** One tender in a competition, not a framework (see `awards.ts`). */

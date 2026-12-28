@@ -3,9 +3,11 @@ import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 import type { AwardCsvColumn } from '@/types/award-export';
 import type { AwardRow, AwardsQuery } from '@/types/award';
+import type { CpvNames } from '@/types/cpv';
 import { atomFeed, type AtomEntry } from '@/utils/atom-feed';
 import { viewOf } from '@/utils/award-view';
 import { toCsv } from '@/utils/csv';
+import { cpvName } from '@/utils/cpv-name';
 import { formatDate, formatEuros } from '@/utils/format-date';
 import { formatMessage } from '@/utils/format-message';
 
@@ -18,9 +20,11 @@ const yesNo = ({ value, text }: { value: boolean; text: Dictionary['download'] }
 const cellsOf = ({
   row,
   dictionary,
+  cpvNames,
 }: {
   row: AwardRow;
   dictionary: Dictionary;
+  cpvNames: CpvNames;
 }): Record<AwardCsvColumn, Cell> => {
   const text = dictionary.download;
   return {
@@ -45,16 +49,27 @@ const cellsOf = ({
     termDays: row.termDays,
     eisUrl: row.eisUrl,
     id: row.id,
+    cpv: row.cpv,
+    cpvName: cpvName({ code: row.cpv, names: cpvNames }),
   };
 };
 
 /** The CSV file of the rows: a line of headings in the language, then a line per row. */
-export const awardsCsv = ({ rows, dictionary }: { rows: AwardRow[]; dictionary: Dictionary }) =>
+export const awardsCsv = ({
+  rows,
+  dictionary,
+  cpvNames,
+}: {
+  rows: AwardRow[];
+  dictionary: Dictionary;
+  /** What each code is called in the dictionary's language. */
+  cpvNames: CpvNames;
+}) =>
   toCsv({
     lines: [
       AWARD_CSV_COLUMNS.map((column) => dictionary.download.columns[column]),
       ...rows.map((row) => {
-        const cells = cellsOf({ row, dictionary });
+        const cells = cellsOf({ row, dictionary, cpvNames });
         return AWARD_CSV_COLUMNS.map((column) => cells[column]);
       }),
     ],

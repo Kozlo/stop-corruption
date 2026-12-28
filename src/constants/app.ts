@@ -17,6 +17,7 @@ export const CONTACT_ID = 'contact';
 export const SOURCE_URLS = {
   iub: 'https://open.iub.gov.lv',
   register: 'https://data.gov.lv/dati/lv/organization/ur',
+  cpv: 'https://github.com/OP-TED/eForms-SDK',
 };
 
 /** Where to report what a view leads to: the anti-corruption bureau's page on reporting, and the Competition Council's form. */

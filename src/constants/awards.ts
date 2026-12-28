@@ -18,6 +18,55 @@ export const DEFAULT_SORT_DIRECTION = 'desc';
 /** `project` for `mk-*` notice types, `service` for `sps-*`, else `public`. */
 export const BUYER_KINDS = ['public', 'project', 'service'] as const;
 
+/** The main groups of the EU's Common Procurement Vocabulary: the first two digits of a code. */
+export const CPV_GROUPS = [
+  '03',
+  '09',
+  '14',
+  '15',
+  '16',
+  '18',
+  '19',
+  '22',
+  '24',
+  '30',
+  '31',
+  '32',
+  '33',
+  '34',
+  '35',
+  '37',
+  '38',
+  '39',
+  '41',
+  '42',
+  '43',
+  '44',
+  '45',
+  '48',
+  '50',
+  '51',
+  '55',
+  '60',
+  '63',
+  '64',
+  '65',
+  '66',
+  '70',
+  '71',
+  '72',
+  '73',
+  '75',
+  '76',
+  '77',
+  '79',
+  '80',
+  '85',
+  '90',
+  '92',
+  '98',
+] as const;
+
 /** How young the winner was on the decision day: under six months, a year, two years. */
 export const AGE_LIMITS = ['6m', '1y', '2y'] as const;
 
