@@ -77,7 +77,9 @@ const awardColumns = ({
     // The tender's link sits under its decision date: a column of its own did not fit the page.
     render: (row) => (
       <Stack gap="xs">
-        <Text as="span">{formatDate({ day: row.decided, locale })}</Text>
+        <Text as="span" className={row.decided === null ? 'sc-none' : undefined}>
+          {formatDate({ day: row.decided, locale })}
+        </Text>
         {row.eisUrl && <EisCell row={row} text={text} externalLabel={externalLabel} />}
       </Stack>
     ),

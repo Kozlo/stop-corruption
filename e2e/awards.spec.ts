@@ -226,6 +226,34 @@ test('a phone gets cards, each value labelled, with no sideways scroll', async (
   await context.close();
 });
 
+test('on a phone the red flags are one line that scrolls sideways, and a card has no line with only a dash', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('/lv/contracts');
+  const flags = page.getByRole('navigation', { name: 'Riska pazīmes' });
+  const tops = await flags
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(8);
+  expect(new Set(tops).size).toBe(1);
+  expect(await flags.evaluate((row) => row.scrollWidth > row.clientWidth)).toBe(true);
+
+  // Every cell is still in the page (a screen reader counts the columns), and no line a visitor
+  // can see is only a dash.
+  const cells = await page.locator('tbody td').evaluateAll((all) =>
+    all.map((cell) => ({
+      dash: cell.textContent === '—',
+      seen: cell.getBoundingClientRect().height > 1,
+    }))
+  );
+  expect(cells.some((cell) => cell.dash)).toBe(true);
+  expect(cells.filter((cell) => cell.dash && cell.seen)).toEqual([]);
+  expect(cells.filter((cell) => !cell.dash && !cell.seen)).toEqual([]);
+  await context.close();
+});
+
 test('the page says how fresh its data is, in the language of the page', async ({ page }) => {
   await page.goto('/en/contracts');
   await expect(page.getByText(/^Data up to \d{2}\/\d{2}\/\d{4}$/)).toBeVisible();

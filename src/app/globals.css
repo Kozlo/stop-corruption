@@ -17,6 +17,46 @@ body {
 }
 
 /*
+ * The red flags above the list (`awards-view`): on a phone one line that scrolls sideways, in
+ * place of eight buttons over five lines. The padding keeps a button's focus ring from being cut.
+ */
+@media (min-width: 600px) {
+  .sc-scroll-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 599px) {
+  .sc-scroll-row {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: var(--ds-space-xs);
+    margin-block: calc(var(--ds-space-xs) * -1);
+  }
+
+  .sc-scroll-row > * {
+    flex: none;
+  }
+}
+
+/*
+ * A line of a phone's card with nothing in it but a dash (`sc-none`) is out of sight: "Marks —" on
+ * most cards said nothing. Hidden as the package hides the header row there, not with
+ * `display: none`, so a screen reader still finds every cell under its own column. The width is
+ * the one at which the package's `Table` turns its rows into cards.
+ */
+@container (max-width: 40rem) {
+  .ds-table[data-density] tbody td:has(.sc-none:only-child) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/*
  * The company's turnover by year (`turnover-chart`): columns that grow from a baseline, the figure
  * above each and the year under it. One series, in the accent; a 4px rounded top, no grid.
  * The year comes first in the HTML (it is read first) and is drawn last.
