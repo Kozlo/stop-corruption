@@ -1,4 +1,10 @@
-import { createTheme, defineTheme } from '@nativefirst/ui/tokens';
+import { createTheme, defineTheme, type SchemePreference } from '@nativefirst/ui/tokens';
+
+/**
+ * The scheme every page starts in: the visitor's own setting. `next.config.ts` reads it with the
+ * theme, to let in the one `<style>` element that `UiProvider` writes from the two.
+ */
+export const SITE_SCHEME: SchemePreference = 'auto';
 
 const tealAccent = createTheme({
   name: 'site',

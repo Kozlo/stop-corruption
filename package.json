@@ -24,6 +24,7 @@
     "prepare": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
+    "@nativefirst/kit": "file:./vendor/nativefirst-kit-0.7.0.tgz",
     "@nativefirst/ui": "file:./vendor/nativefirst-ui-0.56.0.tgz",
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
