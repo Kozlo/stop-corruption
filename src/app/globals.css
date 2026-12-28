@@ -522,3 +522,13 @@ body {
     transform: rotate(-8deg) scale(1.12);
   }
 }
+
+/*
+ * The link to a tender's documents (`eis-cell`), in the date's column, which does not wrap: the
+ * link does, so the column stays as wide as a date. Its hidden name is placed from here, so it
+ * stays inside the table's own scroll frame and never widens the page.
+ */
+.sc-eis {
+  position: relative;
+  white-space: normal;
+}

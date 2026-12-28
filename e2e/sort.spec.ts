@@ -27,19 +27,34 @@ test('an order picked from the open sort list sorts at once, in place, with no b
     .toMatch(/^\d+ contracts$/);
 });
 
-test('an order typed on the closed sort field is sent when the visitor leaves the field, in place', async ({
+test('an order typed on the closed sort field brings its button, and leaves the visitor to go elsewhere', async ({
   page,
 }) => {
   await page.goto('/en/contracts?priceMin=10000');
   await waitForHydration(page);
   await page.evaluate(() => Object.assign(window, { stillTheSameDocument: true }));
 
+  // Typed, then a filter filled in instead: nothing is sent, and the text stays.
   await typeFewestBidders(page);
+  const winner = page.getByRole('searchbox', { name: 'Winner' });
+  await winner.click();
+  await winner.pressSequentially('royal', { delay: 50 });
+  await expect(winner).toHaveValue('royal');
   await expect(page).toHaveURL(/priceMin=10000$/);
-  await page.keyboard.press('Tab');
+  await winner.fill('');
 
+  await page.getByRole('button', { name: 'Sort', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/contracts\?priceMin=10000&sort=offers&direction=asc$/);
+  await expect(page.getByRole('button', { name: 'Sort', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, 'stillTheSameDocument'))).toBe(true);
+});
+
+test('a link pressed after an order was typed goes where it says', async ({ page }) => {
+  await page.goto('/en/contracts?offersMin=1');
+  await waitForHydration(page);
+  await typeFewestBidders(page);
+  await page.getByRole('link', { name: 'Clear', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/contracts$/);
 });
 
 test('the sort select works with no script: ?order= sorts, and the header shows it', async ({

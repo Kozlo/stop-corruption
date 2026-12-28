@@ -1,5 +1,6 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { FormEvent } from 'react';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { AwardsSort } from './awards-sort';
@@ -36,29 +37,36 @@ describe('AwardsSort', () => {
     expect(screen.queryByRole('button', { name: en.awards.sort.apply })).toBeNull();
   });
 
-  it('sends the form when an order typed on the closed field is left, once, and not before', async () => {
+  it('brings the button back for an order typed on the closed field, and sends nothing by itself', () => {
     const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
     render(
       <form onSubmit={onSubmit}>
         <AwardsSort text={en.awards.sort} query={query} />
-        <button type="button">after</button>
       </form>
     );
-    const field = screen.getByRole('combobox', { name: en.awards.sort.label });
-    const after = screen.getByRole('button', { name: 'after' });
     const select = document.querySelector('select[name="order"]') as HTMLSelectElement;
-    act(() => field.focus());
     fireEvent.change(select, { target: { value: 'offers-asc' } });
+    fireEvent.blur(select);
     expect(onSubmit).not.toHaveBeenCalled();
-    act(() => after.focus());
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-
-    // Leaving the field again, with nothing new chosen, sends nothing.
-    const left = vi.fn();
-    select.addEventListener('focusout', left);
-    act(() => field.focus());
-    act(() => after.focus());
-    await waitFor(() => expect(left).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: en.awards.sort.apply }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    // Back at the order the list is in, there is nothing to send.
+    fireEvent.change(select, { target: { value: 'price-asc' } });
+    expect(screen.queryByRole('button', { name: en.awards.sort.apply })).toBeNull();
+  });
+
+  it('keeps the button when an order was picked before the page had hydrated', async () => {
+    const page = document.createElement('div');
+    document.body.append(page);
+    page.innerHTML = renderToString(<AwardsSort text={en.awards.sort} query={query} />);
+    const select = page.querySelector('select[name="order"]') as HTMLSelectElement;
+    select.value = 'offers-asc';
+    const root = await act(async () =>
+      hydrateRoot(page, <AwardsSort text={en.awards.sort} query={query} />)
+    );
+    expect(page.querySelector('button[type="submit"]')?.textContent).toBe(en.awards.sort.apply);
+    act(() => root.unmount());
+    page.remove();
   });
 });
