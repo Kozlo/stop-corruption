@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { databaseAddress, describeFailure, pendingMigrations } from '@/utils/migration-run';
+import { databaseAddress, describeFailure, migrationPlan } from '@/utils/migration-run';
 
 const POOLED = 'postgresql://app:pw%24123@ep-made-up-1-pooler.eu-central-1.aws.neon.tech/shop';
 
@@ -39,6 +39,19 @@ describe('databaseAddress', () => {
     expect(read).toMatchObject({ from: '.env', host: 'second.example.com' });
   });
 
+  it.each(['postgres://a:pa\\$word@h.example.com/x', 'postgres://a:b@${PGHOST}/x'])(
+    'refuses %s in a file, which the app reads another way, and takes a $ from the shell',
+    (value) => {
+      const variables = { DATABASE_URL: value };
+      const inFile = databaseAddress({ sources: [{ name: '.env', variables, isFile: true }] });
+      expect(inFile).toEqual({
+        problem: expect.stringContaining('DATABASE_URL in .env has a "$"') as string,
+      });
+      const shell = { name: 'the shell', variables: { DATABASE_URL: 'postgres://a:p$w@h/x' } };
+      expect(databaseAddress({ sources: [shell] })).toMatchObject({ host: 'h' });
+    }
+  );
+
   it('says where it looked when there is none', () => {
     expect(addressFrom({ 'the shell': undefined, '.env': '' })).toEqual({
       problem: 'DATABASE_URL is not set (looked in: the shell, .env)',
@@ -56,7 +69,7 @@ describe('databaseAddress', () => {
   });
 });
 
-describe('pendingMigrations', () => {
+describe('migrationPlan', () => {
   const entries = [
     { tag: '0000_first', when: 100 },
     { tag: '0001_second', when: 200 },
@@ -64,11 +77,13 @@ describe('pendingMigrations', () => {
   ];
 
   it.each([
-    [null, ['0000_first', '0001_second', '0002_third']],
-    [200, ['0002_third']],
-    [300, []],
-  ])('after %s', (lastApplied, expected) => {
-    expect(pendingMigrations({ entries, lastApplied })).toEqual(expected);
+    { applied: [], pending: ['0000_first', '0001_second', '0002_third'], passedOver: [] },
+    { applied: [100, 200], pending: ['0002_third'], passedOver: [] },
+    { applied: [100, 200, 300], pending: [], passedOver: [] },
+    { applied: [100, 300], pending: [], passedOver: ['0001_second'] },
+    { applied: [200], pending: ['0002_third'], passedOver: ['0000_first'] },
+  ])('with $applied recorded', ({ applied, pending, passedOver }) => {
+    expect(migrationPlan({ entries, applied })).toEqual({ pending, passedOver });
   });
 });
 
@@ -92,6 +107,11 @@ describe('describeFailure', () => {
     const error = new Error(`cannot use ${POOLED}: pw$123 or pw%24123 is wrong`);
     const text = describeFailure({ error, url: POOLED }).join('\n');
     expect(text).toBe('cannot use …: … or … is wrong');
+  });
+
+  it('still gives the reason when the password has a bare %', () => {
+    const error = new Error('refused 100%pw');
+    expect(describeFailure({ error, url: 'postgres://a:100%pw@h/x' })).toEqual(['refused …']);
   });
 
   it('ends when an error is its own cause', () => {
