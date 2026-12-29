@@ -1,4 +1,4 @@
-/** The columns of the CSV download, in order. Their headings are in `download.columns` of every dictionary. */
+/** The columns of the CSV download, in order: a new one goes last, so that a reader by position keeps working. Their headings are in `download.columns` of every dictionary. */
 export const AWARD_CSV_COLUMNS = [
   'decided',
   'authority',
@@ -21,6 +21,8 @@ export const AWARD_CSV_COLUMNS = [
   'termDays',
   'eisUrl',
   'id',
+  'cpv',
+  'cpvName',
 ] as const;
 
 /**

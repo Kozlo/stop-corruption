@@ -29,6 +29,14 @@ describe('the one search field', () => {
   });
 });
 
+describe('the fixture filter of what was bought', () => {
+  it('keeps the rows of one main group', () => {
+    const { rows, total } = listFixtureAwards({ query: { ...ALL, cpv: '45' } });
+    expect(total).toBeGreaterThan(0);
+    expect(rows.every((row) => row.cpv?.startsWith('45'))).toBe(true);
+  });
+});
+
 describe('the fixture rows of the kind of procedure and the term', () => {
   it('give each case the kind, the mark and the term it stands for', () => {
     expect(find('KONKURSA PIEGĀDE')).toMatchObject({

@@ -123,10 +123,11 @@ const matchesMarks = ({ row, query }: { row: AwardRow; query: AwardsQuery }): bo
   (query.repeat !== true || (row.oneTender && REPEATED_PAIRS.has(pairOf(row)))) &&
   (query.split !== true || isSplitPart(row));
 
-/** The kind of buyer, the kind of procedure and the mark (`isProcedureKind` and `hasOneTender` in `awards.ts`). */
+/** The kind of buyer, the kind of procedure, what was bought and the mark (`isProcedureKind`, `isCpvGroup` and `hasOneTender` in `awards.ts`). */
 const matchesKinds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
   (query.buyerKind === undefined || row.buyerKind === query.buyerKind) &&
   (query.procedure === undefined || row.procedureKind === query.procedure) &&
+  (query.cpv === undefined || (row.cpv ?? '').startsWith(query.cpv)) &&
   (query.single !== true || row.oneTender) &&
   matchesMarks({ row, query });
 

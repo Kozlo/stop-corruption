@@ -37,6 +37,7 @@ const sourceLinks = ({
     {[
       { label: text.sources.iub, href: SOURCE_URLS.iub },
       { label: text.sources.register, href: SOURCE_URLS.register },
+      { label: text.sources.cpv, href: SOURCE_URLS.cpv },
       { label: text.sources.repo, href: REPO_URL },
     ].map(({ label, href }) => (
       <Stack as="li" key={href}>
@@ -107,6 +108,7 @@ export const AboutView = ({
           <>
             <Text>{text.what.body}</Text>
             <Text tone="secondary">{text.what.links}</Text>
+            <Text tone="secondary">{text.what.bought}</Text>
           </>
         ),
       })}

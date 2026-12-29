@@ -29,6 +29,8 @@ export const ruDownload: Dictionary['download'] = {
     termDays: 'Срок договора, дней',
     eisUrl: 'Адрес в EIS',
     id: 'Id строки на этом сайте',
+    cpv: 'Код CPV закупки',
+    cpvName: 'Название CPV',
   },
   yes: 'да',
   no: 'нет',

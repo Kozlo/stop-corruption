@@ -37,6 +37,7 @@ interface Fields {
   contractEnd?: string | null;
   legalBasis?: string | null;
   nature?: string | null;
+  cpv?: string | null;
   /** The procedure the row belongs to; default none (the notice then stands for it). */
   procedure?: number;
   /** The notice the row came from; default 1 (every row of one notice). */
@@ -95,6 +96,7 @@ export const award = (fields: Fields) => ({
   current: true,
   parties: fields.parties ?? 1,
   ...buyerOf(fields),
+  cpv: fields.cpv ?? null,
   ...factsOf(fields),
 });
 

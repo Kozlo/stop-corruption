@@ -50,6 +50,7 @@ const FILTER_FIELDS = [
   'age',
   'share',
   'procedure',
+  'cpv',
   'single',
   'limit',
   'repeat',

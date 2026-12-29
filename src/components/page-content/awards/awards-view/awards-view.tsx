@@ -21,8 +21,10 @@ import { awardsQueryToParams, exportHref, viewHref } from '@/lib/awards-query';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 import type { AwardsPage, AwardsQuery } from '@/types/award';
+import type { CpvNames } from '@/types/cpv';
 import { isFiltered, viewOf } from '@/utils/award-view';
 import { buildQueryString } from '@/utils/build-query-string';
+import { cpvGroupOptions } from '@/utils/cpv-name';
 import { formatMessage } from '@/utils/format-message';
 import type { EntityHeading } from '@/utils/entity-heading';
 import { pluralise } from '@/utils/pluralise';
@@ -218,6 +220,7 @@ export const AwardsView = ({
   views,
   download,
   externalLabel,
+  cpvNames,
   query,
   result,
   importedDay,
@@ -232,6 +235,8 @@ export const AwardsView = ({
   /** The links to the CSV download and the feed under the results. */
   download: Dictionary['download'];
   externalLabel: string;
+  /** What each CPV code is called; large, so it stays in server components. */
+  cpvNames: CpvNames;
   query: AwardsQuery;
   result: AwardsPage;
   importedDay: string | null;
@@ -275,6 +280,7 @@ export const AwardsView = ({
             key={formKey}
             text={text.filters}
             buyerKinds={text.buyerKinds}
+            cpvGroups={cpvGroupOptions({ names: cpvNames, locale })}
             query={query}
             clearHref={clearHref}
             folded={entity !== null}
@@ -298,6 +304,7 @@ export const AwardsView = ({
         <AwardsTable
           text={text.table}
           buyerKinds={text.buyerKinds}
+          cpvNames={cpvNames}
           externalLabel={externalLabel}
           locale={locale}
           rows={result.rows}

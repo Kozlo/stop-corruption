@@ -28,6 +28,16 @@ describe('GET /api/awards/csv', () => {
     expect((await response.text()).trimEnd().split('\r\n')).toHaveLength(2);
   });
 
+  it('writes the code of what was bought and its name in the language', async () => {
+    getAwardRows.mockResolvedValue([makeAwardRow({ cpv: '45233120-6' })]);
+    const last = async (lang: string) =>
+      (await (await GET(request(`?lang=${lang}`))).text()).trimEnd().split(',').slice(-2);
+    expect(await last('en')).toEqual(['45233120-6', 'Road construction works']);
+    expect((await last('lv'))[1]).toMatch(/ceļu/i);
+    // Russian has the names of the groups: the nearest one above the code.
+    expect((await last('ru')).join()).toContain('Строительство зданий и инженерных сооружений');
+  });
+
   it('sends another spelling of the address to the canonical one, reading no rows', async () => {
     const response = await GET(request('?zz=1&repeat=1'));
     expect(response.status).toBe(307);

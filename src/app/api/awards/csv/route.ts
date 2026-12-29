@@ -1,6 +1,7 @@
 import { AWARDS_EXPORT_MAX } from '@/constants/awards';
 import { awardsCsv, awardsCsvName } from '@/lib/awards-export';
 import { EXPORT_HEADERS, movedResponse, readExportRequest } from '@/lib/awards-export-request';
+import { getCpvNames } from '@/lib/cpv/cpv-names';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { getAwardRows } from '@/services/awards-export';
 import type { AwardsQuery } from '@/types/award';
@@ -20,9 +21,12 @@ const headersOf = ({ query }: { query: AwardsQuery }) => ({
 export const GET = async (request: Request): Promise<Response> => {
   const { query, locale, movedTo } = readExportRequest({ kind: 'csv', request });
   if (movedTo !== null) return movedResponse({ to: movedTo });
-  const dictionary = await getDictionary(locale);
-  const rows = await getAwardRows({ query, limit: AWARDS_EXPORT_MAX });
-  return new Response(awardsCsv({ rows, dictionary }), { headers: headersOf({ query }) });
+  const [dictionary, cpvNames, rows] = await Promise.all([
+    getDictionary(locale),
+    getCpvNames(locale),
+    getAwardRows({ query, limit: AWARDS_EXPORT_MAX }),
+  ]);
+  return new Response(awardsCsv({ rows, dictionary, cpvNames }), { headers: headersOf({ query }) });
 };
 
 /** The headers of `GET`. No rows are read (without this, Next answers with `GET`, its body dropped). */

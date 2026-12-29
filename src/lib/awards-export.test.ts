@@ -7,11 +7,17 @@ import { lv } from '@/lib/i18n/lv';
 import { makeAwardRow } from '@/test-support/award-row';
 import { BYTE_ORDER_MARK } from '@/utils/csv';
 
+const cpvNames = { '30192000': 'Office supplies' };
+
 const lines = (csv: string): string[] => csv.replace(BYTE_ORDER_MARK, '').trimEnd().split('\r\n');
 
 describe('awardsCsv', () => {
   it('writes a heading per column in the language, then a line per row', () => {
-    const csv = awardsCsv({ rows: [makeAwardRow(), makeAwardRow({ id: 'a2' })], dictionary: lv });
+    const csv = awardsCsv({
+      rows: [makeAwardRow(), makeAwardRow({ id: 'a2' })],
+      dictionary: lv,
+      cpvNames,
+    });
     const [headings, ...rows] = lines(csv);
     // A heading with a comma in it is quoted, so this counts the cells, not the commas.
     expect(headings?.match(/("[^"]*"|[^,]+)(,|$)/g)).toHaveLength(AWARD_CSV_COLUMNS.length);
@@ -21,7 +27,11 @@ describe('awardsCsv', () => {
 
   it('quotes a name with quotes, writes plain numbers and marks in words', () => {
     const [, row] = lines(
-      awardsCsv({ rows: [makeAwardRow({ price: 41999.5, atLimit: true })], dictionary: en })
+      awardsCsv({
+        rows: [makeAwardRow({ price: 41999.5, atLimit: true, cpv: '30192000-1' })],
+        dictionary: en,
+        cpvNames,
+      })
     );
     expect(row).toBe(
       [
@@ -46,6 +56,8 @@ describe('awardsCsv', () => {
         '',
         'https://eis.example/tender/1',
         'a1',
+        '30192000-1',
+        'Office supplies',
       ].join(',')
     );
   });
@@ -55,6 +67,7 @@ describe('awardsCsv', () => {
       awardsCsv({
         rows: [makeAwardRow({ winnerName: null, winnerCompanyId: null, winnerKind: 'person' })],
         dictionary: en,
+        cpvNames,
       })
     );
     expect(row).toContain(',,,private person,');

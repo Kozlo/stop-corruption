@@ -7,6 +7,8 @@ import { MarksCell } from './components/marks-cell';
 import { WinnerCell } from './components/winner-cell';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardRow, AwardSort, SortDirection } from '@/types/award';
+import type { CpvNames } from '@/types/cpv';
+import { cpvName } from '@/utils/cpv-name';
 import { formatDate } from '@/utils/format-date';
 
 const DIRECTIONS: Record<SortDirection, TableSortDirection> = {
@@ -17,6 +19,7 @@ const DIRECTIONS: Record<SortDirection, TableSortDirection> = {
 type ColumnText = {
   text: Dictionary['awards']['table'];
   buyerKinds: Dictionary['awards']['buyerKinds'];
+  cpvNames: CpvNames;
   externalLabel: string;
   locale: string;
 };
@@ -25,11 +28,14 @@ type ColumnText = {
  * The table's columns, each cell drawn by its own component, in the order a contract is read:
  * who won, from whom, for how much, against how many, its marks, and when. Each
  * figure says what it is and no more; every mark is in the one column "Marks". The
+ * kind of thing bought is a line under the buyer, who bought it, and a column of its own
+ * (`cpv`) only where the buyer's is left out: the table has no width for both. The
  * winner's registration date and turnover are on the winner's page, and both stay sorts.
  */
 const awardColumns = ({
   text,
   buyerKinds,
+  cpvNames,
   externalLabel,
   locale,
 }: ColumnText): Array<TableColumn<AwardRow>> => [
@@ -45,8 +51,26 @@ const awardColumns = ({
     header: text.authority,
     sortable: true,
     render: (row) => (
-      <BuyerCell row={row} locale={locale} kinds={buyerKinds} person={text.person} />
+      <BuyerCell
+        row={row}
+        locale={locale}
+        kinds={buyerKinds}
+        text={text}
+        bought={cpvName({ code: row.cpv, names: cpvNames })}
+      />
     ),
+  },
+  {
+    key: 'cpv',
+    header: text.cpv,
+    render: (row) => {
+      const bought = cpvName({ code: row.cpv, names: cpvNames });
+      return (
+        <Text as="span" className={bought === null ? 'sc-none' : undefined}>
+          {bought ?? '—'}
+        </Text>
+      );
+    },
   },
   {
     key: 'price',
@@ -97,7 +121,8 @@ const visibleColumns = ({
   columns: Array<TableColumn<AwardRow>>;
   hidden: Array<'winner' | 'authority'>;
 }): Array<TableColumn<AwardRow>> => {
-  const shown = columns.filter((column) => !hidden.some((key) => key === column.key));
+  const left = hidden.includes('authority') ? hidden : [...hidden, 'cpv'];
+  const shown = columns.filter((column) => !left.includes(column.key));
   if (shown.some((column) => column.rowHeader)) return shown;
   const head = shown.some((column) => column.key === 'authority') ? 'authority' : 'decided';
   return shown.map((column) => (column.key === head ? { ...column, rowHeader: true } : column));
@@ -111,6 +136,7 @@ const visibleColumns = ({
 export const AwardsTable = ({
   text,
   buyerKinds,
+  cpvNames,
   externalLabel,
   locale,
   rows,
@@ -121,6 +147,8 @@ export const AwardsTable = ({
 }: {
   text: Dictionary['awards']['table'];
   buyerKinds: Dictionary['awards']['buyerKinds'];
+  /** What each CPV code is called in the page's language. */
+  cpvNames: CpvNames;
   externalLabel: string;
   locale: string;
   rows: AwardRow[];
@@ -149,7 +177,7 @@ export const AwardsTable = ({
       })
     }
     columns={visibleColumns({
-      columns: awardColumns({ text, buyerKinds, externalLabel, locale }),
+      columns: awardColumns({ text, buyerKinds, cpvNames, externalLabel, locale }),
       hidden,
     })}
   />

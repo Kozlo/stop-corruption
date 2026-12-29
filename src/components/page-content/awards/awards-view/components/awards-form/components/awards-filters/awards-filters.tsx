@@ -9,7 +9,7 @@ import {
 } from '@nativefirst/ui';
 import { AGE_LIMITS, BUYER_KINDS, PROCEDURE_KINDS, SHARE_LIMITS } from '@/constants/awards';
 import type { Dictionary } from '@/lib/i18n/dictionary';
-import type { AwardsQuery } from '@/types/award';
+import type { AwardsQuery, CpvGroup } from '@/types/award';
 
 const ACTIVE_FIELDS = [
   'name',
@@ -25,6 +25,7 @@ const ACTIVE_FIELDS = [
   'to',
   'buyerKind',
   'procedure',
+  'cpv',
   'single',
   'limit',
   'repeat',
@@ -33,6 +34,25 @@ const ACTIVE_FIELDS = [
 
 const text = (value: boolean | number | string | undefined): string =>
   value === undefined || value === false ? '' : value.toString();
+
+/** What was bought, by the main groups of the EU's vocabulary (the first two digits of a CPV code). */
+const boughtField = ({
+  labels,
+  cpvGroups,
+  query,
+}: {
+  labels: Dictionary['awards']['filters'];
+  cpvGroups: Array<{ value: CpvGroup; label: string }>;
+  query: AwardsQuery;
+}) => (
+  <Select
+    label={labels.cpv}
+    name="cpv"
+    placeholder={labels.anyCpv}
+    defaultValue={query.cpv}
+    options={cpvGroups}
+  />
+);
 
 /** The kind of procedure and the mark "one tender in a competition": in the main fields, not under "More filters", so an active one is seen. */
 const procedureFields = ({
@@ -119,12 +139,15 @@ const moreFields = ({
 export const AwardsFilters = ({
   text: labels,
   buyerKinds,
+  cpvGroups,
   query,
   clearHref,
   folded = false,
 }: {
   text: Dictionary['awards']['filters'];
   buyerKinds: Dictionary['awards']['buyerKinds'];
+  /** The main groups of what is bought, with their names, in the order they are listed. */
+  cpvGroups: Array<{ value: CpvGroup; label: string }>;
   query: AwardsQuery;
   clearHref: string;
   folded?: boolean;
@@ -165,6 +188,7 @@ export const AwardsFilters = ({
         defaultValue={query.authority}
       />
       <TextField label={labels.winner} name="winner" type="search" defaultValue={query.winner} />
+      {boughtField({ labels, cpvGroups, query })}
       <RangeField
         label={labels.price}
         min={0}

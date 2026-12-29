@@ -5,6 +5,8 @@ import { en } from '@/lib/i18n/en';
 import { makeAwardRow } from '@/test-support/award-row';
 import type { AwardRow, AwardSort, SortDirection } from '@/types/award';
 
+const cpvNames = { '30000000': 'Office machines', '30192000': 'Office supplies' };
+
 const renderTable = ({
   rows,
   sort = 'decided',
@@ -20,6 +22,7 @@ const renderTable = ({
     <AwardsTable
       text={en.awards.table}
       buyerKinds={en.awards.buyerKinds}
+      cpvNames={cpvNames}
       externalLabel="opens in a new tab"
       locale="en"
       rows={rows}
@@ -45,6 +48,22 @@ describe('AwardsTable', () => {
     expect(rows).toHaveLength(3);
     expect(within(rows[1] as HTMLElement).getByText('SIA "Paraugs"')).toBeTruthy();
     expect(within(rows[2] as HTMLElement).getByText('Parauga GmbH')).toBeTruthy();
+  });
+
+  it('says under the buyer what was bought, and nothing where the notice does not', () => {
+    renderTable({
+      rows: [makeAwardRow({ cpv: '30192000-1' }), makeAwardRow({ id: 'a2', cpv: null })],
+    });
+    const [head, first, second] = screen.getAllByRole('row') as HTMLElement[];
+    expect(within(first as HTMLElement).getByText('Procurement: Office supplies')).toBeTruthy();
+    expect(within(second as HTMLElement).queryByText(/Procurement/)).toBeNull();
+    expect(within(head as HTMLElement).queryByText(en.awards.table.cpv)).toBeNull();
+  });
+
+  it('gives what was bought its own column where the buyer’s is left out', () => {
+    renderTable({ rows: [makeAwardRow({ cpv: '30192000-1' })], hidden: ['authority'] });
+    expect(screen.getByRole('columnheader', { name: en.awards.table.cpv })).toBeTruthy();
+    expect(screen.getByRole('cell', { name: 'Office supplies' })).toBeTruthy();
   });
 
   it('puts the buyer, the winner, the price and the tender link of an award in its row', () => {
