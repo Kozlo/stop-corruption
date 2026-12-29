@@ -5,19 +5,20 @@ body {
 }
 
 /*
- * The logo's own colours (`site-logo`), the same in both schemes: a teal a step darker than the
- * main button, so that the flag's coral stands out on it (3:1). The tab icons hold the same three.
+ * The logo's own colours (`site-logo`), the same in both schemes. The tile's thin edge parts it from
+ * the page in the dark scheme, which is nearly as dark. The tab icons hold the same colours.
  */
 .sc-logo__tile {
-  fill: #006875;
+  fill: #0c1a1d;
+  stroke: #3d484a;
 }
 
-.sc-logo__pole {
+.sc-logo__eyes {
+  fill: #ff4436;
+}
+
+.sc-logo__face {
   fill: #fff;
-}
-
-.sc-logo__flag {
-  fill: #ff9472;
 }
 
 /*
