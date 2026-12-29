@@ -140,7 +140,7 @@ It proves the SQL, not Neon's server (its version, limits, timeouts).
 `02-guides/migrating-to-cache-components.md`). Every page is prerendered at build time
 as a static shell, and what depends on the request or on data that is not cached streams in
 behind a `Suspense` boundary. `yarn build:check` prints `◐` for `/[locale]` (`/lv`, `/en`,
-`/ru`: the home page, whose figures stream in), for `/[locale]/contracts` (the list), for
+`/ru`: the home page, whose figures stream in), for `/[locale]/contracts` (the list) and `/[locale]/contracts/of` (one company's or buyer's), for
 `/[locale]/flags` (its counts stream in) and for `/[locale]/[...rest]`, `ƒ` for `/api/awards/csv`, `/api/awards/feed`, `/api/import`, `/api/reports` and `/unknown-address`, `○` for
 robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no shell.
 
@@ -226,10 +226,15 @@ view()` exists, so nothing is ever hidden for a browser or visitor that runs non
   `registrationNumber`, as the import does; a bad value, and a personal code, is ignored), it is
   applied by `exactly` in `awards.ts` and its fixture copy, and it is
   not a field of the form: `AwardsFilters` keeps it as a hidden input outside `ACTIVE_FIELDS`, so
-  changing another filter keeps it, and Clear (a plain link to the list) drops it. A link to the
+  changing another filter keeps it, and so does Clear; "All contracts" above the title leads out. A link to the
   view is made with `awardsQueryToParams`. The view's addresses, like
-  every address of the list with a query, are kept from crawlers in `robots.ts`, not by the page's metadata: `generateMetadata` reads no `searchParams`, which would
-  take the title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
+  every address of the list with a query, are kept from crawlers in `robots.ts` (the robots that draw a shared link's preview are let in).
+  **It is drawn by a route of its own**, `contracts/of/page.tsx`: `src/proxy.ts` rewrites
+  `/lv/contracts?winnerId=…` to it, and the visitor's address stays the list's. Its
+  `generateMetadata` reads `searchParams`, so its title is the name; the list's own page reads none
+  there, which would take its title out of the shell (`e2e/prerendered-shell.spec.ts` checks it).
+  Both draw `contracts/awards-list.tsx`. There the ready-made views are left out and the filter is
+  folded (`AwardsFilters`, `folded`), so that the contracts follow the summary.
 - **The CSV download and the feed** (`/api/awards/csv`, `/api/awards/feed`): the list's own
   parameters plus `lang=`, parsed by `parseAwardsQuery`, read through `getAwardRows`
   (`src/services/awards-export.ts`, cached as the list is), written by `src/lib/awards-export.ts`.

@@ -411,8 +411,9 @@ panel fails (and every day of the import), until it is applied.
 - The company panel has no link to the register's own search: no stable
   address by registration number was found. Search engines are kept off every
   address of the list with a query by `robots.txt`, the per-company and per-buyer
-  ones among them, and those addresses have the list's own title. The plain
-  list is indexed.
+  ones among them; the robots that draw the preview of a shared link are let in,
+  and find the company's or the buyer's name in the title. The plain list is
+  indexed.
 - After choosing a language from the menu with the keyboard, focus is on the
   page body: it is lost in the navigation.
 

@@ -60,6 +60,10 @@ const FILTER_FIELDS = [
 const setValue = (value: boolean | number | string | undefined): string | undefined =>
   value === undefined || value === '' || value === false ? undefined : String(value);
 
+/** Whether the query narrows the list by anything but whose contracts it asks for (the exact ids). */
+export const isFiltered = ({ query }: { query: AwardsQuery }): boolean =>
+  FILTER_FIELDS.some((field) => setValue(query[field]) !== undefined);
+
 /** The view whose filters the query has, exactly (the order, the page and the exact ids aside), or null. */
 export const viewOf = ({ query }: { query: AwardsQuery }): AwardViewId | null =>
   AWARD_VIEW_IDS.find((id) =>

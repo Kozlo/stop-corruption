@@ -1,7 +1,7 @@
 import 'server-only';
-import { and, count, desc, eq, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNotNull, sql } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
-import { AWARDS_CACHE_TAG, PANEL_REPORTS_SHOWN } from '@/constants/awards';
+import { AWARDS_CACHE_TAG, PANEL_REPORTS_SHOWN, TOP_WINNERS_SHOWN } from '@/constants/awards';
 import { getDb, type Database } from '@/lib/db';
 import { companies, companyReports, awards } from '@/lib/schema';
 import { COUNTED_COMPETITION, LISTED, ONE_TENDER } from '@/services/awards';
@@ -67,6 +67,9 @@ export const loadWinnerPanel = async ({
 
 const NO_BUYER = { name: null, contracts: 0, winners: 0, withOffers: 0, singleOffer: 0 };
 
+/** A winner is its number, or its name when it has none (a foreign company); null for a private person. */
+const WINNER = sql<string>`coalesce(${awards.winnerCompanyId}, ${awards.winnerName})`;
+
 /**
  * A row's lot: the first two parts of its id (`<notice>:<lot>:<contract>:<winner>:<party index>`).
  * A lot won by a group has a row for each party; the buyer's counts take it once.
@@ -75,8 +78,7 @@ const LOT = sql`(split_part(${awards.id}, ':', 1) || ':' || split_part(${awards.
 
 /**
  * One buyer: how many rows the list holds for the number, how many distinct
- * winners (a winner is its number, or its name when it has none, as a foreign
- * company has; a private person has neither and is not counted), and, of its
+ * winners (`WINNER`; a private person is not counted), and, of its
  * competitions that are not a framework (`COUNTED_COMPETITION`), how many
  * state a number of tenders and how many of those state one (`ONE_TENDER`, the
  * row's mark). That is the Procurement Monitoring Bureau's own definition:
@@ -84,7 +86,8 @@ const LOT = sql`(split_part(${awards.id}, ':', 1) || ':' || split_part(${awards.
  * procedure type are left out, so the share and the mark leave out the same
  * rows. The two counts are of distinct lots (`LOT`), not rows: a lot won by a
  * group of three is one competition. The row's mark and the list's filters
- * stay per row.
+ * stay per row. Then who won from it most often: rows again, so each number is
+ * what the list of the two holds, and only winners with more than one.
  */
 export const loadBuyerPanel = async ({
   db,
@@ -93,23 +96,37 @@ export const loadBuyerPanel = async ({
   db: Database;
   authorityId: string;
 }): Promise<BuyerFacts> => {
-  const [found] = await db
-    .select({
-      contracts: count(),
-      winners:
-        sql<number>`count(distinct coalesce(${awards.winnerCompanyId}, ${awards.winnerName}))`.mapWith(
+  const mine = and(LISTED, eq(awards.authorityId, authorityId));
+  const [counted, topWinners] = await db.batch([
+    db
+      .select({
+        contracts: count(),
+        winners: sql<number>`count(distinct ${WINNER})`.mapWith(Number),
+        name: latest({ column: awards.authorityName }),
+        withOffers:
+          sql<number>`count(distinct ${LOT}) filter (where ${COUNTED_COMPETITION} and ${awards.offers} is not null)`.mapWith(
+            Number
+          ),
+        singleOffer: sql<number>`count(distinct ${LOT}) filter (where ${ONE_TENDER})`.mapWith(
           Number
         ),
-      name: latest({ column: awards.authorityName }),
-      withOffers:
-        sql<number>`count(distinct ${LOT}) filter (where ${COUNTED_COMPETITION} and ${awards.offers} is not null)`.mapWith(
-          Number
-        ),
-      singleOffer: sql<number>`count(distinct ${LOT}) filter (where ${ONE_TENDER})`.mapWith(Number),
-    })
-    .from(awards)
-    .where(and(LISTED, eq(awards.authorityId, authorityId)));
-  return { authorityId, ...(found ?? NO_BUYER) };
+      })
+      .from(awards)
+      .where(mine),
+    db
+      .select({
+        companyId: awards.winnerCompanyId,
+        name: latest({ column: awards.winnerName }),
+        contracts: count(),
+      })
+      .from(awards)
+      .where(and(mine, isNotNull(WINNER)))
+      .groupBy(awards.winnerCompanyId, WINNER)
+      .having(gt(count(), 1))
+      .orderBy(desc(count()), WINNER)
+      .limit(TOP_WINNERS_SHOWN),
+  ]);
+  return { authorityId, ...(counted[0] ?? NO_BUYER), topWinners };
 };
 
 /**
@@ -142,4 +159,19 @@ export const getBuyerPanel = async ({
     return fixtureBuyerPanel({ authorityId });
   }
   return loadBuyerPanel({ db: getDb(), authorityId });
+};
+
+/** What the page says about the company and the buyer its address asks for; null for one it does not. */
+export const getEntityPanels = async ({
+  winnerId,
+  authorityId,
+}: {
+  winnerId: string | undefined;
+  authorityId: string | undefined;
+}): Promise<{ winner: WinnerFacts | null; buyer: BuyerFacts | null }> => {
+  const [winner, buyer] = await Promise.all([
+    winnerId === undefined ? null : getWinnerPanel({ winnerId }),
+    authorityId === undefined ? null : getBuyerPanel({ authorityId }),
+  ]);
+  return { winner, buyer };
 };

@@ -21,7 +21,7 @@ import { awardsQueryToParams, exportHref, viewHref } from '@/lib/awards-query';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { Locale } from '@/lib/i18n/locales';
 import type { AwardsPage, AwardsQuery } from '@/types/award';
-import { viewOf } from '@/utils/award-view';
+import { isFiltered, viewOf } from '@/utils/award-view';
 import { buildQueryString } from '@/utils/build-query-string';
 import { formatMessage } from '@/utils/format-message';
 import type { EntityHeading } from '@/utils/entity-heading';
@@ -45,17 +45,31 @@ const entityBreadcrumbs = ({
   />
 );
 
-const emptyState = ({ text, basePath }: { text: Dictionary['awards']; basePath: string }) => (
-  <EmptyState
-    title={text.empty.title}
-    description={text.empty.description}
-    action={
-      <Button variant="secondary" href={basePath}>
-        {text.filters.clear}
-      </Button>
-    }
-  />
-);
+/** Nothing found: Clear, or the way to all contracts where Clear would lead to this same page. */
+const emptyState = ({
+  text,
+  query,
+  basePath,
+  clearHref,
+}: {
+  text: Dictionary['awards'];
+  query: AwardsQuery;
+  basePath: string;
+  clearHref: string;
+}) => {
+  const filtered = isFiltered({ query });
+  return (
+    <EmptyState
+      title={text.empty.title}
+      description={filtered ? text.empty.description : undefined}
+      action={
+        <Button variant="secondary" href={filtered ? clearHref : basePath}>
+          {filtered ? text.filters.clear : text.entity.all}
+        </Button>
+      }
+    />
+  );
+};
 
 /**
  * Above the list: when its filters are exactly one ready-made view's, why that
@@ -74,6 +88,8 @@ const viewNote = ({
   basePath: string;
   locale: string;
 }) => {
+  // One company's or buyer's page stands by itself: a view would lead away to every contract.
+  if (query.winnerId !== undefined || query.authorityId !== undefined) return null;
   const id = viewOf({ query });
   const viewsHref = `/${locale}/flags`;
   if (id === null) {
@@ -222,11 +238,14 @@ export const AwardsView = ({
   today: string;
   /** The page's title and description when the address asks for one winner or buyer (or both). */
   entity: EntityHeading | null;
-  /** What the page says about that winner or buyer: under the title, above the filters. */
+  /** What the page says about that winner or buyer: under the title, right above its contracts. */
   panel: ReactNode;
 }) => {
   const basePath = listPath({ locale });
   const params = awardsQueryToParams(query);
+  // Clear drops the filters, not whose contracts these are: "All contracts" above the title does that.
+  const { winnerId, authorityId } = query;
+  const clearHref = `${basePath}${buildQueryString({ params: { winnerId, authorityId } })}`;
   // The fields are uncontrolled: a new key per query makes them show it again after Clear or Back.
   const formKey = JSON.stringify(params);
   return (
@@ -237,7 +256,6 @@ export const AwardsView = ({
         breadcrumbs={entity && entityBreadcrumbs({ text, basePath, title: entity.title })}
         banner={
           <Stack gap="lg">
-            {entity && panel}
             <IntroFacts
               day={importedDay}
               today={today}
@@ -246,6 +264,7 @@ export const AwardsView = ({
               aboutHref={`/${locale}/about`}
             />
             {viewNote({ query, views, basePath, locale })}
+            {entity && panel}
           </Stack>
         }
         resultsLabel={text.resultsLabel}
@@ -257,7 +276,8 @@ export const AwardsView = ({
             text={text.filters}
             buyerKinds={text.buyerKinds}
             query={query}
-            clearHref={basePath}
+            clearHref={clearHref}
+            folded={entity !== null}
           />
         }
         toolbar={
@@ -272,7 +292,7 @@ export const AwardsView = ({
             <AwardsSort key={formKey} text={text.sort} query={query} />
           </ListToolbar>
         }
-        empty={emptyState({ text, basePath })}
+        empty={emptyState({ text, query, basePath, clearHref })}
         pagination={listEnd({ text, download, basePath, params, query, locale, result })}
       >
         <AwardsTable

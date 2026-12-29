@@ -84,6 +84,8 @@ export const en = {
       howToRead: 'How to read the marks',
     },
     filters: {
+      /** The folded filter's heading on a company's or a buyer's page. */
+      fold: 'Filter these contracts',
       label: 'Filters',
       // The home page's search, shown in the list while it is set.
       name: 'Company or buyer',
@@ -255,6 +257,11 @@ export const en = {
         oneTenderNone: 'No competition states a number of tenders.',
         oneTenderNote:
           'This share is counted over competitions that are not framework agreements and that state a number of tenders: the same rows the “one tender” mark is given to. Direct awards, framework agreements and rows with no procedure type are not in it.',
+        top: {
+          title: 'Wins most often',
+          winner: 'Company',
+          contracts: 'Contracts',
+        },
         empty: 'The list holds no contracts for number {id}.',
       },
     },

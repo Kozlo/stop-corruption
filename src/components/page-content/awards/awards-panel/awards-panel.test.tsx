@@ -20,6 +20,7 @@ const buyer: BuyerFacts = {
   winners: 1,
   withOffers: 0,
   singleOffer: 0,
+  topWinners: [],
 };
 
 const view = (props: { winner: WinnerFacts | null; buyer: BuyerFacts | null }) =>

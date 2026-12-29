@@ -157,6 +157,39 @@ describe('AwardsView', () => {
     expect(next.getAttribute('href')).toContain('winnerId=40000000001');
   });
 
+  it('leaves the ready-made views out of one buyer’s page, folds the filter, and Clear keeps the buyer', () => {
+    const entity = { title: 'Buyer', description: 'One' };
+    const withQuery = { ...query, winner: '', authorityId: '90000000001' };
+    renderView({ result: page({ rows: [makeRow('a')] }), entity, withQuery });
+    expect(screen.queryByRole('navigation', { name: en.views.title })).toBeNull();
+    const fold = screen.getByRole('button', { name: en.awards.filters.fold });
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText(en.awards.filters.clear).closest('a')?.getAttribute('href')).toBe(
+      '/en/contracts?authorityId=90000000001'
+    );
+  });
+
+  it('leads from a company with no contracts to all of them, where Clear would lead nowhere', () => {
+    const entity = { title: '40999999999', description: 'One' };
+    const withQuery = { ...query, winner: '', winnerId: '40999999999' };
+    renderView({ result: page({ rows: [] }), entity, withQuery });
+    const links = screen.getAllByRole('link', { name: en.awards.entity.all });
+    // The one above the title and the one in the empty list.
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/en/contracts',
+      '/en/contracts',
+    ]);
+    expect(screen.queryByText(en.awards.empty.description)).toBeNull();
+  });
+
+  it('opens the folded filter, and counts, when a filter is set', () => {
+    const entity = { title: 'Buyer', description: 'One' };
+    const withQuery = { ...query, authorityId: '90000000001' };
+    renderView({ result: page({ rows: [makeRow('a')] }), entity, withQuery });
+    const fold = screen.getByRole('button', { name: `${en.awards.filters.fold} (1)` });
+    expect(fold.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('has no hidden ids when none is set, and "Clear" goes to the list with none', () => {
     const { container } = renderView({ result: page({ rows: [makeRow('a')] }) });
     expect(container.querySelector('input[type="hidden"]')).toBeNull();

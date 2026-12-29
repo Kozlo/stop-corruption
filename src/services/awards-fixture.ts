@@ -11,6 +11,7 @@ import {
 import { FIXTURE_LOT_FRAMEWORKS } from '@/services/awards-fixture-row';
 import { FIXTURE_REPORTS, FIXTURE_ROWS, FIXTURE_TERMINATED } from '@/services/awards-fixture-rows';
 import { FIXTURE_SMALL_PROCUREMENTS } from '@/services/awards-fixture-split';
+import { topWinnersOf } from '@/services/awards-fixture-top';
 import type {
   AgeLimit,
   AwardRow,
@@ -287,5 +288,6 @@ export const fixtureBuyerPanel = ({ authorityId }: { authorityId: string }): Buy
     // Distinct lots, as `loadBuyerPanel` counts them.
     withOffers: new Set(stated.map(lotOf)).size,
     singleOffer: new Set(rows.filter((row) => row.oneTender).map(lotOf)).size,
+    topWinners: topWinnersOf({ rows }),
   };
 };

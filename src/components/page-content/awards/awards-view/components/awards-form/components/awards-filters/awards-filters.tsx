@@ -1,4 +1,12 @@
-import { Button, Checkbox, FilterPanel, RangeField, Select, TextField } from '@nativefirst/ui';
+import {
+  Accordion,
+  Button,
+  Checkbox,
+  FilterPanel,
+  RangeField,
+  Select,
+  TextField,
+} from '@nativefirst/ui';
 import { AGE_LIMITS, BUYER_KINDS, PROCEDURE_KINDS, SHARE_LIMITS } from '@/constants/awards';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import type { AwardsQuery } from '@/types/award';
@@ -103,78 +111,101 @@ const moreFields = ({
   </>
 );
 
-/** The fields of the list's GET form: what is in the address is what they show. */
+/**
+ * The fields of the list's GET form: what is in the address is what they show. `folded` puts them
+ * under one line that opens, on the page of one company or buyer, whose few contracts come first;
+ * it starts open when a filter is set, so that an active one is seen.
+ */
 export const AwardsFilters = ({
   text: labels,
   buyerKinds,
   query,
   clearHref,
+  folded = false,
 }: {
   text: Dictionary['awards']['filters'];
   buyerKinds: Dictionary['awards']['buyerKinds'];
   query: AwardsQuery;
   clearHref: string;
-}) => (
-  <FilterPanel
-    label={labels.label}
-    activeCount={ACTIVE_FIELDS.filter((field) => text(query[field]) !== '').length}
-    actions={
-      <>
-        <Button variant="ghost" href={clearHref}>
-          {labels.clear}
-        </Button>
-        <Button type="submit">{labels.submit}</Button>
-      </>
-    }
-    moreLabel={labels.more}
-    more={moreFields({ labels, buyerKinds, query })}
-  >
-    {/* Not fields of the form: kept so that changing another filter keeps the winner or the buyer. Clear drops them. */}
-    {query.winnerId !== undefined && <input type="hidden" name="winnerId" value={query.winnerId} />}
-    {query.authorityId !== undefined && (
-      <input type="hidden" name="authorityId" value={query.authorityId} />
-    )}
-    {/* From the home page's search: shown while it is set, so that it is seen and can be changed. */}
-    {query.name !== undefined && (
-      <TextField label={labels.name} name="name" type="search" defaultValue={query.name} />
-    )}
-    <TextField
-      label={labels.authority}
-      name="authority"
-      type="search"
-      defaultValue={query.authority}
-    />
-    <TextField label={labels.winner} name="winner" type="search" defaultValue={query.winner} />
-    <RangeField
-      label={labels.price}
-      min={0}
-      from={{
-        name: 'priceMin',
-        label: labels.priceMin,
-        defaultValue: text(query.priceMin),
-        placeholder: labels.rangeFrom,
-      }}
-      to={{
-        name: 'priceMax',
-        label: labels.priceMax,
-        defaultValue: text(query.priceMax),
-        placeholder: labels.rangeTo,
-      }}
-    />
-    <Select
-      label={labels.age}
-      name="age"
-      placeholder={labels.anyAge}
-      defaultValue={query.age}
-      options={AGE_LIMITS.map((value) => ({ value, label: labels.ages[value] }))}
-    />
-    <Select
-      label={labels.share}
-      name="share"
-      placeholder={labels.anyShare}
-      defaultValue={query.share}
-      options={SHARE_LIMITS.map((value) => ({ value, label: labels.shares[value] }))}
-    />
-    {procedureFields({ labels, query })}
-  </FilterPanel>
-);
+  folded?: boolean;
+}) => {
+  const active = ACTIVE_FIELDS.filter((field) => text(query[field]) !== '').length;
+  const panel = (
+    <FilterPanel
+      label={labels.label}
+      activeCount={active}
+      collapse={folded ? 'never' : 'phone'}
+      surface={folded ? 'none' : 'card'}
+      actions={
+        <>
+          <Button variant="ghost" href={clearHref}>
+            {labels.clear}
+          </Button>
+          <Button type="submit">{labels.submit}</Button>
+        </>
+      }
+      moreLabel={labels.more}
+      more={moreFields({ labels, buyerKinds, query })}
+    >
+      {/* Not fields of the form: kept so that changing another filter keeps the winner or the buyer. Clear keeps them too (`clearHref`). */}
+      {query.winnerId !== undefined && (
+        <input type="hidden" name="winnerId" value={query.winnerId} />
+      )}
+      {query.authorityId !== undefined && (
+        <input type="hidden" name="authorityId" value={query.authorityId} />
+      )}
+      {/* From the home page's search: shown while it is set, so that it is seen and can be changed. */}
+      {query.name !== undefined && (
+        <TextField label={labels.name} name="name" type="search" defaultValue={query.name} />
+      )}
+      <TextField
+        label={labels.authority}
+        name="authority"
+        type="search"
+        defaultValue={query.authority}
+      />
+      <TextField label={labels.winner} name="winner" type="search" defaultValue={query.winner} />
+      <RangeField
+        label={labels.price}
+        min={0}
+        from={{
+          name: 'priceMin',
+          label: labels.priceMin,
+          defaultValue: text(query.priceMin),
+          placeholder: labels.rangeFrom,
+        }}
+        to={{
+          name: 'priceMax',
+          label: labels.priceMax,
+          defaultValue: text(query.priceMax),
+          placeholder: labels.rangeTo,
+        }}
+      />
+      <Select
+        label={labels.age}
+        name="age"
+        placeholder={labels.anyAge}
+        defaultValue={query.age}
+        options={AGE_LIMITS.map((value) => ({ value, label: labels.ages[value] }))}
+      />
+      <Select
+        label={labels.share}
+        name="share"
+        placeholder={labels.anyShare}
+        defaultValue={query.share}
+        options={SHARE_LIMITS.map((value) => ({ value, label: labels.shares[value] }))}
+      />
+      {procedureFields({ labels, query })}
+    </FilterPanel>
+  );
+  if (!folded) return panel;
+  return (
+    <Accordion
+      title={active === 0 ? labels.fold : `${labels.fold} (${active})`}
+      headingLevel={2}
+      defaultExpanded={active > 0}
+    >
+      {panel}
+    </Accordion>
+  );
+};
