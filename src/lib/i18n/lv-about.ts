@@ -25,6 +25,8 @@ export const lvAbout: Dictionary['about'] = {
     body: 'Visi līgumu piešķiršanas rezultāti, ko Iepirkumu uzraudzības birojs publicējis kopš 2023. gada 25. oktobra, pa rindai katram uzvarētājam katrā iepirkuma daļā, ar Uzņēmumu reģistra datiem. Atjauno katru nakti.',
     links:
       'Uzvarētāja vai pasūtītāja nosaukums sarakstā atver tā lapu ar visiem tā līgumiem un skaitļiem.',
+    titles:
+      'Zem pasūtītāja nosaukuma ir arī līguma nosaukums, kā to uzrakstījis pasūtītājs. Ja nosaukums neko nepasaka (“Līgums Nr. 5”), tā vietā ir iepirkuma daļas nosaukums. Līgumam, ko ieguvusi vai pasūtījusi privātpersona, nosaukumu nerādām, jo tajā reizēm ir minēts cilvēka vārds.',
     bought:
       'Iepirkuma priekšmets zem pasūtītāja nosaukuma ir visa paziņojuma galvenais kods (CPV). Paziņojumā par iepirkumu vairākās daļās tas ir viens visām daļām, tāpēc līgums par vienu daļu var būt par ko citu.',
   },
@@ -108,7 +110,8 @@ export const lvAbout: Dictionary['about'] = {
       kinds: 'Divu veidu iepirkumu līdz 2025. gada beigām (redzams laika joslā augstāk).',
       before: 'Nekā, kas publicēts pirms 2023. gada 25. oktobra.',
       bidders: 'Ziņu par to, kas vēl iesniedza piedāvājumu: paziņojumos minēti tikai uzvarētāji.',
-      people: 'Īpašnieku un valdes locekļu: šī vietne nenosauc nevienu fizisku personu.',
+      people:
+        'Īpašnieku un valdes locekļu: paziņojumos viņu nav. Arī fizisku personu, kas ieguvusi vai pasūtījusi līgumu, šī vietne nenosauc.',
       reports:
         'Gada pārskata aptuveni vienam uzvarētājam no divdesmit (ārvalstu uzņēmumi, zemnieku saimniecības, individuālie komersanti, publiskās iestādes).',
     },

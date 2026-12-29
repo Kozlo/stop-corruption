@@ -25,6 +25,7 @@ import { isLongTerm, yearPart } from '@/utils/contract-term';
 import { isCountedCompetition } from '@/utils/procedure-kind';
 import { toNameSearch } from '@/utils/name-search';
 import { toSearchText } from '@/utils/search-text';
+import { titleWords } from '@/utils/title-words';
 
 const AGE_DAYS: Record<AgeLimit, number> = { '6m': 183, '1y': 365, '2y': 730 };
 
@@ -139,14 +140,21 @@ const matchesIds = ({ row, query }: { row: AwardRow; query: AwardsQuery }): bool
 const youngEnough = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
   query.age === undefined || (row.ageDays !== null && row.ageDays < AGE_DAYS[query.age]);
 
-/** The text in either name (`namesEither` in `awards.ts`). */
-const matchesName = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+/** Every word typed is in the title (`titleHas` in `awards.ts`). */
+const matchesTitle = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  titleWords({ text: query.title ?? '' }).every((word) =>
+    toSearchText({ text: row.title ?? '' }).includes(word)
+  );
+
+/** The words searched for: in either name (`namesEither` in `awards.ts`), in one of them, in the title. */
+const matchesWords = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
+  includes({ value: row.authorityName, text: query.authority }) &&
+  includes({ value: row.winnerName, text: query.winner }) &&
+  matchesTitle({ row, query }) &&
   [row.authorityName, row.winnerName].some((value) => includes({ value, text: query.name ?? '' }));
 
 const matches = ({ row, query }: { row: AwardRow; query: AwardsQuery }): boolean =>
-  matchesName({ row, query }) &&
-  includes({ value: row.authorityName, text: query.authority }) &&
-  includes({ value: row.winnerName, text: query.winner }) &&
+  matchesWords({ row, query }) &&
   within({ value: row.price, min: query.priceMin, max: query.priceMax }) &&
   within({ value: row.offers, min: query.offersMin, max: query.offersMax }) &&
   within({ value: row.decided, min: query.from, max: query.to }) &&

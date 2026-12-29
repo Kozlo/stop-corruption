@@ -61,9 +61,34 @@ describe('AwardsTable', () => {
   });
 
   it('gives what was bought its own column where the buyer’s is left out', () => {
-    renderTable({ rows: [makeAwardRow({ cpv: '30192000-1' })], hidden: ['authority'] });
+    renderTable({
+      rows: [makeAwardRow({ title: 'Papīra piegāde', cpv: '30192000-1' })],
+      hidden: ['authority'],
+    });
     expect(screen.getByRole('columnheader', { name: en.awards.table.cpv })).toBeTruthy();
-    expect(screen.getByRole('cell', { name: 'Office supplies' })).toBeTruthy();
+    expect(
+      screen.getByRole('cell', { name: /^Papīra piegāde\s*Procurement: Office supplies$/ })
+    ).toBeTruthy();
+  });
+
+  it('says under the buyer what the contract is for, then the kind of thing', () => {
+    const { container } = renderTable({
+      rows: [
+        makeAwardRow({ title: 'Papīra piegāde', cpv: '30192000-1' }),
+        makeAwardRow({ id: 'a2', title: 'Papīra piegāde' }),
+        makeAwardRow({ id: 'a3', cpv: '30192000-1' }),
+        makeAwardRow({ id: 'a4' }),
+      ],
+    });
+    const buyers = [...container.querySelectorAll('tbody tr')].map(
+      (row) => row.children[1]?.textContent
+    );
+    expect(buyers).toEqual([
+      'Parauga pašvaldībaPapīra piegādeProcurement: Office supplies',
+      'Parauga pašvaldībaPapīra piegāde',
+      'Parauga pašvaldībaProcurement: Office supplies',
+      'Parauga pašvaldība',
+    ]);
   });
 
   it('puts the buyer, the winner, the price and the tender link of an award in its row', () => {

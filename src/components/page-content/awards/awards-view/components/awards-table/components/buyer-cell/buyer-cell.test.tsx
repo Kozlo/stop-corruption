@@ -46,9 +46,7 @@ describe('BuyerCell', () => {
         bought="Office supplies"
       />
     );
-    expect(container.textContent).toBe(
-      `VSIA "Paraugs"Procurement: Office supplies${kinds.project}`
-    );
+    expect(container.textContent).toBe(`VSIA "Paraugs"Office supplies${kinds.project}`);
   });
 
   it('calls a buyer with no name a private person', () => {

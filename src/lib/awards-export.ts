@@ -51,6 +51,7 @@ const cellsOf = ({
     id: row.id,
     cpv: row.cpv,
     cpvName: cpvName({ code: row.cpv, names: cpvNames }),
+    title: row.title,
   };
 };
 
@@ -95,6 +96,9 @@ const entryOf = ({
   const text = dictionary.download;
   const winner = row.winnerName ?? text.winnerKinds[row.winnerKind];
   const summary = [
+    row.title === null
+      ? null
+      : formatMessage({ template: text.entrySubject, values: { title: row.title } }),
     row.price === null
       ? null
       : formatMessage({

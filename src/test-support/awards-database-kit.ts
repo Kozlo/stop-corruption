@@ -1,6 +1,7 @@
 import type { Database } from '@/lib/db';
 import { countAwards, selectAwardsPage } from '@/services/awards';
 import type { AwardRow, AwardsQuery } from '@/types/award';
+import { toSearchText } from '@/utils/search-text';
 
 // The list's SQL on a real Postgres (PGlite), through Neon's own driver:
 // `test-database.ts` says how, and what that does not prove. The companies are made up
@@ -38,6 +39,8 @@ interface Fields {
   legalBasis?: string | null;
   nature?: string | null;
   cpv?: string | null;
+  /** What the contract is for, as published; the row then needs a buyer with a name (`authorityId`). */
+  title?: string | null;
   /** The procedure the row belongs to; default none (the notice then stands for it). */
   procedure?: number;
   /** The notice the row came from; default 1 (every row of one notice). */
@@ -55,6 +58,12 @@ const buyerOf = ({ authorityId = null }: Fields) =>
         authorityName: `Pircējs ${authorityId}`,
         authoritySearch: `pircejs ${authorityId}`,
       };
+
+const boughtOf = ({ cpv = null, title = null }: Fields) => ({
+  cpv,
+  title,
+  titleSearch: title === null ? null : toSearchText({ text: title }),
+});
 
 const factsOf = ({
   offers = null,
@@ -96,7 +105,7 @@ export const award = (fields: Fields) => ({
   current: true,
   parties: fields.parties ?? 1,
   ...buyerOf(fields),
-  cpv: fields.cpv ?? null,
+  ...boughtOf(fields),
   ...factsOf(fields),
 });
 

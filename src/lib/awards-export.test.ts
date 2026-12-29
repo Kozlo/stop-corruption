@@ -28,7 +28,9 @@ describe('awardsCsv', () => {
   it('quotes a name with quotes, writes plain numbers and marks in words', () => {
     const [, row] = lines(
       awardsCsv({
-        rows: [makeAwardRow({ price: 41999.5, atLimit: true, cpv: '30192000-1' })],
+        rows: [
+          makeAwardRow({ price: 41999.5, atLimit: true, cpv: '30192000-1', title: 'Papīrs, A4' }),
+        ],
         dictionary: en,
         cpvNames,
       })
@@ -58,6 +60,7 @@ describe('awardsCsv', () => {
         'a1',
         '30192000-1',
         'Office supplies',
+        '"Papīrs, A4"',
       ].join(',')
     );
   });

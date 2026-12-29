@@ -285,6 +285,10 @@ No agent writes to the database. The order:
    `legal_basis`, `direct_reason`, `nature`, `cpv`, `price_only`,
    `lot_framework`) and the contract's days (`concluded`, `contract_start`,
    `contract_end`). Rows that exist get null in each until step 7.
+   `0005` adds two nullable columns to `awards`, what the contract is for
+   (`title`, and `title_search` for the search), an index for the search and a
+   check that a contract a private person won or bought has none. Rows that
+   exist get null in both until step 8.
 2. Set `CRON_SECRET` (at least 16 characters) in the Vercel project.
 3. Merge, so production has the import (preview deployments are behind
    Vercel's sign-in, which `curl` cannot pass without a bypass secret).
@@ -368,13 +372,22 @@ No agent writes to the database. The order:
    none of them, and a buyer's panel counts no competition. So run the walk
    straight after the deployment.
 
+8. Read the history once more, so that the rows imported before `0005` get
+   their titles: the same walk as step 7, after `0005` is applied and the code
+   that writes the titles is deployed. A database that is filled for the first
+   time (step 4) with that code needs neither walk. Until it has run, an old
+   row shows no title and the search by title does not find it; nothing else
+   changes.
+
 The code needs `0002`, so apply it before the merge (step 1). On a database
 without it every day of the import fails (it writes `awards.parties`) and the
 cron answers 500, with nothing lost; the reports pass would fail on
 `reports_checked_at`, but it is caught and logged. Apply `0004` before the
 merge too, and here more than the import is at stake: the list itself reads
 its columns, so on a database without them every list page and every buyer's
-panel fails (and every day of the import), until it is applied.
+panel fails (and every day of the import), until it is applied. The same holds
+for `0005`: apply it before the merge. The code that runs before the merge does
+not know its columns and works as it did.
 
 ## What it leaves out, and why
 

@@ -24,6 +24,8 @@ export const enAbout = {
     body: 'Every contract award the Procurement Monitoring Bureau has published since 25 October 2023, one row per winner of each lot, joined to the Register of Enterprises. Updated every night.',
     links:
       'A winner’s or a buyer’s name in the list opens its own page, with its contracts and its figures.',
+    titles:
+      'What the contract is for, also under the buyer’s name, is the contract’s own title as the buyer wrote it, in Latvian. Where the title says nothing (“Contract No. 5”), it is the name of the part of the procurement the contract is for. A contract that a private person won or bought is shown without one, because titles sometimes name the person.',
     bought:
       'The subject of the procurement, under the buyer’s name, is the main code (CPV) of the whole notice. A notice in several parts states one for all of them, so a contract for one part can be for something else.',
   },
@@ -108,7 +110,8 @@ export const enAbout = {
       kinds: 'Two kinds of procurement until the end of 2025, shown on the bar above.',
       before: 'Anything published before 25 October 2023.',
       bidders: 'Who else tendered: the notices name only the winners.',
-      people: 'Owners and board members: this site names no private person.',
+      people:
+        'Owners and board members: the notices do not name them. A private person who won or bought is not named here either.',
       reports:
         'An annual report for about one winner in twenty: foreign companies, farms, sole traders and public bodies.',
     },

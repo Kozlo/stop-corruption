@@ -48,6 +48,17 @@ body {
 }
 
 /*
+ * A badge in the table is as wide as its words, up to 14rem (which holds nearly every mark),
+ * and then wraps: the mark of a contract of several years, twice as long, pushed the dates out of
+ * the frame and left the titles a narrow column.
+ */
+.ds-table[data-density] .ds-badge {
+  width: max-content;
+  max-width: 14rem;
+  white-space: normal;
+}
+
+/*
  * A line of a phone's card with nothing in it but a dash (`sc-none`) is out of sight: "Marks —" on
  * most cards said nothing. Hidden as the package hides the header row there, not with
  * `display: none`, so a screen reader still finds every cell under its own column. The width is

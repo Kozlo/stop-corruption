@@ -23,6 +23,7 @@ export const AWARD_CSV_COLUMNS = [
   'id',
   'cpv',
   'cpvName',
+  'title',
 ] as const;
 
 /**

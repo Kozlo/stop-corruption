@@ -57,12 +57,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // The buyer kind has its own cell, to the right of the dates.
     expect(kind?.x ?? 0).toBeGreaterThan(decided.x + decided.width);
 
-    // The first row: the price range and the select beside it, on one line.
+    // The second row: the price range and the select beside it, on one line.
     const price = await box({ page, group: 'Contract price, €' });
-    const bought = await page
-      .getByRole('combobox', { name: 'Subject of the procurement' })
+    const age = await page
+      .getByRole('combobox', { name: 'Winner’s age on the decision day' })
       .boundingBox();
-    expect(bought?.y).toBeCloseTo(price.y, 0);
+    expect(age?.y).toBeCloseTo(price.y, 0);
     await context.close();
   });
 }

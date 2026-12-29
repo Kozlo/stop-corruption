@@ -94,6 +94,7 @@ const schema = z.object({
   name: name.transform((text) => (text === '' ? undefined : text)),
   authority: name,
   winner: name,
+  title: name.transform((text) => (text === '' ? undefined : text)),
   // Whole euros, up to 12 digits: numeric(14,2) holds 12 before the point.
   priceMin: wholeNumber({ digits: 12 }),
   priceMax: wholeNumber({ digits: 12 }),
@@ -166,6 +167,7 @@ export const awardsQueryToParams = (query: AwardsQuery): Record<string, string |
   name: written(query.name),
   authority: written(query.authority),
   winner: written(query.winner),
+  title: written(query.title),
   priceMin: written(query.priceMin),
   priceMax: written(query.priceMax),
   offersMin: written(query.offersMin),

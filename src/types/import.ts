@@ -46,6 +46,9 @@ export interface AwardRecord {
   concluded: string | null;
   contractStart: string | null;
   contractEnd: string | null;
+  /** What the contract is for (`contractTitle`), and `toSearchText` of it. Both null where a person won or bought (N4). */
+  title: string | null;
+  titleSearch: string | null;
 }
 
 /** `oldNoticeId` is in `newNoticeId`'s `clonedFrom` chain. */

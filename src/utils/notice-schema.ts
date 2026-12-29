@@ -17,14 +17,14 @@ const amount = z
 const text = orNull(z.string().transform((value) => value.trim()));
 
 /**
- * A side fact stated as text: trimmed, and an empty text, another shape or
+ * A side fact stated as text: trimmed, without control characters (Postgres stores no NUL), and an empty text, another shape or
  * nothing is null. It accepts any input, so a side fact never costs a notice.
  */
 const sideText = z
   .unknown()
   .optional()
   .transform((value): string | null => {
-    const trimmed = typeof value === 'string' ? value.trim() : '';
+    const trimmed = typeof value === 'string' ? value.replace(/\p{Cc}+/gu, ' ').trim() : '';
     return trimmed === '' ? null : trimmed;
   });
 
@@ -82,6 +82,7 @@ const winnerSchema = z.object({
 
 const contractSchema = z.object({
   id: z.number(),
+  title: sideText,
   status: text,
   url: text,
   frameworkEstimatedValue: amount,
@@ -96,6 +97,7 @@ const contractSchema = z.object({
 /** `catch`: a lot's side facts may be an empty list or another shape; they are then not known. */
 const lotSchema = z.object({
   id: z.number(),
+  name: sideText,
   result: z.object({ decisionDate: text }).catch({ decisionDate: null }),
   tenderingProcess: z
     .object({
@@ -129,6 +131,8 @@ export const noticeSchema = z.object({
     value === '' ? null : value
   ),
   noticeType: z.string(),
+  /** The procurement's own name: only to tell which titles may name a person (`personTexts`). */
+  name: sideText,
   organizationData: z.object({
     name: z.string(),
     identifier: text,

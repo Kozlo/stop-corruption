@@ -91,6 +91,7 @@ export const en = {
       name: 'Company or buyer',
       authority: 'Buyer',
       winner: 'Winner',
+      title: 'Contract title',
       // The main groups of the EU's vocabulary of what is bought (CPV).
       cpv: 'Subject of the procurement',
       anyCpv: 'Any',
@@ -168,9 +169,10 @@ export const en = {
       registered: 'Registered',
       authority: 'Buyer',
       // Under the buyer: the name of the procurement's main CPV code (the notice has one for all
-      // its lots, so it is not called the contract's); `cpv` heads the column on a buyer's page.
+      // its lots, so it is not called the contract's); `cpv` heads the column on a buyer's page,
+      // where the contract's title is too.
       bought: 'Procurement: {name}',
-      cpv: 'Subject of the procurement',
+      cpv: 'What was bought',
       price: 'Contract price, € excl. VAT',
       offers: 'Bidders',
       decided: 'Decision',
