@@ -343,7 +343,7 @@ has passed. Do not stash to get rid of it: the stash is shared between sessions.
 
 Never do these without being asked in the conversation:
 
-- Apply a database migration or run a backfill (generating a migration file is
+- Apply a database migration (`yarn db:migrate`) or run a backfill (generating a migration file is
   fine). There is no database in the starter; the rule holds when one is added.
 - Merge into `main`, push to `main`, or force-push. Work on a branch.
 - Change `@nativefirst/ui`, `@nativefirst/kit` or `@nativefirst/eslint-config` from here: they are

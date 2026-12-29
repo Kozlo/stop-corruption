@@ -1,12 +1,12 @@
 import { defineConfig } from 'drizzle-kit';
 
-// `yarn db:generate` reads the schema only and needs no database. No script
-// here applies a migration: the owner does, from the shell, with Neon's
-// DIRECT address (the host without `-pooler`). The pooled address goes
-// through PgBouncer in transaction mode, which is not for migrations
-// (Neon's "Connection pooling" page).
-//
-//   DATABASE_URL='postgresql://…@ep-….neon.tech/…?sslmode=require' yarn drizzle-kit migrate
+// `yarn db:generate` reads the schema only and needs no database. The owner
+// applies the migrations with `yarn db:migrate` (`scripts/migrate.mjs`), which
+// does not read this file. `drizzle-kit migrate` does the same work and keeps the
+// same record, but it fails without saying why, and it needs Neon's DIRECT
+// address (the host without `-pooler`) in the shell: the pooled address goes
+// through PgBouncer in transaction mode, which is not for migrations (Neon's
+// "Connection pooling" page).
 //
 // drizzle-kit 0.31 picks its driver from what is installed: with no `pg`,
 // `postgres` or `@vercel/postgres` here it uses `@neondatabase/serverless`'s
