@@ -5,6 +5,22 @@ body {
 }
 
 /*
+ * The logo's own colours (`site-logo`), the same in both schemes: a teal a step darker than the
+ * main button, so that the flag's coral stands out on it (3:1). The tab icons hold the same three.
+ */
+.sc-logo__tile {
+  fill: #006875;
+}
+
+.sc-logo__pole {
+  fill: #fff;
+}
+
+.sc-logo__flag {
+  fill: #ff9472;
+}
+
+/*
  * The decision dates take two cells of the filter grid (the package has no option for a wide
  * field): in one cell two dates do not fit side by side and stack in their box. The class is the
  * app's own, set on the field through its `className`. Only where the grid has two columns or

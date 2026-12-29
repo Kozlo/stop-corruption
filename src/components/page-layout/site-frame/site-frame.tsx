@@ -38,7 +38,7 @@ export const SiteFrame = ({
       <Footer
         navLabel={text.footerNav}
         logo={
-          <Link as={NextLink} href={`/${locale}`} tone="inherit" underline="hover">
+          <Link as={NextLink} href={`/${locale}`} tone="inherit" underline="none">
             <SiteLogo name={siteName} />
           </Link>
         }

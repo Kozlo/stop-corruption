@@ -21,7 +21,7 @@ test('the list names its description, canonical address and its address in each 
     'content',
     /^Visi publisko iepirkumu līgumu piešķīrumi Latvijā/
   );
-  await expect(page).toHaveTitle('Piešķirtie līgumi | Pretkorupcija');
+  await expect(page).toHaveTitle('Piešķirtie līgumi | Pretkorupciju');
 });
 
 test('the home page names its own title, description and canonical address', async ({
@@ -71,7 +71,7 @@ test('the page of one winner or one buyer is titled with its name, also in the p
     'SIA "VAIRĀKU LĪGUMU BŪVE"'
   );
   await page.goto('/lv/contracts?authorityId=40001384136');
-  await expect(page).toHaveTitle('Jelgavas pilsētas pašvaldība | Pretkorupcija');
+  await expect(page).toHaveTitle('Jelgavas pilsētas pašvaldība | Pretkorupciju');
 
   // A robot that draws previews reads the <head> alone, and gets the name there.
   const preview = await request.get(address, {
