@@ -43,6 +43,7 @@ yarn typecheck        # next typegen, then tsc (generated route types do not exi
 yarn arch             # import cycles and layers (dependency-cruiser)
 yarn test             # Vitest, once; yarn test:watch to watch
 yarn build:check      # next build, with a placeholder SITE_URL when the shell has none
+yarn db:migrate       # applies the migrations the database does not have (the owner's; "Migrations and the first fill")
 yarn format           # Prettier (yarn format:check only checks)
 yarn e2e:install      # once per machine: the browser the end-to-end tests use
 yarn e2e              # builds, serves the production build and tests it in Chromium
@@ -274,8 +275,12 @@ don't ignore it: re-enable the workflow under Actions, or push any commit.
 
 No agent writes to the database. The order:
 
-1. Apply the migrations through Neon's **direct** address (the host without
-   `-pooler`): `DATABASE_URL='<direct address>' yarn drizzle-kit migrate`.
+1. Apply the migrations: `yarn db:migrate`. It reads `DATABASE_URL` from the
+   shell, else from `.env.local`, else from `.env`, goes through Neon's
+   **direct** address (the host without `-pooler`, worked out from a pooled
+   one), says which host and which migrations before it applies them, all in one
+   transaction, and prints the reason when it fails (`drizzle-kit migrate`, which
+   keeps the same record, fails without one).
    `0000` enables `pg_trgm`, `0001` makes the tables, `0002` adds
    `company_reports`, `companies.reports_checked_at` and `awards.parties`
    (with a one-time fill of `parties` added by hand at the end of the file),
