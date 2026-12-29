@@ -15,7 +15,7 @@
 // prints the reason.
 //
 // Exit codes: 0 applied or nothing to apply, 1 the database refused or did not
-// answer, or a migration is left out, 2 no usable address.
+// answer, or an older migration was left out, 2 no usable address.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
@@ -46,22 +46,23 @@ const readApplied = async ({ pool }) => {
   return applied.rows.map(({ when }) => Number(when));
 };
 
-/** Applies what is waiting; false when a migration is left that Drizzle will not apply. */
+/** Applies what is waiting; false, with nothing applied, when an older migration was left out. */
 const applyPending = async ({ pool }) => {
   const { entries } = JSON.parse(readFileSync(`${MIGRATIONS}/meta/_journal.json`, 'utf8'));
   const { pending, passedOver } = migrationPlan({ entries, applied: await readApplied({ pool }) });
-  if (pending.length > 0) {
-    console.log(`Applying ${pending.join(', ')} …`);
-    await migrate(drizzle(pool), { migrationsFolder: MIGRATIONS });
-    console.log('Done.');
-  }
   if (passedOver.length > 0) {
     console.error(
-      `migrate: NOT applied: ${passedOver.join(', ')}. The database has no record of it and has a newer one, so Drizzle passes over it.`
+      `migrate: stopped, nothing was applied. The database has no record of ${passedOver.join(', ')} and has a newer one, so Drizzle would leave it out.`
     );
     return false;
   }
-  if (pending.length === 0) console.log('Nothing to apply: the database has every migration.');
+  if (pending.length === 0) {
+    console.log('Nothing to apply: the database has every migration.');
+    return true;
+  }
+  console.log(`Applying ${pending.join(', ')} …`);
+  await migrate(drizzle(pool), { migrationsFolder: MIGRATIONS });
+  console.log('Done.');
   return true;
 };
 
