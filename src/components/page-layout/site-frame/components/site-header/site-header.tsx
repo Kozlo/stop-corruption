@@ -43,8 +43,8 @@ export const SiteHeader = ({ appName, locale, items, labels }: SiteHeaderProps) 
     <AppHeader
       sticky
       logo={
-        <Link as={NextLink} href={`/${locale}`} tone="inherit" underline="hover">
-          <SiteLogo name={appName} />
+        <Link as={NextLink} href={`/${locale}`} tone="inherit" underline="none">
+          <SiteLogo name={appName} markOnly />
         </Link>
       }
       items={items}

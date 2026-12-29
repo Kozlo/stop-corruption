@@ -5,6 +5,23 @@ body {
 }
 
 /*
+ * The logo's own colours (`site-logo`), the same in both schemes. The tile's thin edge parts it from
+ * the page in the dark scheme, which is nearly as dark. The tab icons hold the same colours.
+ */
+.sc-logo__tile {
+  fill: #0c1a1d;
+  stroke: #3d484a;
+}
+
+.sc-logo__eyes {
+  fill: #ff4436;
+}
+
+.sc-logo__face {
+  fill: #fff;
+}
+
+/*
  * The decision dates take two cells of the filter grid (the package has no option for a wide
  * field): in one cell two dates do not fit side by side and stack in their box. The class is the
  * app's own, set on the field through its `className`. Only where the grid has two columns or

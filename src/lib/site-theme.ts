@@ -15,9 +15,9 @@ const tealAccent = createTheme({
 /**
  * The site's look: the design system's quiet one, with a deep teal accent in place of its indigo
  * (the owner's choice of 2026-12-16: no purple) and greys leaning the same way, faintly. The
- * accent is the main button, links, focus and the logo's tile; `createTheme` keeps each of them
- * readable in both schemes. The tab icons (`src/app/icon.svg`, `favicon.ico`, `apple-icon.png`)
- * hold the light scheme's main button colour as a fixed value: change them with it.
+ * accent is the main button, links and focus; `createTheme` keeps each of them readable in both
+ * schemes. The logo and the tab icons have fixed colours of their own (`sc-logo` in
+ * `globals.css`) and do not follow the theme.
  *
  * Links in the light scheme are a step darker than `createTheme` makes them (5.8:1 on white):
  * teal is a light hue, and beside near-black text in the table that link read as faint. They take
