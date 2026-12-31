@@ -172,3 +172,10 @@ export const REPEAT_MIN_PROCEDURES = 3;
 
 /** The filter "small purchases that add up": at least this many procedures of one buyer from one company in one year. */
 export const SPLIT_MIN_PROCEDURES = 2;
+
+/**
+ * `cacheLife` of the figures that need no query (home page, "Red flags"), in seconds. Asked again
+ * every six hours at most, should an import die before it expires the tag; never served more than
+ * a day old, so the last imported day cannot set off the out-of-date warning on fresh rows.
+ */
+export const FIGURES_CACHE_LIFE = { stale: 300, revalidate: 21_600, expire: 86_400 };

@@ -3,13 +3,12 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { notFound } from 'next/navigation';
 import { HomeFigures, HomeView } from '@/components/page-content/home/home-view';
-import { parseAwardsQuery } from '@/lib/awards-query';
 import type { Dictionary } from '@/lib/i18n/dictionary';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { isLocale, type Locale } from '@/lib/i18n/locales';
 import { buildPageMetadata } from '@/lib/page-metadata';
 import { getViewCounts } from '@/services/award-views';
-import { getAwardsPage } from '@/services/awards';
+import { getAwardsTotal } from '@/services/awards';
 import { getLastImportedDay } from '@/services/import-status';
 
 export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Promise<Metadata> => {
@@ -26,8 +25,8 @@ export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Prom
 
 /**
  * The figures as the database has them, read at request time (`connection()`), so the build never
- * asks the database. Each read is cached as the list is: the total is the unfiltered list's own
- * entry (the first page of the list), the two counts are those of the views on "Red flags".
+ * asks the database. Each read is kept for hours in the shared cache (`FIGURES_CACHE_LIFE`), so
+ * that a visit here seldom wakes the database. The two counts are those of the views on "Red flags".
  */
 const countedFigures = async ({
   locale,
@@ -39,18 +38,16 @@ const countedFigures = async ({
   await connection();
   // The figures are an extra: when the database cannot answer, the page stays and they are left
   // out, rather than the error page taking the place of the whole landing page.
-  const read = await Promise.all([
-    getAwardsPage({ query: parseAwardsQuery({}) }),
-    getViewCounts(),
-    getLastImportedDay(),
-  ]).catch(() => null);
+  const read = await Promise.all([getAwardsTotal(), getViewCounts(), getLastImportedDay()]).catch(
+    () => null
+  );
   if (read === null) return null;
-  const [page, counts, importedDay] = read;
+  const [contracts, counts, importedDay] = read;
   return (
     <HomeFigures
       text={text}
       locale={locale}
-      values={{ contracts: page.total, single: counts.single, limit: counts.limit, importedDay }}
+      values={{ contracts, single: counts.single, limit: counts.limit, importedDay }}
     />
   );
 };

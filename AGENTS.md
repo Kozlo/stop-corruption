@@ -147,12 +147,23 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
 - **The list page** (`contracts/page.tsx`, at `/lv/contracts`: `LIST_PATH` in `src/constants/app.ts`, and
   `listPath`/`listHref` in `src/utils/list-href.ts` for every link to it) awaits `searchParams`
   below the boundary that `contracts/loading.tsx` is (the skeleton is its shell), so the build never asks the database.
-  Its data comes from `getAwardsPage` and `getLastImportedDay`, which start with `'use cache'`,
+  Its rows come from `getAwardsPage`, which starts with `'use cache'`,
   `cacheLife('minutes')` and `cacheTag(AWARDS_CACHE_TAG)`. The query is an argument, so each
   distinct filter set is one cache entry (an entry per search text, `searchedQuery`; they expire
   after the profile's time). A cached function cannot read `searchParams`, `cookies()` or `headers()`:
   read them outside and pass the value in. Entries live in one server instance and one
   deployment: they are not a store. **A visitor can see rows up to the `minutes` profile old.**
+- **The figures that need no query** (the home page's and the counts on "Red flags":
+  `getAwardsTotal`, `getViewCounts`, `getLastImportedDay`) start with `'use cache: remote'` and
+  `cacheLife(FIGURES_CACHE_LIFE)`, with the same tag: one entry for all server instances, asked
+  again after an import or six hours, and never served more than a day old. The reason is the bill
+  (2026-12-31): Neon charges for the time the database is awake, and a plain entry is gone with its
+  instance, so every visit woke it. A read added to the home page or to `/flags` is cached the same
+  way.
+- **The contract lists, the CSV and the feed are behind a browser check** in Vercel's firewall (the
+  rule "Browser check on contracts and downloads", since 2026-12-31, not in this repo): crawlers read
+  them about once a minute and kept the database awake. A feed reader, a script and a search
+  engine get no answer from them until that rule is switched off.
 - **The home page** (`(home)/page.tsx`, since 2026-12-16; before that the home page was the
   list) is a landing page: `Band`s with a `Hero`, sections and a closing panel, its text in
   `home` of every dictionary (`xx-home.ts`), built in `page-content/home/home-view`. Only its row

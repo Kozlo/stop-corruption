@@ -1,7 +1,7 @@
 import 'server-only';
 import { eq, max } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
-import { AWARDS_CACHE_TAG } from '@/constants/awards';
+import { AWARDS_CACHE_TAG, FIGURES_CACHE_LIFE } from '@/constants/awards';
 import { getDb, type Database } from '@/lib/db';
 import { importDays } from '@/lib/schema';
 import { todayInRiga } from '@/utils/data-freshness';
@@ -28,12 +28,12 @@ export const lastImportedDay = async (): Promise<string | null> => {
 };
 
 /**
- * `lastImportedDay`, cached for a page (Cache Components; see `getAwardsPage`):
- * tagged with the awards' tag, so the import that adds a day expires it too.
+ * `lastImportedDay`, kept for hours in the shared cache (see `getViewCounts`):
+ * tagged with the awards' tag, so the import that adds a day expires it.
  */
 export const getLastImportedDay = async (): Promise<string | null> => {
-  'use cache';
-  cacheLife('minutes');
+  'use cache: remote';
+  cacheLife(FIGURES_CACHE_LIFE);
   cacheTag(AWARDS_CACHE_TAG);
   return lastImportedDay();
 };
