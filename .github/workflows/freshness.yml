@@ -61,7 +61,7 @@ jobs:
           from zoneinfo import ZoneInfo
 
           html = open("page.html", encoding="utf-8").read()
-          found = re.search(r"Dati līdz (\d{2})\.(\d{2})\.(\d{4})", html)
+          found = re.search(r"Dati līdz(?:\s|<[^>]*>)*(\d{2})\.(\d{2})\.(\d{4})", html)
           if not found:
               sys.exit(f'No "Dati līdz dd.mm.yyyy" on {os.environ["PAGE"]}: the page changed, or no day is imported.')
           day, month, year = map(int, found.groups())
