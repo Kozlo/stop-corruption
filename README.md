@@ -430,8 +430,10 @@ not know its columns and works as it did.
   address by registration number was found. Search engines are kept off every
   address of the list with a query by `robots.txt`, the per-company and per-buyer
   ones among them; the robots that draw the preview of a shared link are let in,
-  and find the company's or the buyer's name in the title. The plain list is
-  indexed.
+  and find the company's or the buyer's name in the title. Since
+  31 December 2026 a browser check in Vercel's firewall stands before every list
+  and download (`AGENTS.md`, "Cache Components"), so while it is on neither a
+  search engine nor a preview robot gets them, the plain list included.
 - After choosing a language from the menu with the keyboard, focus is on the
   page body: it is lost in the navigation.
 

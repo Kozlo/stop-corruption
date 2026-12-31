@@ -28,12 +28,12 @@ export const lastImportedDay = async (): Promise<string | null> => {
 };
 
 /**
- * `lastImportedDay`, cached for a page (Cache Components; see `getAwardsPage`):
- * tagged with the awards' tag, so the import that adds a day expires it too.
+ * `lastImportedDay`, kept for a day in the shared cache (see `getViewCounts`):
+ * tagged with the awards' tag, so the import that adds a day expires it.
  */
 export const getLastImportedDay = async (): Promise<string | null> => {
-  'use cache';
-  cacheLife('minutes');
+  'use cache: remote';
+  cacheLife('days');
   cacheTag(AWARDS_CACHE_TAG);
   return lastImportedDay();
 };

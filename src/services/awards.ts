@@ -32,6 +32,7 @@ import {
   VOLUNTARY_NOTICE_SUFFIX,
   YEAR_TERM_MAX_DAYS,
 } from '@/constants/awards';
+import { parseAwardsQuery } from '@/lib/awards-query';
 import { getDb, type Database } from '@/lib/db';
 import { awards, companies, companyReports } from '@/lib/schema';
 import type {
@@ -442,3 +443,18 @@ const cachedAwardsPage = async ({ query }: { query: AwardsQuery }): Promise<Awar
  */
 export const getAwardsPage = ({ query }: { query: AwardsQuery }): Promise<AwardsPage> =>
   cachedAwardsPage({ query: searchedQuery({ query }) });
+
+/**
+ * How many contracts there are in all, for the home page. Not `getAwardsPage`'s total: that
+ * entry is the list's and lasts minutes, this one is kept for a day (see `getViewCounts`).
+ */
+export const getAwardsTotal = async (): Promise<number> => {
+  'use cache: remote';
+  cacheLife('days');
+  cacheTag(AWARDS_CACHE_TAG);
+  const query = parseAwardsQuery({});
+  // The seam for the browser checks, as in `listAwards`: dropped from every other build.
+  if (process.env.AWARDS_SOURCE === 'e2e-fixtures') return (await listAwards({ query })).total;
+  const [counted] = await countAwards({ db: getDb(), query });
+  return counted?.total ?? 0;
+};

@@ -21,13 +21,14 @@ export const loadViewCounts = async ({ db }: { db: Database }): Promise<ViewCoun
 };
 
 /**
- * `loadViewCounts`, cached as the list is (`getAwardsPage` in `awards.ts`): the
- * daily import expires it with the tag, and between imports a count can be up
- * to the `minutes` profile old.
+ * `loadViewCounts`, kept for a day in the cache every server instance shares
+ * (`remote`), so a visit to the home page or "Red flags" does not wake the
+ * database (Neon bills the time it is awake). The daily import expires it with
+ * the tag; rows changed any other way show in a count within a day.
  */
 export const getViewCounts = async (): Promise<ViewCounts> => {
-  'use cache';
-  cacheLife('minutes');
+  'use cache: remote';
+  cacheLife('days');
   cacheTag(AWARDS_CACHE_TAG);
   // The seam for the browser checks, as in `listAwards`: dropped from every other build.
   if (process.env.AWARDS_SOURCE === 'e2e-fixtures') {
