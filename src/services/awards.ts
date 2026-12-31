@@ -22,6 +22,7 @@ import {
   AWARDS_PAGE_SIZE,
   DAYS_PER_YEAR,
   DIRECT_PROCEDURE_TYPE,
+  FIGURES_CACHE_LIFE,
   NO_LOT_FRAMEWORK,
   REPEAT_MIN_PROCEDURES,
   REPORT_MAX_AGE_MONTHS,
@@ -446,11 +447,11 @@ export const getAwardsPage = ({ query }: { query: AwardsQuery }): Promise<Awards
 
 /**
  * How many contracts there are in all, for the home page. Not `getAwardsPage`'s total: that
- * entry is the list's and lasts minutes, this one is kept for a day (see `getViewCounts`).
+ * entry is the list's and lasts minutes, this one is kept for hours (see `getViewCounts`).
  */
 export const getAwardsTotal = async (): Promise<number> => {
   'use cache: remote';
-  cacheLife('days');
+  cacheLife(FIGURES_CACHE_LIFE);
   cacheTag(AWARDS_CACHE_TAG);
   const query = parseAwardsQuery({});
   // The seam for the browser checks, as in `listAwards`: dropped from every other build.

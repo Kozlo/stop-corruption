@@ -25,8 +25,8 @@ export const generateMetadata = async ({ params }: PageProps<'/[locale]'>): Prom
 
 /**
  * The figures as the database has them, read at request time (`connection()`), so the build never
- * asks the database. Each read is kept for a day in the shared cache, until the daily import: a
- * visit here must not wake the database. The two counts are those of the views on "Red flags".
+ * asks the database. Each read is kept for hours in the shared cache (`FIGURES_CACHE_LIFE`), so
+ * that a visit here seldom wakes the database. The two counts are those of the views on "Red flags".
  */
 const countedFigures = async ({
   locale,

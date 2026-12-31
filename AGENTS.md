@@ -155,10 +155,11 @@ robots, the sitemap, the icons and `/_not-found`. A route marked `ƒ` has no she
   deployment: they are not a store. **A visitor can see rows up to the `minutes` profile old.**
 - **The figures that need no query** (the home page's and the counts on "Red flags":
   `getAwardsTotal`, `getViewCounts`, `getLastImportedDay`) start with `'use cache: remote'` and
-  `cacheLife('days')`, with the same tag: one entry for all server instances, kept until the daily
-  import. The reason is the bill (2026-12-31): Neon charges for the time the database is awake, and
-  a plain entry is gone with its instance, so every visit woke it. A read added to the home page or
-  to `/flags` is cached the same way. Rows changed by hand, not by an import, show there within a day.
+  `cacheLife(FIGURES_CACHE_LIFE)`, with the same tag: one entry for all server instances, asked
+  again after an import or six hours, and never served more than a day old. The reason is the bill
+  (2026-12-31): Neon charges for the time the database is awake, and a plain entry is gone with its
+  instance, so every visit woke it. A read added to the home page or to `/flags` is cached the same
+  way.
 - **The contract lists, the CSV and the feed are behind a browser check** in Vercel's firewall (the
   rule "Browser check on contracts and downloads", since 2026-12-31, not in this repo): crawlers read
   them about once a minute and kept the database awake. A feed reader, a script and a search
